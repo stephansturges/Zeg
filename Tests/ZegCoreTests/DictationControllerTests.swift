@@ -1969,9 +1969,7 @@ private final class LivePreviewRecorder: @unchecked Sendable {
         let cancellation = Task { @MainActor in
             await controller.cancelDictation()
         }
-        for _ in 0..<1_000 where await audio.cancelStartedCount != cycle {
-            await Task.yield()
-        }
+        await waitUntil(timeout: .seconds(1)) { await audio.cancelStartedCount == cycle }
         #expect(await audio.cancelStartedCount == cycle)
 
         hotkey.emit(.released)
@@ -2356,16 +2354,12 @@ private func explicitCancellationMarkerCount(_ controller: DictationController) 
     let shutdown = Task { @MainActor in
         await controller.shutdownCleanup(deadline: .milliseconds(20))
     }
-    for _ in 0..<1_000 where !(await normalizer.unloadStarted) {
-        await Task.yield()
-    }
+    await waitUntil(timeout: .seconds(1)) { await normalizer.unloadStarted }
     #expect(await normalizer.unloadStarted)
     await shutdown.value
     #expect(!(await normalizer.unloadCompleted))
     await normalizer.releaseUnload()
-    for _ in 0..<1_000 where !(await normalizer.unloadCompleted) {
-        await Task.yield()
-    }
+    await waitUntil(timeout: .seconds(1)) { await normalizer.unloadCompleted }
     #expect(await normalizer.unloadCompleted)
 }
 
@@ -2428,9 +2422,7 @@ private func assertSuccessfulRecoveryCannotClobberRecording(
     #expect(controller.state == .recording)
 
     hotkey.emit(.released)
-    for _ in 0..<5_000 where await audio.stopCount != baselineStopCount + 1 {
-        await Task.yield()
-    }
+    await waitUntil(timeout: .seconds(1)) { await audio.stopCount == baselineStopCount + 1 }
     #expect(await audio.stopCount == baselineStopCount + 1)
     await waitUntil(attempts: 5_000) { controller.state == .idle }
 }

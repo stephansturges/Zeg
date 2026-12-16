@@ -70,7 +70,9 @@ private struct WindowGlass: View {
             }
         }
         .ignoresSafeArea()
-        .allowsHitTesting(false)
+        // Glass does not provide an input region between controls on its
+        // own. Without this background macOS sends the wheel to the app below.
+        .contentShape(Rectangle())
         .accessibilityHidden(true)
     }
 }
@@ -99,7 +101,10 @@ struct ZegSurface: View {
                 Backdrop(material: material).overlay(paper.opacity(0.13))
             }
         }
-        .allowsHitTesting(false)
+        // The menu owns its gaps. Only the floating transcript should
+        // leave hit testing to the controls and hover area above it.
+        .contentShape(RoundedRectangle(cornerRadius: 22))
+        .allowsHitTesting(material != .hudWindow)
         .accessibilityHidden(true)
     }
 

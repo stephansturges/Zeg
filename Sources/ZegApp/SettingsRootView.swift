@@ -101,18 +101,10 @@ private struct DictationSettingsView: View {
                     get: { model.settings.liveTranscriptOverlayEnabled },
                     set: model.setLiveTranscriptOverlay
                 ))
-                LabeledContent("Keep transcription visible") {
-                    Stepper(value: Binding(
-                        get: { model.settings.copyDelaySeconds },
-                        set: model.setCopyDelay
-                    ), in: AppSettings.copyDelayRange) {
-                        Text(model.settings.copyDelaySeconds == 1
-                             ? "1 second" : "\(model.settings.copyDelaySeconds) seconds")
-                            .monospacedDigit()
-                    }
-                    .fixedSize()
+                LabeledContent("Preview cooldown") {
+                    PreviewCooldownStepper(model: model)
                 }
-                Text("Live words use extra processing and are visible during screen sharing. After the countdown, the bubble fades over three seconds. Hover to keep it open and copy your text.")
+                Text("Live words use extra processing and are visible during screen sharing. The cooldown gives you time to copy a finished transcription before the three-second fade. Hover to keep it open.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -138,6 +130,25 @@ private struct DictationSettingsView: View {
             }
         }
         .scrollContentBackground(.hidden)
+    }
+}
+
+struct PreviewCooldownStepper: View {
+    let model: ZegFrontendModel
+
+    var body: some View {
+        let seconds = model.settings.copyDelaySeconds
+        let duration = seconds == 1 ? "1 second" : "\(seconds) seconds"
+        Stepper(value: Binding(
+            get: { model.settings.copyDelaySeconds },
+            set: model.setCopyDelay
+        ), in: AppSettings.copyDelayRange) {
+            Text(duration).monospacedDigit()
+        }
+        .fixedSize()
+        .accessibilityLabel("Preview cooldown")
+        .accessibilityValue(Text(duration))
+        .help("Time to copy your transcription before the bubble fades. Hover to keep it open.")
     }
 }
 

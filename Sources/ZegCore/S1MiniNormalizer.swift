@@ -227,17 +227,25 @@ final class S1MiniQueueState: @unchecked Sendable {
         if repaired.isEmpty, !original.isEmpty {
             return .insert(policy.cleaned(for: input, text: ""))
         }
-        let plan = try policy.plan(
+        // Keep local repairs around named hesitations, quotations and
+        // deliberate repeats without inviting S1 to delete the example too.
+        // Decide before generation so a model failure always returns the
+        // original transcript and structured commands keep their own plan.
+        let preserveWording = repaired != original && EnglishProse.needsLiteralWording(original, repaired: repaired)
+        let plan: CleanupExecutionPlan = try preserveWording ? .localProse : policy.plan(
             input: repaired == original ? input : normalizationInput(for: repaired, source: input),
             promptTokenCount: promptTokens,
             tokenCounter: SessionTokenCounter(session: session)
         )
         switch plan {
         case .localProse:
+            // A literal example shouldn't prevent a long dictation from
+            // receiving the usual paragraph breaks.
             let text = EnglishProse.paragraphs(repaired)
             guard !cancellation.isCancelled else { return .cancelled(input.sessionID) }
             guard text != original, policy.outputTextIsSafe(text, source: original) else {
-                return .recover(policy.fallback(for: input, reason: .inputTooLong), .inputTooLong)
+                let reason: CleanupFallbackReason = preserveWording ? .invalidOutput : .inputTooLong
+                return .recover(policy.fallback(for: input, reason: reason), reason)
             }
             return .insert(policy.cleaned(for: input, text: text))
         case let .fallback(reason):

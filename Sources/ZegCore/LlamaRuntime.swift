@@ -267,8 +267,14 @@ final class LlamaModelSession: @unchecked Sendable {
             let request = try tokenizedRequest(input: input, styling: styling, format: format)
             prompt = request.prompt
             prefix = request.prefix
-            source = backend == .metal && format == .proseGeneral
-                ? proseProposal(input, tokens: request.source) : request.source
+            switch (backend, format) {
+            case (.metal, .proseGeneral):
+                source = proseProposal(input, tokens: request.source)
+            case (.metal, .proseEmail):
+                source = emailProposal(input, tokens: request.source)
+            default:
+                source = request.source
+            }
         } catch let error as S1MiniError {
             throw LlamaGenerationFailure(error: error, producedTokens: 0)
         }
@@ -283,10 +289,13 @@ final class LlamaModelSession: @unchecked Sendable {
         let offset = retainPrefix(shared, context: context) ? shared : 0
         // Propose a short run of the source along with the prompt. Every
         // proposal is verified against the model's actual greedy choice.
-        let useDraft = backend == .metal && format == .proseGeneral
+        let useDraft = backend == .metal
         // Keep short requests in a single prefill. After any correction,
         // verify at most eight rows to bound wasted work on changing prose.
-        var draft = source.prefix(useDraft ? min(Self.draftLimit, maximumNewTokens - 1) : 0)
+        // A list often begins with a bullet. Let S1 start it, then verify
+        // runs of copied text as in ordinary prose.
+        let draftStart = useDraft && format != .listGeneral
+        var draft = source.prefix(draftStart ? min(Self.draftLimit, maximumNewTokens - 1) : 0)
         var winners = [llama_token](repeating: 0, count: useDraft ? Self.draftLimit + 1 : 1)
         let promptStatus = Self.decode(prompt.dropFirst(offset), with: draft, context: context, winners: &winners)
         guard promptStatus == 0 else {
@@ -368,6 +377,28 @@ final class LlamaModelSession: @unchecked Sendable {
             }
         }
         return (try? tokenize(proposal, parseSpecial: false)) ?? tokens
+    }
+
+    // Predict line breaks for an already punctuated greeting and signature.
+    // This text only supplies candidate tokens. S1 sees the original input
+    // and chooses every output token, including punctuation and whitespace.
+    private func emailProposal(_ text: String, tokens: [llama_token]) -> [llama_token] {
+        guard !text.contains("<"), let comma = text.range(of: ", "),
+              let initial = text[comma.upperBound...].first,
+              let greeting = text[..<comma.lowerBound].split(separator: " ").first,
+              ["hi", "hello", "hey", "dear"].contains(greeting.lowercased()) else { return tokens }
+        let header = text[..<comma.lowerBound]
+        var body = initial.uppercased() + text[comma.upperBound...].dropFirst()
+        if let stop = body.dropLast().lastIndex(where: { "?!.".contains($0) }),
+           let signoff = body[stop...].range(of: ", ", options: .backwards) {
+            let tail = body[signoff.upperBound...]
+            let name = tail.last == "." ? tail.dropLast() : tail
+            let closing = body[body.index(after: stop)..<signoff.lowerBound].trimmingCharacters(in: .whitespaces)
+            if !closing.isEmpty, closing.count <= 30, !name.isEmpty, name.count <= 40 {
+                body = "\(body[...stop])\n\n\(closing),\n\(name)"
+            }
+        }
+        return (try? tokenize("\(header),\n\n\(body)", parseSpecial: false)) ?? tokens
     }
 
     /// Cleanup mostly copies the source. Find a matching suffix in this

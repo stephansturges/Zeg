@@ -89,6 +89,19 @@ struct MenuBarContentView: View {
                         detail: "Visible when sharing your screen", isOn: liveTranscriptOverlayBinding
                     )
                     .help("Show a live preview in the corner of the screen")
+                    HStack(spacing: 10) {
+                        Image(systemName: "timer")
+                            .frame(width: 19)
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Preview cooldown")
+                            Text("Time to copy before fading")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer(minLength: 0)
+                        PreviewCooldownStepper(model: model)
+                    }
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 16)

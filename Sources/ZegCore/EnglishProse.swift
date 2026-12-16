@@ -4,6 +4,10 @@ import NaturalLanguage
 /// Speech recognition itself needs no language hint. Only the optional
 /// English editor and its spoken commands need a language decision.
 enum TranscriptLanguage {
+    private static let pause = try! NSRegularExpression(
+        pattern: #"(?i)\b(?:um+|uh+m*|erm+)\b"#
+    )
+
     static func warmUp() {
         _ = NLLanguageRecognizer.dominantLanguage(for: "This is a test of English punctuation.")
     }
@@ -23,9 +27,35 @@ enum TranscriptLanguage {
 
         let recognizer = NLLanguageRecognizer()
         recognizer.processString(text)
-        guard recognizer.dominantLanguage == .english,
-              recognizer.languageHypotheses(withMaximum: 1)[.english, default: 0] >= 0.60
-        else { return false }
+        if recognizer.dominantLanguage != .english
+            || recognizer.languageHypotheses(withMaximum: 1)[.english, default: 0] < 0.60 {
+            // A few instances of "um" can outweigh an entire English
+            // sentence in favor of Portuguese. Retry only with evidence of
+            // a spoken pause. The input itself and mixed-language check
+            // below still use the original transcript.
+            guard text.utf8.count <= 512 else { return false }
+            let range = NSRange(text.startIndex..., in: text)
+            let matches = pause.matches(in: text, range: range)
+            guard !matches.isEmpty else { return false }
+            let literals = EnglishProse.protectedRanges(in: text)
+            var marked = false
+            for match in matches {
+                guard let span = Range(match.range, in: text) else { return false }
+                // Disregard a literal example for language scoring. Never
+                // strip an unmarked article from "um café" to get English.
+                if literals.contains(where: { $0.overlaps(span) }) { continue }
+                guard span.upperBound < text.endIndex, ",.?!—".contains(text[span.upperBound])
+                else { return false }
+                marked = true
+            }
+            guard marked else { return false }
+            let sample = pause.stringByReplacingMatches(in: text, range: range, withTemplate: "")
+            guard sample.split(whereSeparator: { !$0.isLetter }).count >= 4 else { return false }
+            recognizer.reset()
+            recognizer.processString(sample)
+            guard recognizer.dominantLanguage == .english,
+                  recognizer.languageHypotheses(withMaximum: 1)[.english, default: 0] >= 0.80 else { return false }
+        }
 
         // A long English passage can drown out a second language in the
         // overall score. Leave mixed dictations intact, including commands.
@@ -55,6 +85,10 @@ enum EnglishProse {
     private static let hesitation = try! NSRegularExpression(pattern: #"^\#(sounds)$"#)
     private static let reactions: Set<String> = ["ah", "eh", "hm", "hmm", "mmm"]
     private static let conjunctions: Set<String> = ["and", "or"]
+    static let meaningfulDoubles = ["had", "that", "no", "yes", "very", "really", "never"]
+    private static let interruptedDouble = try! NSRegularExpression(
+        pattern: #"(?i)\b(\#(meaningfulDoubles.joined(separator: "|")))(?:[ ,—]+\#(sounds))+[ ,—]+(?=\1\b)"#
+    )
     private static let unfinished: Set<String> = [
         "a", "an", "the", "to", "we", "you", "he", "she", "i", "they", "it",
         "can", "could", "will", "would", "should", "must", "is", "are", "was",
@@ -63,36 +97,69 @@ enum EnglishProse {
 
     // Keep metalinguistic uses, abbreviations, and literal examples. S1 can
     // otherwise turn "the word um is a hesitation" into "the word is ...".
-    private static let literal = try! NSRegularExpression(
-        pattern: #"\b(?:UM|UH|UHM|ERM|ER|AH)\b|(?i)\b(?:uh(?:[- ](?:oh|huh)|-uh)|mm-hmm|mhm)\b|(?:\b(?:words?|letters?|(?<!to )say|saying|said|spell|write|type|sound|remove|keep|called)\s+|["'“‘`])\#(sounds)\b|\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:ah|mm)\b"#
-    )
+    private static let literal = try! NSRegularExpression(pattern: [
+        #"\b(?:UM|UH|UHM|ERM|ER|AH)\b"#,
+        #"(?i)\b(?:uh(?:[- ](?:oh|huh)|-uh)|mm-hmm|mhm)\b"#,
+        // "Replace um with uh" names both words. "Replace um the
+        // second word" is an ordinary pause and still gets cleaned.
+        #"\b(?:change|replace|substitute) +(?:the +word +)?(\#(sounds))(?:,? +in +(?:this|the|my) +\p{L}+)? +(?:to|with|for) +(?:the +word +)?(\#(sounds))\b"#,
+        #"(?:\b(?:words?|letters?|(?<!to )say|saying|said|spell|write|type|sound|remove|keep|called)\s+|["'“‘\x60])\#(sounds)\b"#,
+        #"\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:ah|mm)\b"#,
+    ].joined(separator: "|"))
 
-    // A phrase like "I think you know my preferences" needs its verb.
+    // Match up to the end of the verb, even when hesitation separates
+    // it from the question or object. "Do, uh, you know, um, where..."
+    // needs both words. "We should, uh, you know, um, send..." does not.
     private static let meaningfulKnow = try! NSRegularExpression(
-        pattern: #"(?i)\byou know (?:my|your|his|her|our|their|him|me|us|them|how|where|why|which|whether|when|who|whose|about|if)\b"#
+        pattern: #"(?i)\b(?:(?:do|did|don['’]t|didn['’]t|if|whether|sure|assume|hope)(?:[ ,—]+\#(sounds))*[ ,—]+you +know\b|you +know(?=(?:[ ,—]+\#(sounds))*[ ,—]+(?:my|your|his|her|our|their|him|me|us|them|how|where|why|which|whether|when|who|whose|about|if)\b))"#
     )
 
     static func preservesPredicate(source: String, output: String) -> Bool {
-        output.localizedCaseInsensitiveContains("you know")
-            || meaningfulKnow.firstMatch(in: source, range: NSRange(source.startIndex..., in: source)) == nil
+        let count = meaningfulKnow.numberOfMatches(in: source, range: NSRange(source.startIndex..., in: source))
+        return count == 0 || output.lowercased().ranges(of: "you know").count >= count
     }
 
     static func literalHesitations(in text: String) -> [String] {
         literal.matches(in: text, range: NSRange(text.startIndex..., in: text)).compactMap { match in
             guard let range = Range(match.range, in: text) else { return nil }
+            if let from = Range(match.range(at: 1), in: text), let to = Range(match.range(at: 2), in: text) {
+                return text[from].lowercased() + " " + text[to].lowercased()
+            }
             return text[range].lowercased().split { !$0.isLetter }.last.map(String.init)
         }
     }
 
+    // Removing a pause from "had, uh, had" exposes a real pair. It
+    // isn't a newly generated echo. Only use this for checking additions.
+    static func repetitionReference(_ text: String) -> String {
+        interruptedDouble.stringByReplacingMatches(
+            in: text, range: NSRange(text.startIndex..., in: text), withTemplate: "$1 "
+        )
+    }
+
+    // A hesitation named as a word, an interrupted auxiliary, or a
+    // quotation can look exactly like a stumble to the generative editor.
+    static func needsLiteralWording(_ text: String, repaired: String) -> Bool {
+        let full = NSRange(text.startIndex..., in: text)
+        if literal.firstMatch(in: text, range: full) != nil { return true }
+        if interruptedDouble.firstMatch(in: text, range: full) != nil,
+           repaired.range(of: #"(?i)\b(\w+),? +\1\b"#, options: .regularExpression) != nil { return true }
+        return verbatim.matches(in: text, range: full).contains { match in
+            guard let span = Range(match.range, in: text) else { return false }
+            return text[span].range(of: #"(?i)\b(?:\#(sounds)|(\w+)\s+\1)\b"#, options: .regularExpression) != nil
+        }
+    }
+
     // Repeated starts are common even when ASR captured no audible "um".
-    // Require a grammatical cue, a repeated anchor and ordinary spaces.
+    // Require a grammatical cue and an immediately repeated anchor.
     // Never infer missing content or collapse arbitrary repeated words.
     private static let restarts: [NSRegularExpression] = [
         #"(?i)\b(should|could|would|must|might) +have +it +\1 +(?=be\b)"#,
         #"(?i)\b(if|when|while) +(?:the|a|an) +\1 +(?=(?:I|you|we|they|he|she|it)\b)"#,
         #"(?i)\b(I|we|they|you) +(?:in|on|for) +(?:a|the) +\1 +(?=(?:don['’]t|didn['’]t|can|will|should|think|want)\b)"#,
-        #"(?i)\b((?:I|you|we|they|he|she|it) +(?:like|think|want|need|have|can|could|would|should|will|don['’]t|didn['’]t)(?: +(?:to|be|have))?) +\1 +(?=[a-z])"#,
-        #"(?i)\b(when|if|but|because|and|a) +\1 +(?=[a-z])"#,
+        #"(?i)\b((?:I|you|we|they|he|she|it) +(?:would +like +to|like|think|want|need|have|can|could|would|should|will|don['’]t|didn['’]t)(?: +(?:to|be|have))?)(?:,? +\1)+ +(?=[a-z])"#,
+        #"(?i)\b((?:when|while|if|because) +(?:I|you|we|they|he|she|it)|I['’]m|(?:we|you|they)['’]re)(?:,? +\1)+ +(?=[a-z])"#,
+        #"(?i)\b(when|if|but|because|and|a)(?: +\1)+ +(?=[a-z])"#,
     ].map { try! NSRegularExpression(pattern: $0) }
 
     private static func repairingRestarts(_ source: String) -> String {
@@ -104,12 +171,50 @@ enum EnglishProse {
         }
     }
 
-    static func repairingHesitations(_ source: String) -> String {
-        guard !source.contains("`"), !source.contains("://"), !source.contains("@"),
-              literalHesitations(in: source).isEmpty else { return source }
-        let text = repairingRestarts(source)
+    // The presence of an email, URL, quoted example or code span shouldn't
+    // prevent us from repairing an unrelated hesitation elsewhere.
+    private static let verbatim = try! NSRegularExpression(
+        pattern: #"(?<!\S)\S*(?:@|://)\S+|\x60[^\x60]*(?:\x60|\z)|“[^”]*(?:”|\z)|"[^"]*(?:"|\z)|(?<!\w)['‘](?:[^'’\n]|['’](?=\w))+(?:['’](?!\w)|\z)"#
+    )
+
+    // S1 may change typographic quotes or move punctuation across them.
+    // Don't let it edit the words of a quoted example in the process.
+    static func preservesQuotations(source: String, output: String) -> Bool {
+        guard source.contains(where: { "\"“‘'".contains($0) }) else { return true }
+        func payloads(_ text: String) -> [[Substring]] {
+            verbatim.matches(in: text, range: NSRange(text.startIndex..., in: text)).compactMap { match in
+                guard let span = Range(match.range, in: text),
+                      let start = text[span].first, "\"“‘'".contains(start),
+                      let end = text[span].last, "\"”’'".contains(end) else { return nil }
+                return text[span].lowercased().split { !$0.isLetter && !$0.isNumber }
+            }
+        }
+        let quoted = payloads(source)
+        return quoted.isEmpty || payloads(output) == quoted
+    }
+
+    fileprivate static func protectedRanges(in text: String) -> [Range<String.Index>] {
+        let full = NSRange(text.startIndex..., in: text)
+        return (literal.matches(in: text, range: full) + verbatim.matches(in: text, range: full))
+            .compactMap { Range($0.range, in: text) }.sorted { $0.lowerBound < $1.lowerBound }
+    }
+
+    static func repairingHesitations(_ text: String) -> String {
         let words = text.split { !$0.isLetter && !$0.isNumber && !"_’-'".contains($0) }
-        let keys = words.map { $0.lowercased() }
+        var keys = words.map { $0.lowercased() }
+        let protected = protectedRanges(in: text)
+        if !protected.isEmpty {
+            var ranges = protected[...]
+            for i in words.indices {
+                while let span = ranges.first, span.upperBound <= words[i].startIndex { ranges.removeFirst() }
+                guard let span = ranges.first else { break }
+                if words[i].endIndex > span.lowerBound {
+                    // This token can't be a pause, a bridge or a repeated
+                    // anchor. Keep the actual input untouched.
+                    keys[i] = ""
+                }
+            }
+        }
         var pauses = keys.map { hesitation.firstMatch(in: $0, range: NSRange($0.startIndex..., in: $0)) != nil }
         let pauseCount = pauses.count(where: { $0 })
         if pauseCount == 1, let index = pauses.firstIndex(of: true), reactions.contains(keys[index]),
@@ -128,6 +233,29 @@ enum EnglishProse {
             guard left >= 0, left + 1 < words.count else { return false }
             let gap = text[words[left].endIndex..<words[left + 1].startIndex]
             return gap.allSatisfy { $0 == " " || $0 == "," || $0 == "—" }
+        }
+
+        // Mark a parenthetical before grouping pauses. Otherwise consuming
+        // "um, you know" can leave a second "uh" stranded after the cursor.
+        // A verb with an object ("you know how") is not a parenthetical.
+        if pauseCount > 0, keys.contains("know") {
+            let full = NSRange(text.startIndex..., in: text)
+            let predicates = Set(meaningfulKnow.matches(in: text, range: full).compactMap {
+                Range($0.range, in: text)?.upperBound
+            })
+            for i in keys.indices where keys[i] == "you" && connected(i - 1)
+                && connected(i) && keys[i + 1] == "know" && connected(i + 1)
+                && !predicates.contains(words[i + 1].endIndex) {
+                let before = text[words[i - 1].endIndex..<words[i].startIndex]
+                let after = text[words[i + 1].endIndex..<words[i + 2].startIndex]
+                let punctuated = before.contains(",") && after.contains(",")
+                let bracketed = pauses[i - 1] && pauses[i + 2]
+                let afterLike = keys[i - 1] == "like" && after.contains(",")
+                guard bracketed || (punctuated && pauses[i - 1])
+                    || (pauses[i + 2] && (punctuated || afterLike)) else { continue }
+                pauses[i] = true
+                pauses[i + 1] = true
+            }
         }
 
         // A stalled "and" can be transcribed as "an" or "and a".
@@ -152,22 +280,8 @@ enum EnglishProse {
             pauses[article] = (subject && verb) || (count && plural)
         }
 
-        var cursor = text.startIndex
-        var output = ""
-        var index = 0
-        while index < words.count {
-            if index > 0, keys[index] == keys[index - 1],
-               ["the", "an", "i", "we", "you", "they"].contains(keys[index]), connected(index - 1),
-               words[index - 1].endIndex >= cursor {
-                output += text[cursor..<words[index - 1].endIndex]
-                cursor = words[index].endIndex
-                index += 1
-                continue
-            }
-            guard pauses[index] else { index += 1; continue }
-            var first = index
-            var last = index
-            // Consume a bridge only if there's another hesitation after it.
+        func pauseEnd(from start: Int) -> Int {
+            var last = start
             while connected(last) {
                 if pauses[last + 1] {
                     last += 1
@@ -176,20 +290,90 @@ enum EnglishProse {
                     last += 2
                 } else { break }
             }
+            return last
+        }
+
+        // A recognizer can put a full stop inside "we need to, um. We
+        // need to". Only cross it for a repeated, unfinished phrase.
+        func restartEnd(before first: Int, after last: Int) -> Int? {
+            guard connected(first - 1), last + 1 < words.count else { return nil }
+            var right = last + 1
+            if connected(last), keys[right] == "and", connected(right),
+               keys[right + 1] == "then", connected(right + 1) {
+                right += 2
+            }
+            let interrupted = right != last + 1 || !connected(last)
+            if interrupted {
+                guard unfinished.contains(keys[first - 1]),
+                      right != last + 1 || text[words[last].endIndex..<words[right].startIndex] == ". "
+                else { return nil }
+            }
+            let minimum = interrupted || !unfinished.contains(keys[first - 1]) ? 2 : 1
+            for count in stride(from: min(5, first, keys.count - right), through: minimum, by: -1) {
+                let left = first - count
+                // In "that, um, that we should", a new subject signals
+                // a restart. In "that, um, that is right", the second
+                // "that" is itself the subject.
+                if count == 1, keys[left] == "that", connected(right),
+                   !["i", "we", "you", "he", "she", "it", "they", "there", "the", "an", "a"].contains(keys[right + 1]) {
+                    continue
+                }
+                guard !keys[left..<first].contains(""),
+                      keys[left..<first].elementsEqual(keys[right..<(right + count)]),
+                      (left..<(first - 1)).allSatisfy(connected),
+                      (right..<(right + count - 1)).allSatisfy(connected) else { continue }
+                // "I asked who he was, um, and then he was gone" contains
+                // two complete clauses, even though their edges match.
+                if interrupted, !["the", "a", "an", "to"].contains(keys[first - 1]) {
+                    guard !connected(left - 1), ["would", "could", "should"].contains(keys[first - 1])
+                    else { continue }
+                }
+                return right + count - 1
+            }
+            return nil
+        }
+
+        // A repeated inflected verb before a particle is usually a stumble.
+        // Require an explicit subject, so that a noun doing double duty in
+        // "one of these lights lights up" keeps both of its occurrences.
+        var lexicalTagger: NLTagger?
+        func stutteredVerb(at i: Int) -> Bool {
+            guard i >= 2, connected(i - 2), connected(i), !keys[i].isEmpty,
+                  text[words[i - 1].endIndex..<words[i].startIndex].allSatisfy({ $0 == " " }),
+                  words[i] == words[i - 1], words[i].first?.isLowercase == true else { return false }
+            if keys[i] == "be" { return true }
+            guard keys[i].hasSuffix("s") || keys[i].hasSuffix("ed") || keys[i].hasSuffix("ing"),
+                  ["up", "down", "out", "in", "on", "off", "back", "away", "over"].contains(keys[i + 1])
+            else { return false }
+            let subject = keys[i - 2]
+            if ["he", "she", "it", "we", "you", "they"].contains(subject) { return true }
+            guard !subject.hasSuffix("s"), !isPartitive(in: keys, before: i - 1) else { return false }
+            if lexicalTagger == nil {
+                let tagger = NLTagger(tagSchemes: [.lexicalClass])
+                tagger.string = text
+                tagger.setLanguage(.english, range: text.startIndex..<text.endIndex)
+                lexicalTagger = tagger
+            }
+            return lexicalTagger?.tag(at: words[i - 2].startIndex, unit: .word, scheme: .lexicalClass).0 == .noun
+        }
+
+        var cursor = text.startIndex
+        var output = ""
+        var index = 0
+        while index < words.count {
+            if index > 0, keys[index] == keys[index - 1],
+               connected(index - 1),
+               ["the", "an", "i", "we", "you", "they"].contains(keys[index]) || stutteredVerb(at: index),
+               words[index - 1].endIndex >= cursor {
+                output += text[cursor..<words[index - 1].endIndex]
+                cursor = words[index].endIndex
+                index += 1
+                continue
+            }
+            guard pauses[index] else { index += 1; continue }
+            var first = index
+            var last = pauseEnd(from: index)
             index = last + 1
-            // Only take a parenthetical "you know" as part of a marked
-            // hesitation. Leave ordinary predicates and questions to S1.
-            if connected(last), connected(last + 1), connected(last + 2),
-               keys[last + 1] == "you", keys[last + 2] == "know",
-               text[words[last].endIndex..<words[last + 1].startIndex].contains(","),
-               text[words[last + 2].endIndex..<words[last + 3].startIndex].contains(",") {
-                last += 2
-            }
-            if first >= 3, keys[first - 3] == "like", keys[first - 2] == "you", keys[first - 1] == "know",
-               (first - 3..<first).allSatisfy(connected),
-               text[words[first - 1].endIndex..<words[first].startIndex].contains(",") {
-                first -= 2
-            }
             var droppedLike = false
             // Both recognizers sometimes hear a stalled "uh" as an article.
             // Only abandon it when the copula and the restarted noun phrase
@@ -212,18 +396,14 @@ enum EnglishProse {
                 droppedLike = true
             }
 
-            // Collapse a false start such as "we need to, um, we need to".
-            // Avoid guessing at emphasis, negation, or a repeated content word.
-            let maximum = min(5, first, words.count - last - 1)
+            // Handle several attempts in one edit. The write cursor must
+            // never move into the next pause in the middle of a restart.
             var restart = false
-            for count in stride(from: maximum, through: 1, by: -1) {
-                let left = first - count
-                guard count > 1 || unfinished.contains(keys[left]),
-                      keys[left..<first].elementsEqual(keys[(last + 1)...(last + count)]),
-                      (left..<(last + count)).allSatisfy(connected) else { continue }
-                last += count
+            while let next = restartEnd(before: first, after: last) {
                 restart = true
-                break
+                last = next
+                guard connected(last), pauses[last + 1] else { break }
+                last = pauseEnd(from: last + 1)
             }
 
             let joinsLeft = connected(first - 1)
@@ -242,7 +422,9 @@ enum EnglishProse {
                     && ["dislike", "love", "hate", "respect", "admire"].contains(keys[last + 1])
                 if ["hey", "hi", "hello"].contains(keys[first - 1]), keys[last + 1] == "i" {
                     output += ","
-                } else if ["however", "finally", "next", "meanwhile", "separately"].contains(keys[first - 1]),
+                } else if ["however", "finally", "next", "meanwhile", "separately"].contains(keys[first - 1])
+                    || (keys[first - 1] == keys[last + 1] && ["no", "yes", "very", "really", "never"].contains(keys[last + 1]))
+                    || (keys[last + 1] == "and" && connected(last + 1) && keys[last + 2] == "then"),
                    text[start..<words[first].startIndex].contains(",") {
                     output += ","
                 } else if !restart, !droppedLike, !expectsObject, pairedVerbs || !unfinished.contains(keys[first - 1]),
@@ -263,9 +445,24 @@ enum EnglishProse {
             cursor = end
             index = last + 1
         }
-        guard cursor != text.startIndex else { return text }
-        output += text[cursor...]
-        return output.trimmingCharacters(in: .whitespaces)
+        // Removing pauses can expose restarts such as "if the, um, if I".
+        if cursor == text.startIndex {
+            output = text
+        } else {
+            output += text[cursor...]
+            output = output.trimmingCharacters(in: .whitespaces)
+        }
+        return protected.isEmpty ? repairingRestarts(output) : output
+    }
+
+    // In "one of the wall switches switches on", a plural noun is
+    // followed by a singular verb. An intervening modifier can look like
+    // the subject on its own.
+    static func isPartitive<T: StringProtocol>(in words: [T], before index: Int) -> Bool {
+        words[max(0, index - 6)..<index].indices.contains { i in
+            i > 0 && words[i] == "of"
+                && ["one", "each", "either", "neither", "any"].contains(String(words[i - 1]))
+        }
     }
 
     static func sentences(in text: String) -> [Range<String.Index>] {

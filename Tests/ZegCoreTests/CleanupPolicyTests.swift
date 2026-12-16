@@ -144,6 +144,23 @@ func documentedBudgetUsesFormatFloor(format: CleanupFormat) throws {
         == "It is like a wave and the singer is great.")
 }
 
+@Test func removingPausesPreservesTheSpeakersMeaning() {
+    let policy = CleanupPolicy()
+    for (source, expected) in [
+        ("I think that, um, that we should leave.", "I think that we should leave."),
+        ("I know that, um, that is right.", "I know that that is right."),
+        ("We had, uh, had enough.", "We had had enough."),
+        ("Do, um, you know, uh, where I left it?", "Do you know where I left it?"),
+        ("Please, um, keep ‘I don’t, uh, agree’ verbatim.", "Please keep ‘I don’t, uh, agree’ verbatim."),
+    ] {
+        let repaired = EnglishProse.repairingHesitations(source)
+        #expect(repaired == expected)
+        #expect(policy.outputTextIsSafe(repaired, source: source))
+    }
+    #expect(!policy.outputTextIsSafe("We had enough.", source: "We had had enough."))
+    #expect(!policy.outputTextIsSafe("She said “I agree”.", source: "She said “I um agree”."))
+}
+
 @Test func onlyDeterministicFillerMayNormalizeToEmpty() {
     let policy = CleanupPolicy()
     let budget = CleanupTokenBudget(inputTokens: 3, maximumNewTokens: 64)

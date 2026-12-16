@@ -18,8 +18,9 @@ look at the destination first to avoid a duplicate.
 
 The ring counts down five seconds, then the bubble fades over three
 seconds. Hover at any point to bring it back to full brightness and keep
-it open. Moving away starts a fresh three-second fade. Change the
-countdown in **Settings → Dictation → Keep transcription visible**.
+it open. Moving away starts a fresh three-second fade. Set **Preview
+cooldown** in the Z menu or **Settings → Dictation** to choose 1–60
+seconds. Both controls change the same countdown, even with live words off.
 
 Use **×** to cancel while recording or processing. Once insertion has begun,
 × dismisses the bubble. If insertion fails, you can retry in the menu
@@ -91,11 +92,16 @@ saved for when you switch cleanup back on.
 
 After the setup disclosure, English cleanup is on by default in the
 `semi-formal` style. Change the style or manage each command in
-**Settings → Cleanup**. Local rules remove obvious
-hesitations and repeated starts. **S1-mini by Superwhisper** handles
-punctuation and phrasing. For example, “Uhm, I think we should, er, ah,
+**Settings → Cleanup**. Local rules remove obvious hesitations, repeated
+starts and abandoned phrases. **S1-mini by Superwhisper** handles punctuation
+and phrasing. For example, “Uhm, I think we should, er, ah,
 you know, switch back to Friday” becomes “I think we should switch back to
 Friday.”
+
+If you say “change um to uh,” both words belong in the transcription.
+Zeg checks that cleanup preserves fillers you name and words you quote.
+It can remove pauses around an example without asking the model to
+rewrite the example itself.
 
 Long passages get paragraph breaks at sentence and topic changes. When the
 text is too long to generate within the two-second cleanup budget, Zeg uses

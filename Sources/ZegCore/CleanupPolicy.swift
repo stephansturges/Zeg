@@ -214,15 +214,23 @@ public struct CleanupPolicy: Sendable {
             }
             return result
         }
-        // A quoted word can be echoed immediately outside the quotes. Never
-        // remove an intentional double such as "had had" from the dictation.
+        // Check both directions. The editor sometimes deletes auxiliary
+        // verbs and emphatic replies as if they were false starts.
         guard output != source else { return false }
         let tokens = words(output)
-        lazy var originalWords = words(source)
+        let originalWords = words(source)
         let pairs = doubles(in: tokens)
-        if !pairs.isEmpty {
-            let original = doubles(in: originalWords)
-            if pairs.contains(where: { $0.value > original[$0.key, default: 0] }) { return true }
+        let originalPairs = doubles(in: originalWords)
+        if pairs.contains(where: { $0.value > originalPairs[$0.key, default: 0] }) {
+            let grounded = doubles(in: words(EnglishProse.repetitionReference(source)))
+            if pairs.contains(where: { $0.value > grounded[$0.key, default: 0] }) { return true }
+        }
+        for i in originalWords.indices.dropLast() where originalWords[i] == originalWords[i + 1] {
+            let word = originalWords[i]
+            guard pairs[word, default: 0] < originalPairs[word, default: 0] else { continue }
+            if EnglishProse.meaningfulDoubles.contains(String(word)) { return true }
+            if word == "be", source.localizedCaseInsensitiveContains("be, be") { return true }
+            if word.hasSuffix("s"), EnglishProse.isPartitive(in: originalWords, before: i) { return true }
         }
         // A model can echo its entire answer once and still fit the budget.
         if tokens.count >= 6, tokens.count.isMultiple(of: 2),
@@ -239,7 +247,16 @@ public struct CleanupPolicy: Sendable {
     }
 
     private func protectedContentIsGrounded(source: String, output: String) -> Bool {
-        guard EnglishProse.preservesPredicate(source: source, output: output) else { return false }
+        guard EnglishProse.preservesPredicate(source: source, output: output),
+              EnglishProse.preservesQuotations(source: source, output: output) else { return false }
+        // Deliberate parallel phrasing ("business is business is business")
+        // can look like a model echo. Preserve the speaker's own repetitions.
+        if let phrase = source.range(
+            of: #"(?i)\b(\p{L}+) ((?:is|are|was|were) (?:(?:a|an|the) )?)\1 \2\1\b"#,
+            options: .regularExpression
+        ), !output.localizedCaseInsensitiveContains(String(source[phrase])) {
+            return false
+        }
         let literals = EnglishProse.literalHesitations(in: source)
         if !literals.isEmpty, literals != EnglishProse.literalHesitations(in: output) {
             return false
