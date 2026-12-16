@@ -1,6 +1,7 @@
 import Foundation
 
 public enum PendingInsertionReason: Equatable, Sendable {
+    case destinationChanged
     case insertionFailed
     case insertionUncertain
     case multilineClipboardDisabled

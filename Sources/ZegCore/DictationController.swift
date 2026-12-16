@@ -84,6 +84,7 @@ public final class DictationController {
     @ObservationIgnored private let audioCapture: any AudioCapturing
     @ObservationIgnored private let transcriptionEngine: any LocalTranscriptionEngine
     @ObservationIgnored private let textInserter: any TextInserting
+    @ObservationIgnored private var recordingDestination: (any TextInserting)?
     @ObservationIgnored private let hotkeyService: any GlobalHotkeyRegistering
     @ObservationIgnored private let pointerButtonService: any GlobalPointerButtonRegistering
     @ObservationIgnored private var isActive = false
@@ -555,6 +556,7 @@ public final class DictationController {
         let epoch = sessionEpoch
         let sessionID = DictationSessionID()
         currentSessionID = sessionID
+        recordingDestination = textInserter.capturingDestination()
         recoveryReservations.insert(sessionID)
         pathologicalPreviewCount = 0
         activityScope.beginAudioCritical()
@@ -712,7 +714,9 @@ public final class DictationController {
     /// longer wait behind preview or overlay MainActor work.
     @discardableResult
     public func requestStop() -> Bool {
-        guard state == .recording, let sessionID = currentSessionID else { return false }
+        guard state == .recording, let sessionID = currentSessionID,
+              let destination = recordingDestination else { return false }
+        recordingDestination = nil
         sessionEpoch &+= 1
         let epoch = sessionEpoch
         logger.info(.dictationStopAccepted)
@@ -733,6 +737,7 @@ public final class DictationController {
             await self?.runAcceptedStop(
                 epoch: epoch,
                 sessionID: sessionID,
+                destination: destination,
                 joining: cancelledPreviewTask,
                 windows: windows,
                 preparation: preparation
@@ -744,6 +749,7 @@ public final class DictationController {
     private func runAcceptedStop(
         epoch: Int,
         sessionID: DictationSessionID,
+        destination: any TextInserting,
         joining cancelledPreviewTask: Task<Void, Never>?,
         windows: Task<PreparedSpeech?, Never>?,
         preparation: Task<Void, Error>?
@@ -779,7 +785,7 @@ public final class DictationController {
             try await preparation?.value
             let prepared = await windows?.value
             try Task.checkCancellation()
-            await transcribeAndInsert(audio, sessionID: sessionID, prepared: prepared)
+            await transcribeAndInsert(audio, sessionID: sessionID, destination: destination, prepared: prepared)
         } catch is CancellationError {
             transcriptionTasks[sessionID] = nil
             recoveryReservations.remove(sessionID)
@@ -827,6 +833,7 @@ public final class DictationController {
         recoveryReservations.insert(sessionID)
         recordingStartedAt = nil
         activityScope.beginUserInitiated()
+        let destination = textInserter.capturingDestination()
         transition(to: .transcribing)
         beginOverlay(.progress(.finalizing))
         let predecessor = pendingPreviewJoin
@@ -837,7 +844,7 @@ public final class DictationController {
                 finishSessionReturningToIdle(sessionID: sessionID)
                 return
             }
-            await transcribeAndInsert(audio, sessionID: sessionID)
+            await transcribeAndInsert(audio, sessionID: sessionID, destination: destination)
         }
         activationStopTask = submission
         await submission.value
@@ -924,7 +931,9 @@ public final class DictationController {
                 transition(to: .idle)
             }
         } catch {
-            retainPendingTranscript(entry.transcript, reason: entry.reason)
+            let reason = (error as? TextInsertionError) == .insertionUncertain
+                ? PendingInsertionReason.insertionUncertain : entry.reason
+            retainPendingTranscript(entry.transcript, reason: reason)
             handleCompletionError(error, for: sessionID)
         }
     }
@@ -1080,6 +1089,7 @@ public final class DictationController {
     private func transcribeAndInsert(
         _ audio: CapturedAudio,
         sessionID: DictationSessionID,
+        destination: any TextInserting,
         prepared: PreparedSpeech? = nil
     ) async {
         var transcriptForRecovery: InsertableTranscript?
@@ -1192,7 +1202,7 @@ public final class DictationController {
             transition(to: .inserting, for: sessionID)
             if currentSessionID == sessionID, overlay != nil { overlay = .inserting }
             logger.info(.textInsertionStarted)
-            _ = try await textInserter.insert(
+            _ = try await destination.insert(
                 insertableTranscript,
                 clipboardFallbackEnabled: settings.clipboardCompatibilityEnabled
             )
@@ -1516,6 +1526,7 @@ public final class DictationController {
         state = newState
         switch newState {
         case .idle, .failed:
+            recordingDestination = nil
             microphoneStartTimeout?.cancel()
             if overlayTranscript == nil { clearOverlay() }
             activityScope.end()
@@ -1578,6 +1589,8 @@ public final class DictationController {
 
     private func pendingReason(for error: any Error) -> PendingInsertionReason {
         switch error {
+        case TextInsertionError.destinationChanged:
+            .destinationChanged
         case TextInsertionError.insertionUncertain:
             .insertionUncertain
         case TextInsertionError.multilineClipboardFallbackDisabled:

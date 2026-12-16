@@ -1,5 +1,16 @@
 # Changelog
 
+## Since Preview 1
+
+- Chrome, Brave and other supported Chromium browsers now receive one
+  edit in the original window and field. If focus moves or the site blocks
+  input, Zeg offers recovery in the bubble. No need to hold Fn.
+  [Browser insertion and paragraph settings](Documentation/USING.md#dictating-in-a-browser)
+- English cleanup on the base M1 shares more work across tokens and
+  combines several Metal operations. The speech and cleanup models are unchanged.
+- The Z menu now controls how long the preview stays open. Settings
+  keeps scrolling inside the window, including between controls.
+
 ## 0.1.0 Preview 1 · 16 December 2026
 
 The [first downloadable preview](https://github.com/stephansturges/Zeg/releases/tag/v0.1.0-preview.1) is build 9 for Apple silicon.

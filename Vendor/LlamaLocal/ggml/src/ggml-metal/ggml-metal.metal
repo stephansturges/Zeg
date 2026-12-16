@@ -4190,6 +4190,53 @@ void kernel_mul_mv_ext_q4x4_f32_impl(
     }
 }
 
+
+template <ushort N>
+kernel void zeg_verify_gate(
+        constant ggml_metal_kargs_mul_mv_ext & args,
+        device const block_q4_K * gate,
+        device const float4x4 * x,
+        device float * out,
+        device const block_q4_K * up,
+        uint tid     [[thread_position_in_grid]],
+        ushort lane  [[thread_index_in_simdgroup]]) {
+    const uint row = tid / 4;
+    const ushort slice = lane % 4;
+    float other[N] = {};
+    float sum[N] = {};
+    for (ushort part = 0; part < 16; ++part) {
+        float4x4 weight;
+        float4x4 w2;
+        dequantize_q4_K(gate + row*4 + (part >> 2), 4*(part % 4) + slice, weight);
+        dequantize_q4_K(up   + row*4 + (part >> 2), 4*(part % 4) + slice, w2);
+        FOR_UNROLL (ushort j = 0; j < N; ++j) {
+            const float4x4 v = x[j*64 + part*4 + slice];
+            sum[j] += dot(weight[0], v[0]) + dot(weight[1], v[1])
+                    + dot(weight[2], v[2]) + dot(weight[3], v[3]);
+            other[j] += dot(w2[0], v[0]) + dot(w2[1], v[1])
+                      + dot(w2[2], v[2]) + dot(w2[3], v[3]);
+        }
+    }
+    FOR_UNROLL (ushort j = 0; j < N; ++j) {
+        float a = sum[j];
+        a += simd_shuffle_down(a, 2);
+        a += simd_shuffle_down(a, 1);
+        float b = other[j];
+        b += simd_shuffle_down(b, 2);
+        b += simd_shuffle_down(b, 1);
+        if (slice == 0) {
+            out[j*3072 + row] = (a / (1.f + exp(-a))) * b;
+        }
+    }
+}
+template [[host_name("zeg_verify_gate_2")]] kernel decltype(zeg_verify_gate<2>) zeg_verify_gate<2>;
+template [[host_name("zeg_verify_gate_3")]] kernel decltype(zeg_verify_gate<3>) zeg_verify_gate<3>;
+template [[host_name("zeg_verify_gate_4")]] kernel decltype(zeg_verify_gate<4>) zeg_verify_gate<4>;
+template [[host_name("zeg_verify_gate_5")]] kernel decltype(zeg_verify_gate<5>) zeg_verify_gate<5>;
+template [[host_name("zeg_verify_gate_6")]] kernel decltype(zeg_verify_gate<6>) zeg_verify_gate<6>;
+template [[host_name("zeg_verify_gate_7")]] kernel decltype(zeg_verify_gate<7>) zeg_verify_gate<7>;
+template [[host_name("zeg_verify_gate_8")]] kernel decltype(zeg_verify_gate<8>) zeg_verify_gate<8>;
+
 // dispatchers needed for compile-time nxpsg
 // epb - elements per quantization block
 template<short r1ptg, typename q_t, short epb, void (*deq_t4)(device const q_t *, short, thread float4 &)>
@@ -4240,12 +4287,18 @@ template [[host_name("kernel_mul_mv_ext_q4_K_f32_r1_2")]] kernel mul_mv_ext_q4x4
 template [[host_name("kernel_mul_mv_ext_q4_K_f32_r1_3")]] kernel mul_mv_ext_q4x4_f32_t kernel_mul_mv_ext_q4x4_f32_disp<3, block_q4_K, 256, dequantize_q4_K>;
 template [[host_name("kernel_mul_mv_ext_q4_K_f32_r1_4")]] kernel mul_mv_ext_q4x4_f32_t kernel_mul_mv_ext_q4x4_f32_disp<4, block_q4_K, 256, dequantize_q4_K>;
 template [[host_name("kernel_mul_mv_ext_q4_K_f32_r1_5")]] kernel mul_mv_ext_q4x4_f32_t kernel_mul_mv_ext_q4x4_f32_disp<5, block_q4_K, 256, dequantize_q4_K>;
+template [[host_name("kernel_mul_mv_ext_q4_K_f32_r1_6")]] kernel mul_mv_ext_q4x4_f32_t kernel_mul_mv_ext_q4x4_f32_disp<6, block_q4_K, 256, dequantize_q4_K>;
+template [[host_name("kernel_mul_mv_ext_q4_K_f32_r1_7")]] kernel mul_mv_ext_q4x4_f32_t kernel_mul_mv_ext_q4x4_f32_disp<7, block_q4_K, 256, dequantize_q4_K>;
+template [[host_name("kernel_mul_mv_ext_q4_K_f32_r1_8")]] kernel mul_mv_ext_q4x4_f32_t kernel_mul_mv_ext_q4x4_f32_disp<8, block_q4_K, 256, dequantize_q4_K>;
 
 
 template [[host_name("kernel_mul_mv_ext_q6_K_f32_r1_2")]] kernel mul_mv_ext_q4x4_f32_t kernel_mul_mv_ext_q4x4_f32_disp<2, block_q6_K, 256, dequantize_q6_K>;
 template [[host_name("kernel_mul_mv_ext_q6_K_f32_r1_3")]] kernel mul_mv_ext_q4x4_f32_t kernel_mul_mv_ext_q4x4_f32_disp<3, block_q6_K, 256, dequantize_q6_K>;
 template [[host_name("kernel_mul_mv_ext_q6_K_f32_r1_4")]] kernel mul_mv_ext_q4x4_f32_t kernel_mul_mv_ext_q4x4_f32_disp<4, block_q6_K, 256, dequantize_q6_K>;
 template [[host_name("kernel_mul_mv_ext_q6_K_f32_r1_5")]] kernel mul_mv_ext_q4x4_f32_t kernel_mul_mv_ext_q4x4_f32_disp<5, block_q6_K, 256, dequantize_q6_K>;
+template [[host_name("kernel_mul_mv_ext_q6_K_f32_r1_6")]] kernel mul_mv_ext_q4x4_f32_t kernel_mul_mv_ext_q4x4_f32_disp<6, block_q6_K, 256, dequantize_q6_K>;
+template [[host_name("kernel_mul_mv_ext_q6_K_f32_r1_7")]] kernel mul_mv_ext_q4x4_f32_t kernel_mul_mv_ext_q4x4_f32_disp<7, block_q6_K, 256, dequantize_q6_K>;
+template [[host_name("kernel_mul_mv_ext_q6_K_f32_r1_8")]] kernel mul_mv_ext_q4x4_f32_t kernel_mul_mv_ext_q4x4_f32_disp<8, block_q6_K, 256, dequantize_q6_K>;
 
 template<typename T0, typename T1, short NR0, typename args_t>
 void kernel_mul_mv_t_t_impl(
@@ -6362,7 +6415,11 @@ kernel void kernel_flash_attn_ext_blk(
         half mmin =  MAXHALF;
         half mmax = -MAXHALF;
 
+        // The last query block can be shorter than Q.
         FOR_UNROLL (short j = 0; j < Q; ++j) {
+            if (i1*Q + j >= args.ne31) {
+                break;
+            }
             FOR_UNROLL (short ii = 0; ii < C/NW; ++ii) {
                 mmin = min(mmin, mask_src[ii*NW]);
                 mmax = max(mmax, mask_src[ii*NW]);
@@ -7231,7 +7288,6 @@ kernel void kernel_flash_attn_ext_vec(
   //threadgroup q_t   * sq  = (threadgroup q_t   *) (shmem_f16 +                      0*PK); // holds the query data
     threadgroup q4_t  * sq4 = (threadgroup q4_t  *) (shmem_f16 +                      0*PK); // same as above but in q4_t
     threadgroup s_t   * ss  = (threadgroup s_t   *) (shmem_f16 +   sgitg*SH       + NSG*PK); // scratch buffer for attention
-    threadgroup s4_t  * ss4 = (threadgroup s4_t  *) (shmem_f16 +   sgitg*SH       + NSG*PK); // same as above but in s4_t
     threadgroup half  * sm  = (threadgroup half  *) (shmem_f16 +   sgitg*SH + 2*C + NSG*PK); // scratch buffer for mask
     threadgroup o4_t  * so4 = (threadgroup o4_t  *) (shmem_f16 + 2*sgitg*PV       + NSG*PK + NSG*SH); // scratch buffer for the results
 
@@ -7251,7 +7307,7 @@ kernel void kernel_flash_attn_ext_vec(
     // load heads from Q to shared memory
     device const float4 * q4 = (device const float4 *) ((device const char *) q);
 
-    if (iq1 < args.ne01) {
+    if (iq1 < args.ne01 && (NSG != 8 || sgitg == 0)) {
         for (short i = tiisg; i < PK4; i += NW) {
             if (i < DK4) {
                 sq4[i] = (q4_t) q4[i];
@@ -7266,9 +7322,10 @@ kernel void kernel_flash_attn_ext_vec(
         so4[i*NL] = (o4_t) 0.0f;
     }
 
-    // zero out shared memory SH
-    for (short i = tiisg; i < SH/4; i += NW) {
-        ss4[i] = (s4_t) 0.0f;
+    // Scores and explicit masks are overwritten before use. Unmasked
+    // attention only needs the additive bias initialized for live lanes.
+    if (!FC_flash_attn_ext_vec_has_mask) {
+        sm[tiisg] = 0.0h;
     }
 
     threadgroup_barrier(mem_flags::mem_threadgroup);
@@ -7553,6 +7610,31 @@ kernel void kernel_flash_attn_ext_vec(
     so4 -= tiisg;
 
     threadgroup_barrier(mem_flags::mem_threadgroup);
+
+
+    // S1-mini on M1. Eight stripes fit in a single threadgroup. Fold them
+    // directly from shared memory in the same lanes as the vector reduction.
+    // Unused lanes stand for the 24 groups beyond the end of the KV cache.
+    if (NWG == 1 && NSG == 8) {
+        threadgroup const float * stats = (threadgroup const float *) (shmem_f16 + NSG*PK);
+        threadgroup const float4 * values = (threadgroup const float4 *) (shmem_f16 + NSG*PK + NSG*SH);
+        const bool active = tiisg < NSG;
+        const float total = active ? stats[tiisg*(SH/2) + 0] : 0.f;
+        const float peak  = active ? stats[tiisg*(SH/2) + 1] : -FLT_MAX/2;
+        const float factor = exp(peak - simd_max(peak));
+        const float denom = simd_sum(total * factor);
+        const float inv = denom == 0.f ? 0.f : 1.f/denom;
+        const int64_t rid = iq3*args.ne2*args.ne1 + iq2 + iq1*args.ne1;
+        device float4 * result = (device float4 *) dst + rid*DV4;
+        for (short i = sgitg; i < DV4; i += NSG) {
+            const float4 weighted = active ? values[tiisg*PV4 + i]*factor : float4(0.f);
+            const float4 sum = simd_sum(weighted);
+            if (tiisg == 0) {
+                result[i] = sum*inv;
+            }
+        }
+        return;
+    }
 
     // parallel reduce
     for (short r = NSG/2; r > 0; r >>= 1) {
@@ -8164,7 +8246,7 @@ kernel void kernel_mul_mv_q3_K_f32(
     kernel_mul_mv_q3_K_f32_impl<N_R0_Q3_K, constant ggml_metal_kargs_mul_mv &>(args, src0, src1, dst, nullptr, tgpig, tiisg, sgitg);
 }
 
-template<int nr0, typename args_t>
+template<int nr0, typename args_t, bool Fuse = false>
 void kernel_mul_mv_q4_K_f32_impl(
         args_t args,
         device const char * src0,
@@ -8173,7 +8255,8 @@ void kernel_mul_mv_q4_K_f32_impl(
         threadgroup  char * shmem,
         uint3  tgpig,
         ushort tiisg,
-        ushort sgitg) {
+        ushort sgitg,
+        device const char * up = nullptr) {
     const short NSG = FC_mul_mv_nsg;
 
     constexpr uint16_t kmask1 = 0x3f3f;
@@ -8191,7 +8274,7 @@ void kernel_mul_mv_q4_K_f32_impl(
     const int r1 = tgpig.y;
     const int im = tgpig.z;
 
-    const int first_row = (r0 * NSG + sgitg) * nr0;
+    const int first_row = (r0 * NSG + sgitg) * (Fuse ? 1 : nr0);
 
     const uint i12 = im%FC_mul_mv_ne12;
     const uint i13 = im/FC_mul_mv_ne12;
@@ -8227,6 +8310,12 @@ void kernel_mul_mv_q4_K_f32_impl(
         device const half     * dh = &x[ib].d;
 
         for (short row = 0; row < nr0; row++) {
+            if (Fuse && row == 1) {
+                device const block_q4_K * u = (device const block_q4_K *) (up + offset0);
+                sc = (device const uint16_t *)u[ib].scales + iq;
+                q1 = (device const uint16_t *)u[ib].qs + 16 * iq + 4 * ir;
+                dh = &u[ib].d;
+            }
             sc16[0] = sc[0] & kmask1;
             sc16[1] = sc[2] & kmask1;
             sc16[2] = ((sc[4] >> 0) & kmask2) | ((sc[0] & kmask3) >> 2);
@@ -8264,12 +8353,36 @@ void kernel_mul_mv_q4_K_f32_impl(
 
     device float * dst_f32 = (device float *) dst + (int64_t)im*args.ne0*args.ne1 + (int64_t)r1*args.ne0;
 
+    if (Fuse) {
+        const float gate = simd_sum(sumf[0]);
+        const float factor = simd_sum(sumf[1]);
+        if (tiisg == 0) {
+            dst_f32[first_row] = (gate / (1.f + exp(-gate))) * factor;
+        }
+        return;
+    }
+
     for (int row = 0; row < nr0 && first_row + row < args.ne0; ++row) {
         float sum_all = simd_sum(sumf[row]);
         if (tiisg == 0) {
             dst_f32[first_row + row] = sum_all;
         }
     }
+}
+
+// A single-token step also needs two Q4_K dot products. Pair gate
+// and up for the same feature instead of two features of one projection.
+kernel void zeg_single_gate(
+        constant ggml_metal_kargs_mul_mv & args,
+        device const char * src0,
+        device const char * src1,
+        device       char * dst,
+        device const char * up,
+        uint3 tgpig  [[threadgroup_position_in_grid]],
+        ushort tiisg [[thread_index_in_simdgroup]],
+        ushort sgitg [[simdgroup_index_in_threadgroup]]) {
+    kernel_mul_mv_q4_K_f32_impl<2, constant ggml_metal_kargs_mul_mv &, true>(
+        args, src0, src1, dst, nullptr, tgpig, tiisg, sgitg, up);
 }
 
 [[host_name("kernel_mul_mv_q4_K_f32")]]
@@ -11446,20 +11559,23 @@ inline zeg_pairs zeg_unpack(device const block_q6_K & block, ushort col) {
     return result;
 }
 
-template <typename Block, ushort Features, ushort Tokens>
-kernel void zeg_product(
-        constant uint4 & dim     [[buffer(0)]],
-        device const Block * w  [[buffer(1)]],
-        device const float * x  [[buffer(2)]],
-        device float * y        [[buffer(3)]],
-        uint2 group             [[threadgroup_position_in_grid]],
-        ushort lane             [[thread_index_in_simdgroup]]) {
+template <typename Block, ushort Features, ushort Tokens, bool Fuse, bool Packed = false>
+inline void zeg_product_impl(
+        constant uint4 & dim,
+        device const Block * w,
+        device const float * x,
+        device float * y,
+        device const Block * up,
+        uint2 group,
+        ushort lane) {
     const uint inputs = dim.x, outputs = dim.y, count = dim.z;
     // Apple M1's 32 lanes own pairs of columns. Dispatch requires complete
     // feature tiles. The last token tile can be partial.
     const ushort row = (lane / 16) * 4 + ((lane / 4) & 1) * 2 + ((lane / 2) & 1);
     const ushort col = ((lane / 8) & 1) * 4 + (lane & 1) * 2;
-    const uint feature = group.x * Features * 8 + row;
+    static_assert(!Fuse || Features % 2 == 0, "SwiGLU needs matching gate and up tiles");
+    constexpr ushort Width = Fuse ? Features/2 : Features;
+    const uint feature = group.x * Width * 8 + row;
     const uint token = group.y * Tokens * 8 + col;
 
     simdgroup_float8x8 acc[Features][Tokens];
@@ -11472,8 +11588,8 @@ kernel void zeg_product(
     for (uint k = 0; k < inputs; k += 32) {
         zeg_pairs weights[Features];
         FOR_UNROLL (ushort i = 0; i < Features; ++i) {
-            const uint block = (feature + 8*i) * (inputs / QK_K) + k / QK_K;
-            weights[i] = zeg_unpack(w[block], ushort(k % QK_K + col));
+            const uint block = (feature + 8*(i % Width)) * (inputs / QK_K) + k / QK_K;
+            weights[i] = zeg_unpack((Fuse && i >= Width ? up : w)[block], ushort(k % QK_K + col));
         }
         FOR_UNROLL (ushort step = 0; step < 4; ++step) {
             simdgroup_half8x8 a[Features], b[Tokens];
@@ -11483,8 +11599,16 @@ kernel void zeg_product(
             }
             FOR_UNROLL (ushort j = 0; j < Tokens; ++j) {
                 const uint t = token + j*8;
-                b[j].thread_elements()[0] = half(x[min(t, count - 1) * inputs + k + step*8 + row]);
-                b[j].thread_elements()[1] = half(x[min(t + 1, count - 1) * inputs + k + step*8 + row]);
+                if (Packed) {
+                    const device half2 * pairs = (device const half2 *) x;
+                    const uint pair = min(t / 2, (count - 1) / 2);
+                    const half2 value = pairs[pair * (Fuse || dim.w == 2 ? 2 : 1) * inputs + k + step*8 + row];
+                    b[j].thread_elements()[0] = value.x;
+                    b[j].thread_elements()[1] = value.y;
+                } else {
+                    b[j].thread_elements()[0] = half(x[min(t, count - 1) * inputs + k + step*8 + row]);
+                    b[j].thread_elements()[1] = half(x[min(t + 1, count - 1) * inputs + k + step*8 + row]);
+                }
             }
             FOR_UNROLL (ushort i = 0; i < Features; ++i) {
                 FOR_UNROLL (ushort j = 0; j < Tokens; ++j) {
@@ -11494,28 +11618,222 @@ kernel void zeg_product(
         }
     }
 
-    FOR_UNROLL (ushort i = 0; i < Features; ++i) {
+    FOR_UNROLL (ushort i = 0; i < Width; ++i) {
         FOR_UNROLL (ushort j = 0; j < Tokens; ++j) {
             const uint t = token + j*8;
             const uint f = feature + i*8;
-            if (t < count)     y[t * outputs + f] = acc[i][j].thread_elements()[0];
-            if (t + 1 < count) y[(t + 1) * outputs + f] = acc[i][j].thread_elements()[1];
+            float2 value(acc[i][j].thread_elements()[0], acc[i][j].thread_elements()[1]);
+            if (Fuse) {
+                const ushort other = (i + Width) % Features;
+                const float2 factor(acc[other][j].thread_elements()[0], acc[other][j].thread_elements()[1]);
+                value = (value / (1.f + exp(-value))) * factor;
+            }
+            // The final odd token already has a padded partner in the
+            // tile. A pair fits inside the original float allocation.
+            if (Fuse && dim.w == 1) {
+                if (t < count) {
+                    ((device half2 *) y)[(t / 2) * outputs + f] = half2(value);
+                }
+            } else {
+                if (t < count)     y[t * outputs + f] = value.x;
+                if (t + 1 < count) y[(t + 1) * outputs + f] = value.y;
+            }
         }
     }
 }
+
+template <typename Block, ushort Features, ushort Tokens, bool Packed = false>
+kernel void zeg_product(
+        constant uint4 & dim     [[buffer(0)]],
+        device const Block * w  [[buffer(1)]],
+        device const float * x  [[buffer(2)]],
+        device float * y        [[buffer(3)]],
+        uint2 group             [[threadgroup_position_in_grid]],
+        ushort lane             [[thread_index_in_simdgroup]]) {
+    zeg_product_impl<Block, Features, Tokens, false, Packed>(dim, w, x, y, w, group, lane);
+}
+
+// The two halves of the tile share the same activations. Consume the gate
+// and up projections in registers so neither needs a temporary matrix.
+template <typename Block, ushort Features, ushort Tokens, bool Paired = false>
+kernel void zeg_swiglu(
+        constant uint4 & dim     [[buffer(0)]],
+        device const Block * w  [[buffer(1)]],
+        device const float * x  [[buffer(2)]],
+        device float * y        [[buffer(3)]],
+        device const Block * up [[buffer(4)]],
+        uint2 group             [[threadgroup_position_in_grid]],
+        ushort lane             [[thread_index_in_simdgroup]]) {
+    zeg_product_impl<Block, Features, Tokens, true, Paired>(dim, w, x, y, up, group, lane);
+}
+
+
+// The vocabulary projection consumes each activation thousands of times.
+// Convert adjacent tokens to the exact pair already read by the matrix
+// kernel once per value, retaining the graph's float output unchanged.
+kernel void zeg_stage_output(
+        constant uint4 & dim      [[buffer(0)]],
+        device const float * x   [[buffer(1)]],
+        device half2 * pairs     [[buffer(2)]],
+        uint2 gid                [[thread_position_in_grid]]) {
+    const uint t = 2*gid.y;
+    const uint k = gid.x;
+    pairs[gid.y*dim.x + k] = half2(x[t*dim.x+k], x[min(t+1,dim.z-1)*dim.x+k]);
+}
+template [[host_name("zeg_head_16")]] kernel decltype(zeg_product<block_q6_K, 2, 2, true>) zeg_product<block_q6_K, 2, 2, true>;
+template [[host_name("zeg_head_24")]] kernel decltype(zeg_product<block_q6_K, 2, 3, true>) zeg_product<block_q6_K, 2, 3, true>;
+template [[host_name("zeg_head_32")]] kernel decltype(zeg_product<block_q6_K, 2, 4, true>) zeg_product<block_q6_K, 2, 4, true>;
+template [[host_name("zeg_head_40")]] kernel decltype(zeg_product<block_q6_K, 4, 5, true>) zeg_product<block_q6_K, 4, 5, true>;
+template [[host_name("zeg_head_48")]] kernel decltype(zeg_product<block_q6_K, 2, 6, true>) zeg_product<block_q6_K, 2, 6, true>;
+
+template [[host_name("zeg_query_16")]] kernel decltype(zeg_product<block_q4_K, 2, 2, true>) zeg_product<block_q4_K, 2, 2, true>;
+template [[host_name("zeg_query_24")]] kernel decltype(zeg_product<block_q4_K, 2, 3, true>) zeg_product<block_q4_K, 2, 3, true>;
+template [[host_name("zeg_query_32")]] kernel decltype(zeg_product<block_q4_K, 2, 4, true>) zeg_product<block_q4_K, 2, 4, true>;
+template [[host_name("zeg_query_40")]] kernel decltype(zeg_product<block_q4_K, 2, 5, true>) zeg_product<block_q4_K, 2, 5, true>;
+template [[host_name("zeg_query_48")]] kernel decltype(zeg_product<block_q4_K, 2, 6, true>) zeg_product<block_q4_K, 2, 6, true>;
+
+template [[host_name("zeg_query_56")]] kernel decltype(zeg_product<block_q4_K, 2, 7, true>) zeg_product<block_q4_K, 2, 7, true>;
+template [[host_name("zeg_query_64")]] kernel decltype(zeg_product<block_q4_K, 2, 8, true>) zeg_product<block_q4_K, 2, 8, true>;
 
 #define ZEG_TILE(q,m,n) \
     template [[host_name("zeg_q" #q "_" #m "_" #n)]] \
     kernel decltype(zeg_product<block_q##q##_K, m/8, n/8>) zeg_product<block_q##q##_K, m/8, n/8>;
 
-ZEG_TILE(4, 16, 16)
-ZEG_TILE(4, 16, 24)
-ZEG_TILE(4, 16, 32)
-ZEG_TILE(4, 32, 40)
-ZEG_TILE(4, 16, 48)
-ZEG_TILE(6, 16, 16)
-ZEG_TILE(6, 16, 24)
-ZEG_TILE(6, 16, 32)
+#define ZEG_GLU(n) \
+    template [[host_name("zeg_glu_16_" #n)]] \
+    kernel decltype(zeg_swiglu<block_q4_K, 2, n/8>) zeg_swiglu<block_q4_K, 2, n/8>;
+
+template [[host_name("zeg_paired_gate_16")]] kernel decltype(zeg_swiglu<block_q4_K, 2, 2, true>) zeg_swiglu<block_q4_K, 2, 2, true>;
+template [[host_name("zeg_paired_gate_24")]] kernel decltype(zeg_swiglu<block_q4_K, 2, 3, true>) zeg_swiglu<block_q4_K, 2, 3, true>;
+template [[host_name("zeg_paired_gate_32")]] kernel decltype(zeg_swiglu<block_q4_K, 2, 4, true>) zeg_swiglu<block_q4_K, 2, 4, true>;
+template [[host_name("zeg_paired_gate_40")]] kernel decltype(zeg_swiglu<block_q4_K, 2, 5, true>) zeg_swiglu<block_q4_K, 2, 5, true>;
+template [[host_name("zeg_paired_gate_48")]] kernel decltype(zeg_swiglu<block_q4_K, 2, 6, true>) zeg_swiglu<block_q4_K, 2, 6, true>;
+template [[host_name("zeg_paired_gate_56")]] kernel decltype(zeg_swiglu<block_q4_K, 2, 7, true>) zeg_swiglu<block_q4_K, 2, 7, true>;
+template [[host_name("zeg_paired_gate_64")]] kernel decltype(zeg_swiglu<block_q4_K, 2, 8, true>) zeg_swiglu<block_q4_K, 2, 8, true>;
+
+#define ZEG_ROW(n) ZEG_TILE(4, 16, n) ZEG_TILE(6, 16, n) ZEG_GLU(n)
+// A down projection consumes token pairs directly from the fused gate.
+#define ZEG_DOWN(q,n) \
+    template [[host_name("zeg_down_q" #q "_8_" #n)]] \
+    kernel decltype(zeg_product<block_q##q##_K, 1, n/8, true>) zeg_product<block_q##q##_K, 1, n/8, true>;
+#define ZEG_NARROW(n) ZEG_ROW(n) ZEG_TILE(4, 8, n) ZEG_TILE(6, 8, n) ZEG_DOWN(4, n) ZEG_DOWN(6, n)
+ZEG_NARROW(16)
+ZEG_NARROW(24)
+ZEG_NARROW(32)
+ZEG_NARROW(40)
+ZEG_NARROW(48)
+ZEG_ROW(56)
+ZEG_ROW(64)
 ZEG_TILE(6, 32, 40)
-ZEG_TILE(6, 16, 48)
+#undef ZEG_NARROW
+#undef ZEG_DOWN
+#undef ZEG_ROW
+#undef ZEG_GLU
 #undef ZEG_TILE
+
+// Keep the phase calculation separate to preserve the same rounding
+// boundary as the generic rotary kernel under the Metal fast math flags.
+__attribute__((noinline)) static float4 zeg_sincos(float2 value) {
+    return float4(cos(value), sin(value));
+}
+
+// Each SIMD group normalizes one 128-channel Q/K head. Neighboring heads
+// at the same position use the same rotation, calculated once per group.
+kernel void zeg_rotary(
+        constant float2 & config [[buffer(0)]],
+        device const float4 * x  [[buffer(1)]],
+        device const float2 * w  [[buffer(2)]],
+        device const int * pos   [[buffer(3)]],
+        device float2 * y        [[buffer(4)]],
+        uint2 group              [[threadgroup_position_in_grid]],
+        uint2 grid               [[threadgroups_per_grid]],
+        ushort lane              [[thread_index_in_simdgroup]],
+        ushort head              [[simdgroup_index_in_threadgroup]],
+        ushort2 size             [[threads_per_threadgroup]]) {
+    threadgroup float4 phase[32];
+    const uint start = (group.y * grid.x + group.x) * size.x + head*32;
+    const float4 v = x[start + lane];
+    const float sum = simd_sum(dot(v, v));
+    const float scale = 1.f / sqrt(sum / 128.f + config.x);
+    const float4 scaled = v * scale;
+    const float4 lo = simd_shuffle(scaled, lane/2);
+    const float4 hi = simd_shuffle(scaled, lane/2 + 16);
+    const float2 a = ((lane & 1) ? lo.zw : lo.xy) * w[lane];
+    const float2 b = ((lane & 1) ? hi.zw : hi.xy) * w[lane+32];
+    if (head == 0) {
+        const float2 col = float2(2*lane, 2*lane + 1);
+        const float2 theta = float(pos[group.y]) * pow(float2(config.y), col * (-2.f/128.f));
+        phase[lane] = zeg_sincos(theta);
+    }
+    threadgroup_barrier(mem_flags::mem_threadgroup);
+    const float2 c = phase[lane].xy;
+    const float2 s = phase[lane].zw;
+    // Match the fused multiply-add order of the separate NeoX kernel.
+    y[2*start + lane] = fma(a, c, -b*s);
+    y[2*start + lane + 32] = fma(b, c, a*s);
+}
+
+// Preserve the skip connection and normalize it without reading it back
+// from device memory. One group covers a complete 1024-element row.
+kernel void zeg_residual_norm(
+        constant float & eps     [[buffer(0)]],
+        device const float4 * a  [[buffer(1)]],
+        device const float4 * b  [[buffer(2)]],
+        device const float4 * w  [[buffer(3)]],
+        device float4 * residual [[buffer(4)]],
+        device float4 * output   [[buffer(5)]],
+        uint idx                 [[thread_position_in_grid]],
+        ushort thread_id         [[thread_index_in_threadgroup]],
+        ushort lane              [[thread_index_in_simdgroup]],
+        ushort group             [[simdgroup_index_in_threadgroup]]) {
+    threadgroup float partial[8];
+    const float4 v = a[idx] + b[idx];
+    residual[idx] = v;
+    const float sum = simd_sum(dot(v, v));
+    if (lane == 0) {
+        partial[group] = sum;
+    }
+    threadgroup_barrier(mem_flags::mem_threadgroup);
+    const float total = simd_sum(lane < 8 ? partial[lane] : 0.f);
+    const float scale = 1.f / sqrt(total / 1024.f + eps);
+    // Keep the normalization before the learned weight, as in RMSNorm.
+    {
+#pragma clang fp reassociate(off)
+        output[idx] = (v * scale) * w[thread_id];
+    }
+}
+
+// Keep each pair in the even input row's footprint. Each thread consumes
+// two float4s and emits four adjacent half2s at its own first address.
+// In-place normalization therefore needs no cross-group synchronization.
+kernel void zeg_paired_norm(
+        constant float2 & cfg    [[buffer(0)]],
+        device const float4 * a  [[buffer(1)]],
+        device const float4 * b  [[buffer(2)]],
+        device const float4 * w  [[buffer(3)]],
+        device float4 * residual [[buffer(4)]],
+        device half4 * output    [[buffer(5)]],
+        uint gid                 [[threadgroup_position_in_grid]],
+        ushort thread_id         [[thread_index_in_threadgroup]],
+        ushort lane              [[thread_index_in_simdgroup]],
+        ushort group             [[simdgroup_index_in_threadgroup]]) {
+    threadgroup float2 partial[8];
+    const uint idx = gid*512 + thread_id;
+    const bool odd = 2*gid + 1 < uint(cfg.y);
+    const float4 x = a[idx] + b[idx];
+    const float4 y = odd ? a[idx+256] + b[idx+256] : x;
+    residual[idx] = x;
+    if (odd) { residual[idx+256] = y; }
+    const float2 sum = simd_sum(float2(dot(x, x), dot(y, y)));
+    if (lane == 0) { partial[group] = sum; }
+    threadgroup_barrier(mem_flags::mem_threadgroup);
+    const float2 total = simd_sum(lane < 8 ? partial[lane] : float2(0.f));
+    const float2 scale = 1.f / sqrt(total / 1024.f + cfg.x);
+    {
+#pragma clang fp reassociate(off)
+        const half4 lo = half4((x * scale.x) * w[thread_id]);
+        const half4 hi = half4((y * scale.y) * w[thread_id]);
+        output[idx*2]     = half4(lo.x, hi.x, lo.y, hi.y);
+        output[idx*2 + 1] = half4(lo.z, hi.z, lo.w, hi.w);
+    }
+}

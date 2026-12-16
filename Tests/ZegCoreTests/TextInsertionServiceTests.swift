@@ -401,6 +401,7 @@ private extension TextInsertionService {
     ))
     let paragraphs = "First thought.\r\n\n\tAnother thought.\u{85}\u{2028}\u{2029}"
     let prose = CleanupPolicy().cleaned(for: input, text: paragraphs)
+    #expect(try service.singleLinePayload(for: prose, terminal: false) == source.text)
     let method = try await service.insert(prose, clipboardFallbackEnabled: false)
     #expect(method == .unicodeEvents)
     #expect(backend.payloads == [source.text, source.text])
@@ -409,10 +410,16 @@ private extension TextInsertionService {
     #expect(backend.clipboardTexts == [paragraphs])
 
     let list = InsertableTranscript(sessionID: source.sessionID, text: paragraphs, origin: .cleaned, format: .listGeneral)
+    #expect(throws: TextInsertionError.multilineClipboardFallbackDisabled) {
+        try service.singleLinePayload(for: list, terminal: false)
+    }
     await #expect(throws: TextInsertionError.blockedMultilineDestination) {
         try await service.insert(list, clipboardFallbackEnabled: true)
     }
     let unsafe = CleanupPolicy().cleaned(for: input, text: "line\u{1B}[A")
+    #expect(throws: TextInsertionError.insertionFailed) {
+        try service.singleLinePayload(for: unsafe, terminal: false)
+    }
     await #expect(throws: TextInsertionError.insertionFailed) {
         try await service.insert(unsafe, clipboardFallbackEnabled: true)
     }

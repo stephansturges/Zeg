@@ -39,6 +39,59 @@ The harness substituted recorded samples for the microphone, local shortcut even
 
 The first word depends on when speech starts. Vocabulary, pauses, utterance length, language, microphone routing, hardware and other work on the Mac can all change the result. One clean clip tells you little about recognition accuracy in a crowded café. The [site demo](https://stephansturges.github.io/Zeg/) illustrates the UI and is separate from the timer.
 
+## English cleanup on the base M1 in build 11
+
+We compared the local source build with [build 10](https://github.com/stephansturges/Zeg/commit/e792c132de7de097dd9f8f5f05959eb18725e3e1)
+on 17 December 2026. **Warm cleanup took 16.6% less time.** These figures
+cover S1-mini alone. The downloadable Preview 1 above predates this work.
+
+| Median of 12 alternating pairs | Build 10 | Build 11 |
+|---|---:|---:|
+| Time per warm cleanup | 94.8 ms | 79.1 ms |
+| Metal dispatches per 28 cleanups | 48,504 | 32,574 |
+| Process CPU instructions per batch | 1.65 billion | 1.42 billion |
+| System GPU energy per batch | 19.47 J | 17.18 J |
+| Average GPU power during a batch | 7.47 W | 7.84 W |
+| Peak process footprint | 146.0 MiB | 146.8 MiB |
+| Model preparation, including warmup | 491 ms | 516 ms |
+
+Each timed batch ran the same 14 English examples twice in shuffled order
+after a warmup. Build 11 finished first in all 12 pairs. GPU power rose
+while the work ran, and energy per batch fell. The GPU counter includes
+other activity on the Mac. It cannot predict battery life. Preparation
+varied between runs and showed no reliable speedup.
+
+We tried alternate Metal kernels, following the [Gimlet Labs approach](https://gimletlabs.ai/blog/ai-generated-metal-kernels).
+The largest changes let adjacent tokens share work, combine normalization
+with other operations and reuse the same weights across up to eight
+proposed tokens. On 15 separate examples held back from tuning, the
+mean cleanup time went from 94.9 to 79.3 ms. In a separate comparison,
+all 353 vocabulary score rows matched build 10 bit for bit. The same
+model still decides what to keep.
+
+### How much of that reaches dictation?
+
+With both speech models tested in turn, **recorded audio to selected
+text fell from 230.8 to 214.1 ms**. We timed the controller from
+submission of a complete recording to selection of the final text. This
+includes recognition and any cleanup. It excludes microphone capture,
+live previews, initial model loading and insertion into another app.
+
+Each build processed the same six recordings on each model, in shuffled
+order. We alternated builds, excluded one warmup pair and took the
+median of eight batch averages. Build 11 was faster in all eight pairs.
+Every recognition and selected result matched, including the decision
+to use or skip cleanup. The French example skipped English cleanup and
+showed no speedup (126.4 to 130.5 ms). This small benchmark measures
+latency on one Mac. Assessing recognition accuracy takes a broader sample.
+
+We also replayed the 8.90-second clip above at speaking speed with live
+previews on, three times per model. The first run of each model took
+25–30 seconds to prepare and 490–577 ms from stop to clean text. The
+four cached runs took 0.48–0.73 seconds to prepare and 152–183 ms from
+stop to clean text. The first preview arrived in 265–319 ms across all
+six runs. This clock ends before delivery to an external app.
+
 ## Why this can be quick
 
 Zeg converts incoming audio as you speak. For longer sessions it can process completed speech windows early and verify them against the final recording before reuse. The small preview is provisional. The full audio determines the final text. The speech encoder is configured for CPU and Neural Engine execution through Core ML. English cleanup combines local edits and S1-mini by Superwhisper with Metal acceleration and a CPU fallback.

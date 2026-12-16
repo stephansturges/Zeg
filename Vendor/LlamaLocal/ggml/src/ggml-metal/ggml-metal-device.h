@@ -323,6 +323,7 @@ void   ggml_metal_buffer_clear        (ggml_metal_buffer_t buf, uint8_t value);
 // the assumption is that there is 1-to-1 mapping between the host and device memory buffers, so we can find the
 // Metal buffer based on the host memory pointer
 //
+struct ggml_metal_buffer_id ggml_metal_buffer_get_scratch_view(ggml_metal_buffer_t buf, const struct ggml_tensor * t, size_t span);
 struct ggml_metal_buffer_id ggml_metal_buffer_get_id(ggml_metal_buffer_t buf, const struct ggml_tensor * t);
 
 #ifdef __cplusplus

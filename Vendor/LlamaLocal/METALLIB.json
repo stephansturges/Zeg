@@ -1,7 +1,7 @@
 {
   "artifact": "Metal/ggml-llama.metallib",
-  "artifactBytes": 2402100,
-  "artifactSHA256": "163e000e3d480d5c2f97419825ebe352cc6e817f8f1567a3f25c6e795a1695f4",
+  "artifactBytes": 2955083,
+  "artifactSHA256": "df627ab30f75839fe07322aaac07ff1281992c2f08602319481de44f32d65a4e",
   "compiler": "Apple metal version 32023.922 (metalfe-32023.922.4)",
   "compilerTarget": "Target: air64-apple-macos14.0",
   "defines": [
@@ -13,5 +13,5 @@
   "minimumMacOS": "14.0",
   "schemaVersion": 1,
   "source": "Vendor/LlamaLocal/ggml/src/ggml-metal/ggml-metal.metal",
-  "sourceSHA256": "5708f9d53342f50897c7e28717bf4d37b8e7a8b0a7f3e0790ee7f7bdfa00b7fe"
+  "sourceSHA256": "2b8700e53c6ee3e449e604e6147d6dae0768204a59351c86ffaa5a94ae203b12"
 }

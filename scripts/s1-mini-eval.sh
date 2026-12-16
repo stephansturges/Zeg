@@ -208,7 +208,7 @@ run_evaluation() {
     fail "performance mode requires the 2000 ms production deadline"
   fi
   verify_payload "$model" 484219808 3b41ebe2502cbd03e811d5d16b022f5ab551eda58d62597d152f89535003c634
-  verify_payload "$metallib" 2402100 163e000e3d480d5c2f97419825ebe352cc6e817f8f1567a3f25c6e795a1695f4
+  verify_payload "$metallib" 2955083 df627ab30f75839fe07322aaac07ff1281992c2f08602319481de44f32d65a4e
 
   swift build -c release --product "$product"
   mkdir -p "$output_dir"

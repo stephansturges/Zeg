@@ -307,7 +307,11 @@ private struct PrivacySettingsView: View {
                     get: { model.settings.clipboardCompatibilityEnabled },
                     set: model.setClipboardCompatibility
                 ))
-                Text("Automatic fallback is off by default. Clipboard managers and Universal Clipboard can see temporary text before restoration. Clicking Copy always replaces the clipboard until you copy something else.")
+                Text("In Chrome, Brave and similar browsers, turn this on to paste paragraphs, lists and emails. With it off, Zeg joins prose into one line and leaves formatted lists and emails for you to copy.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("Automatic fallback is off by default. Clipboard managers and Universal Clipboard can see temporary text before restoration. Copy transcription replaces the clipboard until you copy something else.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

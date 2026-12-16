@@ -26,6 +26,25 @@ Use **×** to cancel while recording or processing. Once insertion has begun,
 × dismisses the bubble. If insertion fails, you can retry in the menu
 while the bubble is open. Once it closes, Zeg forgets the result.
 
+### Dictating in a browser
+
+Click the editor before you start. In Brave, Chrome, Edge and other supported
+Chromium browsers, Zeg remembers the window and field for that recording.
+If you change tabs, move to a different field or leave the browser, Zeg
+keeps the result in the bubble instead of typing somewhere else. For
+**Check the field**, click where you want the text and retry from the Z
+menu. For **Check before pasting**, check what's already there first.
+
+Some sites treat a keyboard line break as Send. By default Zeg joins
+paragraphs of ordinary prose in these browsers. Multiline lists, emails
+and raw multiline text without a known format stay available to copy.
+**Copy transcription** keeps all the
+formatting. To paste formatted text automatically, enable **Settings →
+Privacy → Allow clipboard compatibility fallback**. Clipboard managers
+and Universal Clipboard may see temporary text.
+
+### Dictating in a terminal
+
 In recognized terminals, Zeg joins paragraphs of ordinary prose into one
 line. It never sends Return to submit the line. **Copy transcription** keeps the paragraph
 breaks. Multiline lists and emails wait for you to review them in the menu.

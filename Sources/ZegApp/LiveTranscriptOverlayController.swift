@@ -208,6 +208,9 @@ final class LiveTranscriptOverlayController: NSObject {
             if issue == .insertionUncertain {
                 displayText = "Check before pasting"
                 state.statusDescription = "Check the destination before pasting to avoid a duplicate."
+            } else if issue == .destinationChanged {
+                displayText = "Check the field"
+                state.statusDescription = "Zeg couldn’t confirm the original field. Copy or retry in the Zeg menu."
             } else if issue != nil {
                 displayText = "Paste manually"
             } else {

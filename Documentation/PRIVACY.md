@@ -134,8 +134,17 @@ transcription can supply insertion and Copy.
 In recognized terminal apps the automatic insertion payload for ordinary
 prose has paragraph breaks converted to spaces. Multiline lists, emails
 and unclassified text stay in recovery for manual review. A change of
-foreground app during an Accessibility query stops automatic fallback.
-Unicode event dispatch cannot confirm receipt by the destination.
+foreground app can stop automatic insertion. Directing keyboard events
+to an app alone cannot confirm receipt by the destination.
+
+In supported Chromium browsers, Zeg keeps temporary Accessibility references
+to the window and editor where dictation started. It checks their identity
+before delivery and uses the field's character count and selection range to
+look for an edit. It does not read the field's contents, page URL or
+window title. The references are released after delivery or cancellation.
+Zeg does not activate a window, disable notifications, or automatically
+repeat an uncertain write. Some editors do not expose enough information
+to verify an edit. Check the field before pasting a second copy.
 
 **Copy transcription** is an explicit action. It puts the complete selected result on the
 system clipboard even if automatic fallback is disabled. The copied text
@@ -145,8 +154,11 @@ Universal Clipboard. The result remains visible for five seconds by default
 either phase restores the bubble and keeps it open, even after a menu retry
 expires. Moving away starts a new three-second fade.
 
-Clipboard fallback is off by default. When enabled, Zeg uses it only if
-the Accessibility and Unicode-event insertion methods fail. It snapshots every
+Clipboard fallback is off by default. When enabled, Zeg can use it when
+other insertion methods fail or are unsuitable, including formatted text
+in supported Chromium browsers. With fallback off, ordinary prose there
+is delivered as a single line and structured multiline text is held for
+manual review. For a clipboard paste, Zeg snapshots every
 pasteboard item, writes the transcript, posts Command-V, and restores the prior
 clipboard after a short delay if nothing else has changed it.
 

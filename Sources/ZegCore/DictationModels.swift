@@ -177,6 +177,7 @@ public enum TextInsertionError: Error, Equatable, Sendable {
     case clipboardSnapshotFailed
     case clipboardWriteFailed
     case pasteEventCreationFailed
+    case destinationChanged
     case insertionFailed
     case insertionUncertain
     case multilineClipboardFallbackDisabled

@@ -221,6 +221,14 @@ static size_t ggml_backend_metal_buffer_type_get_alloc_size(ggml_backend_buffer_
 
     // some operations require additional memory for fleeting data:
     switch (tensor->op) {
+        case GGML_OP_MUL_MAT:
+            if (tensor->ne[0] >= 32768 && tensor->ne[1] >= 12 && tensor->ne[1] <= 48 &&
+                tensor->ne[2] == 1 && tensor->ne[3] == 1 && !tensor->view_src &&
+                tensor->src[0]->type == GGML_TYPE_Q6_K && tensor->src[0]->ne[0] == 1024 &&
+                ggml_metal_device_get_props((ggml_metal_device_t) buft->device->context)->device_id == GGML_METAL_DEVICE_M1) {
+                res += sizeof(float)*1024*((tensor->ne[1] + 1)/2);
+            }
+            break;
         case GGML_OP_MUL_MAT_ID:
             {
                 res += ggml_metal_op_mul_mat_id_extra_tpe(tensor);
@@ -230,7 +238,7 @@ static size_t ggml_backend_metal_buffer_type_get_alloc_size(ggml_backend_buffer_
             {
                 res += ggml_metal_op_flash_attn_ext_extra_pad(tensor);
                 res += ggml_metal_op_flash_attn_ext_extra_blk(tensor);
-                res += ggml_metal_op_flash_attn_ext_extra_tmp(tensor);
+                res += ggml_metal_op_flash_attn_ext_extra_tmp((ggml_metal_device_t) buft->device->context, tensor);
             } break;
         case GGML_OP_CUMSUM:
         case GGML_OP_ARGSORT:

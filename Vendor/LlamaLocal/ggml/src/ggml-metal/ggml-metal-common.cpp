@@ -372,7 +372,7 @@ static std::vector<int> ggml_metal_graph_optimize_reorder(const std::vector<node
     return res;
 }
 
-void ggml_graph_optimize(ggml_cgraph * gf) {
+void ggml_graph_optimize(ggml_cgraph * gf, bool fuse_rotary) {
     constexpr int MAX_FUSE = 16;
 
     const int n = gf->n_nodes;
@@ -405,7 +405,9 @@ void ggml_graph_optimize(ggml_cgraph * gf) {
                 if (gf->nodes[f]->op != GGML_OP_ADD &&
                     gf->nodes[f]->op != GGML_OP_MUL &&
                     gf->nodes[f]->op != GGML_OP_NORM &&
-                    gf->nodes[f]->op != GGML_OP_RMS_NORM) {
+                    gf->nodes[f]->op != GGML_OP_RMS_NORM &&
+                    !(fuse_rotary && node.op() == GGML_OP_RMS_NORM && node.node->ne[0] == 128 &&
+                      f == i + 2 && gf->nodes[i + 1]->op == GGML_OP_MUL && gf->nodes[f]->op == GGML_OP_ROPE)) {
                     break;
                 }
                 ops[f - i] = gf->nodes[f]->op;

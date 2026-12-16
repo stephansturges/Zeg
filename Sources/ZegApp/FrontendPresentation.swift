@@ -239,6 +239,8 @@ struct PendingInsertionPresentation: Identifiable, Equatable, Sendable {
 
     var detail: String {
         switch reason {
+        case .destinationChanged:
+            "Zeg couldn’t confirm the original destination. Click the intended field, then retry or copy before the bubble closes."
         case .insertionFailed:
             "The destination refused the text. Choose a text field, then retry, copy, or discard it. Copy before the bubble closes."
         case .insertionUncertain:
@@ -251,7 +253,7 @@ struct PendingInsertionPresentation: Identifiable, Equatable, Sendable {
     }
 
     var allowsRetry: Bool {
-        reason == .insertionFailed || reason == .insertionUncertain
+        reason == .destinationChanged || reason == .insertionFailed || reason == .insertionUncertain
     }
 
     var retryNeedsConfirmation: Bool { reason == .insertionUncertain }
@@ -266,7 +268,7 @@ struct PendingInsertionPresentation: Identifiable, Equatable, Sendable {
             "This destination may run pasted lines as commands. Insert anyway? Zeg will remove trailing line breaks, but the destination may still execute earlier lines."
         case .multilineClipboardDisabled:
             "Insert this formatted text once using a temporary clipboard paste? Your clipboard-compatibility setting will remain off."
-        case .insertionFailed, .insertionUncertain:
+        case .destinationChanged, .insertionFailed, .insertionUncertain:
             ""
         }
     }

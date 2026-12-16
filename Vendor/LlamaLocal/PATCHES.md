@@ -36,8 +36,21 @@ changes are intentional and are part of the pinned runtime contract.
   kernels unpack the original K blocks into half-precision matrix
   registers and accumulate in float. The lane mapping was checked on
   that GPU. Other devices retain upstream dispatch. Preparation caches
-  the ten pipeline states from the sealed library. Shorter batches and
-  unavailable tile shapes share weights across up to five vector rows.
+  the specialized pipelines from the sealed library. The vector path
+  can verify up to eight proposed tokens per pass over the weights.
+- On the same M1, the graph optimizer keeps compatible 128-channel RMS
+  normalization, scaling and rotary encoding together. Short attention
+  reduces its eight stripes inside one group. Partial masks stay bounded.
+  The residual path writes the skip connection and the normalized values
+  together. Compatible gate, up and SiLU operations share a launch.
+- Paired activations use the producer's existing allocation only when all
+  consumers in the encoder have compatible inputs and ready pipelines.
+  The gate and attention projections use the even row of each pair. The
+  down projection uses compact pairs. The large vocabulary projection
+  can stage up to 96 KiB in graph-owned scratch after the logits, with a
+  checked buffer span. Other layouts keep the standard float handoff.
+- The pipeline cache uses a single lookup per request. No expanded weight
+  cache, model conversion or runtime shader compilation is needed.
 - The local single-sequence greedy API synchronizes each output batch and
   uses Accelerate directly on completed CPU or shared Metal rows. Only the
   selected token IDs leave the graph. Private device storage and suppressed

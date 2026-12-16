@@ -5,7 +5,7 @@ import Foundation
 protocol TextInsertionBackend: AnyObject, Sendable {
     var isAccessibilityTrusted: Bool { get }
     func replaceSelectedText(_ text: String) -> AccessibilityInsertionOutcome
-    func postUnicodeText(_ text: String) -> Bool
+    func postUnicodeText(_ text: String) throws -> Bool
     @MainActor func copyToClipboard(_ text: String) -> Bool
     @MainActor func pasteWithSafeClipboardRestore(_ text: String) async throws -> Bool
 }
@@ -61,6 +61,12 @@ private struct FixedTerminalDestinationSafety: MultilineDestinationSafety {
 public final class TextInsertionService: TextInserting {
     private let backend: any TextInsertionBackend
     private let destinationSafety: any MultilineDestinationSafety
+    private enum Target {
+        case current
+        case recording(NSRunningApplication?, BrowserDestination?)
+    }
+
+    private let target: Target
     private let logger = PrivacySafeLogger(category: "TextInsertion")
     private let signposter = PrivacySafeSignposter(category: "TextInsertion")
 
@@ -73,10 +79,22 @@ public final class TextInsertionService: TextInserting {
 
     init(
         backend: any TextInsertionBackend,
-        destinationSafety: any MultilineDestinationSafety
+        destinationSafety: any MultilineDestinationSafety,
+        capture: Bool = false
     ) {
         self.backend = backend
         self.destinationSafety = destinationSafety
+        if capture {
+            let app = NSWorkspace.shared.frontmostApplication
+            target = .recording(app, BrowserDestination(app))
+        } else {
+            target = .current
+        }
+    }
+
+    public func capturingDestination() -> any TextInserting {
+        guard backend is MacTextInsertionBackend else { return self }
+        return TextInsertionService(backend: backend, destinationSafety: destinationSafety, capture: true)
     }
 
     public func insert(
@@ -84,10 +102,30 @@ public final class TextInsertionService: TextInserting {
         clipboardFallbackEnabled: Bool
     ) async throws -> TextInsertionMethod {
         guard !transcript.text.isEmpty else { throw TextInsertionError.insertionFailed }
-        let destination = destinationSafety.focusedProcessIdentifier
+        // Only a manual retry may choose a new destination. A missing or
+        // terminated application at recording time must never become one.
+        let destination: pid_t?
+        let browser: BrowserDestination?
+        switch target {
+        case .current:
+            destination = destinationSafety.focusedProcessIdentifier
+            browser = backend is MacTextInsertionBackend
+                ? BrowserDestination(NSWorkspace.shared.frontmostApplication) : nil
+        case let .recording(app, field):
+            guard let app, !app.isTerminated else {
+                logger.info(.insertionDestinationChanged)
+                throw TextInsertionError.destinationChanged
+            }
+            destination = app.processIdentifier
+            browser = field
+        }
+        if let browser, let mac = backend as? MacTextInsertionBackend {
+            let paste = clipboardFallbackEnabled && Self.containsLineSeparator(transcript.text)
+            return try await insertInBrowser(transcript, browser: browser, mac: mac, paste: paste)
+        }
         let text: String
         if destinationSafety.dispositionForFocusedDestination() == .blockedTerminal {
-            text = try terminalPayload(for: transcript)
+            text = try singleLinePayload(for: transcript, terminal: true)
         } else {
             text = transcript.text
         }
@@ -97,7 +135,7 @@ public final class TextInsertionService: TextInserting {
         func checkDestination() throws {
             guard destination == destinationSafety.focusedProcessIdentifier else {
                 logger.info(.insertionDestinationChanged)
-                throw TextInsertionError.insertionFailed
+                throw TextInsertionError.destinationChanged
             }
         }
 
@@ -128,18 +166,17 @@ public final class TextInsertionService: TextInserting {
             try checkDestination()
             logger.info(.unicodeInsertionStarted)
             let unicodeInterval = signposter.begin(.unicodeInsertionStarted)
-            let posted = await Task.detached(priority: .userInitiated) {
-                backend.postUnicodeText(text)
+            defer { signposter.end(.unicodeInsertionDispatched, unicodeInterval) }
+            let posted = try await Task.detached(priority: .userInitiated) {
+                try backend.postUnicodeText(text)
             }.value
             if posted {
                 // CGEvent posting confirms dispatch only. macOS provides no target
                 // application acknowledgement for this fallback.
-                signposter.end(.unicodeInsertionDispatched, unicodeInterval)
                 logger.info(.unicodeInsertionDispatched)
                 logger.info(.textInsertionCompleted)
                 return .unicodeEvents
             }
-            signposter.end(.unicodeInsertionDispatched, unicodeInterval)
         }
 
         guard clipboardFallbackEnabled else {
@@ -159,9 +196,51 @@ public final class TextInsertionService: TextInserting {
         return .clipboard
     }
 
-    // A terminal can interpret a paragraph break as Return. Only reshape
-    // ordinary prose, and only for this write. Copy keeps every paragraph.
-    private func terminalPayload(for transcript: InsertableTranscript) throws -> String {
+    private func insertInBrowser(
+        _ transcript: InsertableTranscript,
+        browser: BrowserDestination,
+        mac: MacTextInsertionBackend,
+        paste: Bool,
+        confirmedPayload: String? = nil
+    ) async throws -> TextInsertionMethod {
+        do {
+            let (field, position) = try await browser.validatedField()
+            try Task.checkCancellation()
+            guard destinationSafety.focusedProcessIdentifier == browser.pid else {
+                throw TextInsertionError.destinationChanged
+            }
+            let payload: String
+            if paste {
+                payload = confirmedPayload ?? transcript.text
+                logger.info(.clipboardInsertionStarted)
+                guard try await mac.pasteWithSafeClipboardRestore(payload, browser: browser) else {
+                    throw TextInsertionError.insertionFailed
+                }
+                logger.info(.clipboardInsertionCompleted)
+            } else {
+                payload = try singleLinePayload(for: transcript, terminal: false)
+                logger.info(.unicodeInsertionStarted)
+                try await Task.detached(priority: .userInitiated) {
+                    try mac.postUnicodeText(payload, to: browser.pid, checking: field.isCurrent)
+                }.value
+                logger.info(.unicodeInsertionDispatched)
+            }
+            try await field.checkEdit(from: position, units: payload.utf16.count, pasted: paste)
+            logger.info(.browserEditObserved)
+            logger.info(.textInsertionCompleted)
+            return paste ? .clipboard : .unicodeEvents
+        } catch TextInsertionError.destinationChanged {
+            logger.info(.insertionDestinationChanged)
+            throw TextInsertionError.destinationChanged
+        } catch TextInsertionError.insertionUncertain {
+            logger.info(.browserEditUncertain)
+            throw TextInsertionError.insertionUncertain
+        }
+    }
+
+    // Shells and web editors can treat keyboard line breaks as Submit.
+    // Only reshape ordinary prose, and only for this write. Copy keeps the original.
+    func singleLinePayload(for transcript: InsertableTranscript, terminal: Bool) throws -> String {
         let text = transcript.text
         let controls = text.unicodeScalars.filter { $0.properties.generalCategory == .control }
         guard controls.allSatisfy(\.properties.isWhitespace) else {
@@ -170,11 +249,12 @@ public final class TextInsertionService: TextInserting {
         guard !controls.isEmpty || Self.containsLineSeparator(text) else { return text }
         guard transcript.format == .proseGeneral else {
             logger.info(.multilineInsertionBlocked)
-            throw TextInsertionError.blockedMultilineDestination
+            throw terminal ? TextInsertionError.blockedMultilineDestination
+                : TextInsertionError.multilineClipboardFallbackDisabled
         }
         let line = text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
         guard !line.isEmpty else { throw TextInsertionError.insertionFailed }
-        logger.info(.terminalProseJoined)
+        logger.info(terminal ? .terminalProseJoined : .browserProseJoined)
         return line
     }
 
@@ -194,6 +274,11 @@ public final class TextInsertionService: TextInserting {
         logger.info(.multilineRecoveryOverride)
         let payload = Self.removingTrailingLineSeparators(transcript.text)
         guard !payload.isEmpty else { throw TextInsertionError.insertionFailed }
+        if let mac = backend as? MacTextInsertionBackend,
+           let browser = BrowserDestination(NSWorkspace.shared.frontmostApplication) {
+            return try await insertInBrowser(transcript, browser: browser, mac: mac,
+                                             paste: true, confirmedPayload: payload)
+        }
         logger.info(.clipboardInsertionStarted)
         let interval = signposter.begin(.clipboardInsertionStarted)
         defer { signposter.end(.clipboardInsertionCompleted, interval) }
@@ -406,9 +491,25 @@ final class MacTextInsertionBackend: TextInsertionBackend, @unchecked Sendable {
         }
     }
 
-    func postUnicodeText(_ text: String) -> Bool {
-        guard let source = CGEventSource(stateID: .combinedSessionState) else { return false }
-        for chunk in Self.unicodeChunks(text, maximumUTF16Units: Self.unicodeChunkSize) {
+    func postUnicodeText(_ text: String) throws -> Bool {
+        do {
+            try postUnicodeText(text, to: nil, checking: { true })
+            return true
+        } catch TextInsertionError.unicodeEventCreationFailed {
+            // A clipboard fallback is safe only if no events were posted.
+            return false
+        }
+    }
+
+    func postUnicodeText(_ text: String, to pid: pid_t?, checking isCurrent: () -> Bool) throws {
+        guard let source = CGEventSource(stateID: pid == nil ? .combinedSessionState : .privateState) else {
+            throw TextInsertionError.unicodeEventCreationFailed
+        }
+        // A web page can move focus in its first input handler. Even an AX
+        // check between chunks can race the renderer. Send one edit to the
+        // original browser and keep the conservative chunks for native apps.
+        let chunks = pid == nil ? Self.unicodeChunks(text, maximumUTF16Units: Self.unicodeChunkSize) : [text]
+        for (index, chunk) in chunks.enumerated() {
             let utf16 = Array(chunk.utf16)
             guard !utf16.isEmpty,
                   let keyDown = CGEvent(
@@ -420,7 +521,9 @@ final class MacTextInsertionBackend: TextInsertionBackend, @unchecked Sendable {
                       keyboardEventSource: source,
                       virtualKey: 0,
                       keyDown: false
-                  ) else { return false }
+                  ) else {
+                throw index == 0 ? TextInsertionError.unicodeEventCreationFailed : TextInsertionError.insertionUncertain
+            }
 
             utf16.withUnsafeBufferPointer { characters in
                 guard let baseAddress = characters.baseAddress else { return }
@@ -435,10 +538,20 @@ final class MacTextInsertionBackend: TextInsertionBackend, @unchecked Sendable {
             }
             keyDown.flags = []
             keyUp.flags = []
-            keyDown.post(tap: .cghidEventTap)
-            keyUp.post(tap: .cghidEventTap)
+            if let pid {
+                // Quartz can silently reject an oversized Unicode payload.
+                // Fail before dispatch so the full result stays recoverable.
+                var encoded = 0
+                keyDown.keyboardGetUnicodeString(maxStringLength: 0, actualStringLength: &encoded, unicodeString: nil)
+                guard encoded == utf16.count else { throw TextInsertionError.unicodeEventCreationFailed }
+                guard isCurrent() else { throw TextInsertionError.destinationChanged }
+                keyDown.postToPid(pid)
+                keyUp.postToPid(pid)
+            } else {
+                keyDown.post(tap: .cghidEventTap)
+                keyUp.post(tap: .cghidEventTap)
+            }
         }
-        return true
     }
 
     @MainActor
@@ -450,8 +563,21 @@ final class MacTextInsertionBackend: TextInsertionBackend, @unchecked Sendable {
 
     @MainActor
     func pasteWithSafeClipboardRestore(_ text: String) async throws -> Bool {
+        try await pasteWithSafeClipboardRestore(text, browser: nil)
+    }
+
+    @MainActor
+    func pasteWithSafeClipboardRestore(_ text: String, browser: BrowserDestination?) async throws -> Bool {
         let pasteboard = NSPasteboard.general
+        let previousCount = pasteboard.changeCount
         let snapshot = try PasteboardSnapshot(pasteboard: pasteboard)
+        if let browser {
+            _ = try await browser.validatedField()
+            guard NSWorkspace.shared.frontmostApplication?.processIdentifier == browser.pid else {
+                throw TextInsertionError.destinationChanged
+            }
+        }
+        guard pasteboard.changeCount == previousCount else { throw TextInsertionError.clipboardSnapshotFailed }
 
         pasteboard.clearContents()
         guard pasteboard.setString(text, forType: .string) else {
@@ -460,7 +586,7 @@ final class MacTextInsertionBackend: TextInsertionBackend, @unchecked Sendable {
         }
         let ownedChangeCount = pasteboard.changeCount
 
-        guard Self.postCommandV() else {
+        guard Self.postCommandV(to: browser?.pid) else {
             if pasteboard.changeCount == ownedChangeCount {
                 _ = snapshot.restore(to: pasteboard)
             }
@@ -501,7 +627,7 @@ final class MacTextInsertionBackend: TextInsertionBackend, @unchecked Sendable {
         return chunks
     }
 
-    private static func postCommandV() -> Bool {
+    private static func postCommandV(to pid: pid_t?) -> Bool {
         guard let source = CGEventSource(stateID: .combinedSessionState),
               let keyDown = CGEvent(
                   keyboardEventSource: source,
@@ -515,8 +641,13 @@ final class MacTextInsertionBackend: TextInsertionBackend, @unchecked Sendable {
               ) else { return false }
         keyDown.flags = .maskCommand
         keyUp.flags = .maskCommand
-        keyDown.post(tap: .cghidEventTap)
-        keyUp.post(tap: .cghidEventTap)
+        if let pid {
+            keyDown.postToPid(pid)
+            keyUp.postToPid(pid)
+        } else {
+            keyDown.post(tap: .cghidEventTap)
+            keyUp.post(tap: .cghidEventTap)
+        }
         return true
     }
 }

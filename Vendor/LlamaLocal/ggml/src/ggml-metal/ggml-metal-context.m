@@ -593,7 +593,8 @@ void ggml_metal_graph_optimize(ggml_metal_t ctx, struct ggml_cgraph * gf) {
     //const int64_t t_start = ggml_time_us();
 
     if (ctx->use_graph_optimize) {
-        ggml_graph_optimize(gf);
+        const bool fuse_rotary = ctx->use_fusion && ggml_metal_device_get_props(ctx->dev)->device_id == GGML_METAL_DEVICE_M1;
+        ggml_graph_optimize(gf, fuse_rotary);
     }
 
     //printf("%s: graph optimize took %.3f ms\n", __func__, (ggml_time_us() - t_start) / 1000.0);

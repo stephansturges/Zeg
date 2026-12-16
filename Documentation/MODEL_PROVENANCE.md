@@ -73,14 +73,16 @@ never receives microphone samples or live-preview snapshots.
 
 The model is run through the committed, statically linked llama.cpp subset at
 revision `9ee9fc04c136ef2ae729bfc60d18961b23c13ddf` (tag `b10524`). The packaged
-Metal library is 2,402,100 bytes with SHA-256
-`163e000e3d480d5c2f97419825ebe352cc6e817f8f1567a3f25c6e795a1695f4`.
+Metal library is 2,955,083 bytes with SHA-256
+`df627ab30f75839fe07322aaac07ff1281992c2f08602319481de44f32d65a4e`.
 `Vendor/LlamaLocal/FILES.json` and `Vendor/LlamaLocal/METALLIB.json` record
 the runtime sources, compiler inputs and expected library digest.
 
 On the base M1, the sealed library includes Zeg kernels for S1-mini's
 quantized matrices. The kernels read the original Q4_K and Q6_K blocks
-directly. Other chips use the standard Metal paths for the same graph.
+directly. The M1 path shares normalization work across adjacent tokens,
+combines compatible operations and reuses activations for several
+projections. Other chips use the standard Metal paths for the same graph.
 During ordinary prose cleanup on Metal, the transcript supplies candidate
 tokens in batches. The draft can suggest a capital or final punctuation.
 These suggestions never change the prompt. S1-mini checks every token

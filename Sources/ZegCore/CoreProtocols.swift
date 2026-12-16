@@ -113,6 +113,10 @@ extension S1MiniNormalizer: TranscriptNormalizing {}
 
 @MainActor
 public protocol TextInserting: AnyObject {
+    /// Called once when a recording is accepted. A pending result keeps
+    /// its own destination even if another recording starts meanwhile.
+    func capturingDestination() -> any TextInserting
+
     func insert(
         _ transcript: InsertableTranscript,
         clipboardFallbackEnabled: Bool
@@ -126,6 +130,8 @@ public protocol TextInserting: AnyObject {
 }
 
 public extension TextInserting {
+    func capturingDestination() -> any TextInserting { self }
+
     func copyToClipboard(_ transcript: InsertableTranscript) throws {
         _ = transcript
         throw TextInsertionError.insertionFailed

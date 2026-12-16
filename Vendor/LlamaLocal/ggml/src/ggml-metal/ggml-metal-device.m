@@ -1698,6 +1698,19 @@ void ggml_metal_buffer_clear(ggml_metal_buffer_t buf, uint8_t value) {
     }
 }
 
+// Only the graph allocator reserves trailing scratch. An external
+// mapping can end at the tensor or split the tail into another view.
+struct ggml_metal_buffer_id ggml_metal_buffer_get_scratch_view(ggml_metal_buffer_t buf, const struct ggml_tensor * t, size_t span) {
+    if (buf->owned && buf->n_buffers == 1) {
+        const size_t offset = (uintptr_t)t->data - (uintptr_t)buf->buffers[0].data;
+        const size_t size = buf->buffers[0].size;
+        if (offset <= size && span <= size - offset) {
+            return (struct ggml_metal_buffer_id){ buf->buffers[0].metal, offset };
+        }
+    }
+    return (struct ggml_metal_buffer_id){ nil, 0 };
+}
+
 struct ggml_metal_buffer_id ggml_metal_buffer_get_id(ggml_metal_buffer_t buf, const struct ggml_tensor * t) {
     struct ggml_metal_buffer_id res = { nil, 0 };
 

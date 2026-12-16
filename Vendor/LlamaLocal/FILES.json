@@ -71,7 +71,7 @@
     {
       "path": "METALLIB.json",
       "bytes": 620,
-      "sha256": "e6a533213d0f8ceae80d54cb830234dc10c139ada53428c380475e7df06c82a0",
+      "sha256": "1316055313b066c0f27c0d402cbbcd306cd630ae1c5d6cf23ac43b4e57b0fa9e",
       "origin": "local"
     },
     {
@@ -352,15 +352,15 @@
     },
     {
       "path": "ggml/src/ggml-metal/ggml-metal-common.cpp",
-      "bytes": 13994,
-      "sha256": "59977f06933b580c87b0652aa9f0ea9fdfc8a9b02a843079ed9bbbd45feca38d",
-      "origin": "upstream"
+      "bytes": 14221,
+      "sha256": "b58f41c872ba7c52b011809678badece0be741c7618231b29b2ea84a8650453d",
+      "origin": "patched"
     },
     {
       "path": "ggml/src/ggml-metal/ggml-metal-common.h",
-      "bytes": 1770,
-      "sha256": "4c69de12a20585115b7dd544aa0509c950ed580ec8ba2e8c4cc7097db8e7e795",
-      "origin": "upstream"
+      "bytes": 1788,
+      "sha256": "e0f97de4daf140a585d013257170daf97849fac7f1d5f26f3428d1c6f3cf5d70",
+      "origin": "patched"
     },
     {
       "path": "ggml/src/ggml-metal/ggml-metal-context.h",
@@ -370,26 +370,26 @@
     },
     {
       "path": "ggml/src/ggml-metal/ggml-metal-context.m",
-      "bytes": 24718,
-      "sha256": "6df417c03f79ea806760ad1fa638ec17fcad70b49144684646d3fd033c4df651",
+      "bytes": 24857,
+      "sha256": "df936eedab84bbf2c673014cc65bc4edb167a8b17f2816eeba264e27bfae6472",
       "origin": "patched"
     },
     {
       "path": "ggml/src/ggml-metal/ggml-metal-device.cpp",
-      "bytes": 74419,
-      "sha256": "a72a62e4345004f1e90329a0d81e2e83427630edbf9c940cd3a2f4be37115ba3",
-      "origin": "upstream"
+      "bytes": 74407,
+      "sha256": "de8fee957176328c889448d60d460c782bd26d57a6f879bc830116c2379dd5aa",
+      "origin": "patched"
     },
     {
       "path": "ggml/src/ggml-metal/ggml-metal-device.h",
-      "bytes": 18306,
-      "sha256": "949da90091fae6053e7e3afad0b8dc4962526d309ab1c2d9d0fcf5aef18addca",
-      "origin": "upstream"
+      "bytes": 18438,
+      "sha256": "ca7470b6edc75a3ec605de418ced28a5c214ff2d8c18269b3f08d8f426cf9e90",
+      "origin": "patched"
     },
     {
       "path": "ggml/src/ggml-metal/ggml-metal-device.m",
-      "bytes": 60527,
-      "sha256": "fdf7f918f1aaf56e939919017d72682bee32a1d9fcf7793cb0704ade9131ac6a",
+      "bytes": 61185,
+      "sha256": "62d161d597acaa2e9fa55a3fc5243a9799b85a3d4e1ff00a0d94971598a1bf1b",
       "origin": "patched"
     },
     {
@@ -400,26 +400,26 @@
     },
     {
       "path": "ggml/src/ggml-metal/ggml-metal-ops.cpp",
-      "bytes": 183030,
-      "sha256": "19a7cd7480c783591b01128675bec03173ca66ea71a8e0dc48f6a15d3e498fc9",
+      "bytes": 206085,
+      "sha256": "74e8954e49fe3d8bc30b5d085708b769dd783bdd28bf24c9068a853653f5d2c7",
       "origin": "patched"
     },
     {
       "path": "ggml/src/ggml-metal/ggml-metal-ops.h",
-      "bytes": 5035,
-      "sha256": "579f48dd5c6207b0246deb3926e87543b40c922a2cffe3ea0306dd3e24557e23",
+      "bytes": 5060,
+      "sha256": "91f5aada561f083fbb2286e8a1323a52b7fffe37e6d824ca33cbb4c803e080d4",
       "origin": "patched"
     },
     {
       "path": "ggml/src/ggml-metal/ggml-metal.cpp",
-      "bytes": 34443,
-      "sha256": "86d6ad7586fa32c826b012a8853457eee359806cf200815a5185247aa6862f8a",
+      "bytes": 35005,
+      "sha256": "a7c9e385b1b327ede2b958e2d0d504a0916d71654afd1076e65dfb7fd9593203",
       "origin": "patched"
     },
     {
       "path": "ggml/src/ggml-metal/ggml-metal.metal",
-      "bytes": 424496,
-      "sha256": "5708f9d53342f50897c7e28717bf4d37b8e7a8b0a7f3e0790ee7f7bdfa00b7fe",
+      "bytes": 441299,
+      "sha256": "2b8700e53c6ee3e449e604e6147d6dae0768204a59351c86ffaa5a94ae203b12",
       "origin": "patched"
     },
     {
