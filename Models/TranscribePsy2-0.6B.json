@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "modelId": "qvac/TranscribePsy2-0.6B",
+  "revision": "262713ce81f8284619a16847a53c98554b07ee4c",
+  "source": "https://huggingface.co/qvac/TranscribePsy2-0.6B",
+  "checkpoint": {
+    "path": "TranscribePsy2-0.6B.nemo",
+    "sha256": "d6cf872099bfaab732c62c071d8efcda275ce46819d5a8e9c6c5f5030491bccc",
+    "size": 2619617280
+  },
+  "baseModel": "nvidia/parakeet-tdt-0.6b-v3",
+  "license": "Apache-2.0 AND CC-BY-4.0",
+  "bundleRoot": "TranscribePsy2-0.6B",
+  "allowedTopLevel": [
+    "Encoder.mlmodelc",
+    "Decoder.mlmodelc",
+    "JointDecisionv3.mlmodelc",
+    "vocabulary.json"
+  ],
+  "totalSize": 632139682,
+  "files": [
+    {
+      "path": "Decoder.mlmodelc/coremldata.bin",
+      "size": 268,
+      "sha256": "11b2e207ee06a89c6da293aa82ed97fbf90db0f9d142a0858edb8fcc94b06f8b"
+    },
+    {
+      "path": "Decoder.mlmodelc/model.mil",
+      "size": 13850,
+      "sha256": "5a42f45b3d2045ca08e0893b4211ed7edeab7125a1aec0464585b44404347a44"
+    },
+    {
+      "path": "Decoder.mlmodelc/weights/weight.bin",
+      "size": 24438400,
+      "sha256": "a20bcc585f524a236e6bf5db41c400c80a6a12407dc46325e5d7a0acd242b579"
+    },
+    {
+      "path": "Encoder.mlmodelc/coremldata.bin",
+      "size": 204,
+      "sha256": "887b6373f76f9cba51d3e145009f4771586615ecba044b5cd804792f46286640"
+    },
+    {
+      "path": "Encoder.mlmodelc/model.mil",
+      "size": 720705,
+      "sha256": "0eb258872ddc271646f1828a34a454cb16fa311b815e3798eeaccd591af3f5ba"
+    },
+    {
+      "path": "Encoder.mlmodelc/weights/weight.bin",
+      "size": 594969536,
+      "sha256": "106225683ec9f046e4f30176ba8b541b23e6f638967b3329612fb705087896bd"
+    },
+    {
+      "path": "JointDecisionv3.mlmodelc/coremldata.bin",
+      "size": 296,
+      "sha256": "bbe5c4945b110cf7a480292240ec2cb3ebff933148ae04446c746a394d9d98d3"
+    },
+    {
+      "path": "JointDecisionv3.mlmodelc/model.mil",
+      "size": 10165,
+      "sha256": "fa940ed029413a1c3c79af84b00b776419c7adf7e749d4514135247a58a125f5"
+    },
+    {
+      "path": "JointDecisionv3.mlmodelc/weights/weight.bin",
+      "size": 11834976,
+      "sha256": "e57c92d56905f7cecd3105e95c6d6dafc50993943d4baa8894b50958d248b538"
+    },
+    {
+      "path": "vocabulary.json",
+      "size": 151282,
+      "sha256": "b457dc80441f88fca83f5bea0dd3bc1e07ffdc29748843dbf5e5c43bc84db3fd"
+    }
+  ]
+}

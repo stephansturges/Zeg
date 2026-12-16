@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "recipe": {
+    "platform": "macOS say",
+    "fileFormat": "AIFF",
+    "englishVoice": "Samantha",
+    "frenchVoice": "Thomas",
+    "rateWordsPerMinute": 180,
+    "commandTemplate": "say -v VOICE -r 180 --output-file FILE --file-format=AIFF TEXT",
+    "note": "Local benchmark inputs. Render with scripts/latency-eval.sh fixtures. Compare runs only when their generated audio hashes match."
+  },
+  "fixtures": [
+    {
+      "id": "scored-01",
+      "file": "scored-01.aiff",
+      "text": "Zeg keeps every spoken word private and local.",
+      "language": "en",
+      "role": "scored",
+      "voice": "Samantha"
+    },
+    {
+      "id": "scored-02",
+      "file": "scored-02.aiff",
+      "text": "The quick brown fox records a concise note for tomorrow.",
+      "language": "en",
+      "role": "scored",
+      "voice": "Samantha"
+    },
+    {
+      "id": "scored-03",
+      "file": "scored-03.aiff",
+      "text": "Please remember to review the project schedule after lunch.",
+      "language": "en",
+      "role": "scored",
+      "voice": "Samantha"
+    },
+    {
+      "id": "scored-04",
+      "file": "scored-04.aiff",
+      "text": "A calm morning walk helps me organize the work ahead.",
+      "language": "en",
+      "role": "scored",
+      "voice": "Samantha"
+    },
+    {
+      "id": "scored-05",
+      "file": "scored-05.aiff",
+      "text": "Local speech recognition protects the conversation from the network.",
+      "language": "en",
+      "role": "scored",
+      "voice": "Samantha"
+    },
+    {
+      "id": "scored-06",
+      "file": "scored-06.aiff",
+      "text": "Add a reminder to send the finished design before Friday afternoon.",
+      "language": "en",
+      "role": "scored",
+      "voice": "Samantha"
+    },
+    {
+      "id": "scored-07",
+      "file": "scored-07.aiff",
+      "text": "The meeting summary should include decisions risks and next steps.",
+      "language": "en",
+      "role": "scored",
+      "voice": "Samantha"
+    },
+    {
+      "id": "scored-08",
+      "file": "scored-08.aiff",
+      "text": "Measure the whole path from pressing the key to visible text.",
+      "language": "en",
+      "role": "scored",
+      "voice": "Samantha"
+    },
+    {
+      "id": "scored-09",
+      "file": "scored-09.aiff",
+      "text": "Small improvements feel meaningful when dictation responds without hesitation.",
+      "language": "en",
+      "role": "scored",
+      "voice": "Samantha"
+    },
+    {
+      "id": "scored-10",
+      "file": "scored-10.aiff",
+      "text": "The final transcript uses the complete recording and the selected local model.",
+      "language": "en",
+      "role": "scored",
+      "voice": "Samantha"
+    },
+    {
+      "id": "guardrail-short",
+      "file": "guardrail-short.aiff",
+      "text": "Short local test.",
+      "language": "en",
+      "role": "guardrail",
+      "voice": "Samantha"
+    },
+    {
+      "id": "guardrail-long",
+      "file": "guardrail-long.aiff",
+      "text": "This longer guardrail sentence checks that a sustained dictation remains complete while the evaluator records every boundary and preserves the final local transcript without trimming any spoken audio from the beginning middle or end.",
+      "language": "en",
+      "role": "guardrail",
+      "voice": "Samantha"
+    },
+    {
+      "id": "guardrail-chunked",
+      "file": "guardrail-chunked.aiff",
+      "text": "This deliberately extended fixture crosses the long audio chunk boundary and continues with enough ordinary language to exercise segmentation decoder state and final transcript assembly. It must remain fully local and it must use the complete recording. Candidate improvements may reduce waiting time but they may never remove words shorten the audio coverage add a model instance or change the selected transcription model.",
+      "language": "en",
+      "role": "guardrail",
+      "voice": "Samantha"
+    },
+    {
+      "id": "guardrail-french",
+      "file": "guardrail-french.aiff",
+      "text": "La reconnaissance vocale reste locale et protège chaque phrase dictée.",
+      "language": "fr",
+      "role": "guardrail",
+      "voice": "Thomas"
+    }
+  ]
+}

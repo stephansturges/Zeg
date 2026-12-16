@@ -1,0 +1,33 @@
+Zeg
+Copyright (c) 2026 Zeg contributors
+
+Zeg's source history began with a fork of TypeWhisper v1.5.1.
+Zeg does not bundle or run the TypeWhisper app.
+Portions of the source are Copyright (c) 2026 TypeWhisper and its contributors.
+
+Upstream source:
+https://github.com/TypeWhisper/typewhisper-mac
+
+Fork point:
+ea2843f2d179b0f43941e0fb2d3ed92d363eb31e
+
+The upstream licensing record at that exact commit states verbatim:
+"Open-source usage is licensed under the GNU General Public License v3.0 or
+later (GPL-3.0-or-later)."
+
+The original and modified program source is distributed under
+GPL-3.0-or-later. The complete license text is in LICENSE. Corresponding source
+and build instructions are published with each Zeg binary release.
+
+Zeg release binaries also contain an adapted, network-free FluidAudio
+subset, two Core ML conversions of QVAC TranscribePsy2 models
+derived from NVIDIA Parakeet,
+S1-mini by Superwhisper, a fine-tune of Qwen3-0.6B, and a statically linked subset of
+llama.cpp at revision 9ee9fc04c136ef2ae729bfc60d18961b23c13ddf. Their
+attribution and license texts are in
+THIRD_PARTY_NOTICES.md, Documentation/MODEL_PROVENANCE.md, and LICENSES/.
+
+"TypeWhisper" and its original artwork are not used as Zeg product
+identity. TypeWhisper is a trademark of its respective owner. Zeg is
+independent and is not endorsed by TypeWhisper, NVIDIA, Tether Data, FluidInference,
+Superwhisper, Qwen, Alibaba Cloud, llama.cpp contributors, or Apple.

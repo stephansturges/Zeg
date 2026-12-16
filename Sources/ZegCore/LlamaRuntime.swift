@@ -1,0 +1,509 @@
+import Foundation
+import LlamaLocal
+
+private func discardLlamaLog(
+    _ level: ggml_log_level,
+    _ message: UnsafePointer<CChar>?,
+    _ userData: UnsafeMutableRawPointer?
+) {
+    _ = level
+    _ = message
+    _ = userData
+}
+
+/// Owns llama.cpp's process-global initialization. The global backend is never
+/// torn down during normal application lifetime because other model instances
+/// may still be using its registries.
+public final class LlamaRuntime: @unchecked Sendable {
+    public static let shared = LlamaRuntime()
+
+    private init() {
+        llama_log_set(discardLlamaLog, nil)
+        llama_backend_init()
+    }
+
+    public func hasDevice(ofType type: ggml_backend_dev_type) -> Bool {
+        device(ofType: type) != nil
+    }
+
+    func device(ofType type: ggml_backend_dev_type) -> ggml_backend_dev_t? {
+        ggml_backend_dev_by_type(type)
+    }
+}
+
+public final class S1MiniCancellationToken: @unchecked Sendable {
+    private let lock = NSLock()
+    private var cancelled = false
+
+    public init() {}
+
+    public func cancel() {
+        lock.withLock { cancelled = true }
+    }
+
+    public var isCancelled: Bool {
+        lock.withLock { cancelled }
+    }
+}
+
+struct LlamaGenerationFailure: Error {
+    let error: S1MiniError
+    let producedTokens: Int
+}
+
+private final class LlamaAbortState: @unchecked Sendable {
+    private let lock = NSLock()
+    private var cancellation: S1MiniCancellationToken?
+    private var deadline: DispatchTime = .distantFuture
+
+    func configure(cancellation: S1MiniCancellationToken, deadline: DispatchTime) {
+        lock.withLock {
+            self.cancellation = cancellation
+            self.deadline = deadline
+        }
+    }
+
+    func shouldAbort() -> Bool {
+        lock.withLock {
+            cancellation?.isCancelled == true || DispatchTime.now() >= deadline
+        }
+    }
+}
+
+private func llamaAbortCallback(_ rawState: UnsafeMutableRawPointer?) -> Bool {
+    guard let rawState else { return false }
+    return Unmanaged<LlamaAbortState>.fromOpaque(rawState).takeUnretainedValue().shouldAbort()
+}
+
+/// A single model/context pair. Every method must execute on the normalizer's
+/// dedicated serial queue. Explicit `unload()` is required; deinit performs no
+/// llama.cpp or Metal calls.
+final class LlamaModelSession: @unchecked Sendable {
+    let backend: LlamaBackend
+    private(set) var model: OpaquePointer?
+    private(set) var context: OpaquePointer?
+    private(set) var vocabulary: OpaquePointer?
+    private let abortState = LlamaAbortState()
+    // Only the fixed system message and control line may survive a call.
+    // These are prefilled by warm-up. Never cache user token IDs or text.
+    private var residentPrefix: [llama_token] = []
+    private var staticTokens: [String: [llama_token]] = [:]
+    private static let draftLimit = 41
+
+    init(modelURL: URL, backend: LlamaBackend, contextTokens: Int = CleanupPolicy.Limits().contextTokens) throws {
+        _ = LlamaRuntime.shared
+        guard modelURL.isFileURL,
+              let values = try? modelURL.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey]),
+              values.isRegularFile == true,
+              values.isSymbolicLink != true else {
+            throw S1MiniError.invalidModelAsset
+        }
+
+        self.backend = backend
+        var modelParameters = llama_model_default_params()
+        modelParameters.n_gpu_layers = backend == .metal ? -1 : 0
+        modelParameters.check_tensors = true
+
+        var devices: [ggml_backend_dev_t?]
+        if backend == .metal {
+            guard let metal = LlamaRuntime.shared.device(ofType: GGML_BACKEND_DEVICE_TYPE_GPU) else {
+                throw S1MiniError.contextCreationFailed
+            }
+            devices = [metal, nil]
+        } else {
+            devices = [nil]
+        }
+        let loadedModel = devices.withUnsafeMutableBufferPointer { deviceBuffer in
+            modelParameters.devices = deviceBuffer.baseAddress
+            return modelURL.path.withCString {
+                llama_model_load_from_file($0, modelParameters)
+            }
+        }
+        guard let loadedModel else { throw S1MiniError.modelLoadFailed }
+        model = loadedModel
+
+        let abortPointer = Unmanaged.passUnretained(abortState).toOpaque()
+        var contextParameters = llama_context_default_params()
+        contextParameters.n_ctx = UInt32(contextTokens)
+        contextParameters.n_batch = UInt32(min(512, contextTokens))
+        contextParameters.n_ubatch = UInt32(min(128, contextTokens))
+        contextParameters.n_outputs_max = backend == .metal ? UInt32(Self.draftLimit + 1) : 1
+        let processorCount = ProcessInfo.processInfo.activeProcessorCount
+        var threadCount = max(2, min(6, processorCount - 2))
+        // CPU decoding synchronizes workers on each token. Oversubscribing
+        // the performance cores hurt long requests on the M1. Leave affinity
+        // to macOS and retain the original limit if topology is unavailable.
+        if backend == .cpu {
+            var performanceCores: Int32 = 0
+            var length = MemoryLayout.size(ofValue: performanceCores)
+            if sysctlbyname("hw.perflevel0.physicalcpu", &performanceCores, &length, nil, 0) == 0,
+               length == MemoryLayout<Int32>.size, performanceCores > 0 {
+                threadCount = min(threadCount, Int(performanceCores))
+            }
+        }
+        contextParameters.n_threads = Int32(threadCount)
+        contextParameters.n_threads_batch = Int32(threadCount)
+        contextParameters.no_perf = true
+        contextParameters.abort_callback = llamaAbortCallback
+        contextParameters.abort_callback_data = abortPointer
+        if backend == .cpu {
+            contextParameters.offload_kqv = false
+            contextParameters.op_offload = false
+        }
+
+        guard let loadedContext = llama_init_from_model(loadedModel, contextParameters) else {
+            llama_model_free(loadedModel)
+            model = nil
+            throw S1MiniError.contextCreationFailed
+        }
+        context = loadedContext
+        vocabulary = llama_model_get_vocab(loadedModel)
+    }
+
+    func unload() {
+        residentPrefix = []
+        staticTokens.removeAll()
+        if let context {
+            llama_free(context)
+            self.context = nil
+            vocabulary = nil
+        }
+        if let model {
+            llama_model_free(model)
+            self.model = nil
+        }
+    }
+
+    func tokenCount(_ text: String, parseSpecial: Bool = false) throws -> Int {
+        try tokenize(text, parseSpecial: parseSpecial).count
+    }
+
+    func promptTokens(
+        input: String,
+        styling: CleanupStyling,
+        format: CleanupFormat
+    ) throws -> [llama_token] {
+        try tokenizedRequest(input: input, styling: styling, format: format).prompt
+    }
+
+    private func trustedTokens(_ text: String) throws -> [llama_token] {
+        if let tokens = staticTokens[text] { return tokens }
+        let tokens = try tokenize(text, parseSpecial: true)
+        staticTokens[text] = tokens
+        return tokens
+    }
+
+    private func tokenizedRequest(
+        input: String,
+        styling: CleanupStyling,
+        format: CleanupFormat
+    ) throws -> (prompt: [llama_token], source: [llama_token], prefix: [llama_token]) {
+        let pieces = S1MiniPrompt.pieces(input: input, styling: styling, format: format)
+        let markerTokens = try S1MiniPrompt.trustedMarkers.map { marker -> llama_token in
+            let tokens = try trustedTokens(marker)
+            guard tokens.count == 1, let token = tokens.first else {
+                throw S1MiniError.promptContractViolation
+            }
+            return token
+        }
+
+        var untrusted = try tokenize(pieces.untrustedTranscript, parseSpecial: false)
+        if untrusted.contains(where: markerTokens.contains) {
+            untrusted = try pieces.untrustedTranscript.unicodeScalars.flatMap {
+                try tokenize(String($0), parseSpecial: false)
+            }
+        }
+        guard untrusted.allSatisfy({ !markerTokens.contains($0) }) else {
+            throw S1MiniError.promptContractViolation
+        }
+        let untrustedRoundTrip = try detokenize(untrusted)
+        guard untrustedRoundTrip.utf8.elementsEqual(pieces.untrustedTranscript.utf8) else {
+            throw S1MiniError.promptContractViolation
+        }
+        let prefix = try trustedTokens(pieces.trustedPrefix)
+        let assistant = try trustedTokens(pieces.trustedAssistantPrefix)
+        var assembled = [llama_token]()
+        assembled.reserveCapacity(prefix.count + untrusted.count + assistant.count)
+        assembled.append(contentsOf: prefix)
+        assembled.append(contentsOf: untrusted)
+        assembled.append(contentsOf: assistant)
+
+        if !input.contains("<|") {
+            let canonical = try tokenize(pieces.canonicalText, parseSpecial: true)
+            guard assembled == canonical else { throw S1MiniError.promptContractViolation }
+        }
+        // Preserve the CPU backend's original prompt batch boundary. Its
+        // quantized matrix kernels round differently for different lengths.
+        let cached = backend == .cpu ? try trustedTokens(S1MiniPrompt.systemPrefix) : prefix
+        return (assembled, untrusted, prefix.starts(with: cached) ? cached : [])
+    }
+
+    func trustedPromptTokenCount(styling: CleanupStyling, format: CleanupFormat) throws -> Int {
+        let pieces = S1MiniPrompt.pieces(input: "", styling: styling, format: format)
+        return try trustedTokens(pieces.trustedPrefix).count
+            + trustedTokens(pieces.trustedAssistantPrefix).count
+    }
+
+    func generate(
+        input: String,
+        styling: CleanupStyling,
+        format: CleanupFormat,
+        maximumNewTokens: Int,
+        cancellation: S1MiniCancellationToken,
+        deadline: DispatchTime
+    ) throws -> CleanupGenerationResult {
+        guard let context, let vocabulary else {
+            throw LlamaGenerationFailure(error: .contextCreationFailed, producedTokens: 0)
+        }
+        guard maximumNewTokens > 0 else {
+            throw LlamaGenerationFailure(error: .outputTruncated, producedTokens: 0)
+        }
+        abortState.configure(cancellation: cancellation, deadline: deadline)
+        try checkCancellation(cancellation, deadline: deadline, producedTokens: 0)
+        let prompt: [llama_token]
+        let source: [llama_token]
+        let prefix: [llama_token]
+        do {
+            let request = try tokenizedRequest(input: input, styling: styling, format: format)
+            prompt = request.prompt
+            prefix = request.prefix
+            source = backend == .metal && format == .proseGeneral
+                ? proseProposal(input, tokens: request.source) : request.source
+        } catch let error as S1MiniError {
+            throw LlamaGenerationFailure(error: error, producedTokens: 0)
+        }
+
+        guard prompt.count <= Int(llama_n_ctx(context)) - maximumNewTokens else {
+            throw LlamaGenerationFailure(error: .outputTruncated, producedTokens: 0)
+        }
+        // Preserve the longest trusted common prefix in the one native KV
+        // cache. No serialization or copying to and from a second buffer.
+        let memory = llama_get_memory(context)
+        let shared = zip(residentPrefix, prefix).prefix { $0 == $1 }.count
+        let offset = retainPrefix(shared, context: context) ? shared : 0
+        // Propose a short run of the source along with the prompt. Every
+        // proposal is verified against the model's actual greedy choice.
+        let useDraft = backend == .metal && format == .proseGeneral
+        // Keep short requests in a single prefill. After any correction,
+        // verify at most eight rows to bound wasted work on changing prose.
+        var draft = source.prefix(useDraft ? min(Self.draftLimit, maximumNewTokens - 1) : 0)
+        var winners = [llama_token](repeating: 0, count: useDraft ? Self.draftLimit + 1 : 1)
+        let promptStatus = Self.decode(prompt.dropFirst(offset), with: draft, context: context, winners: &winners)
+        guard promptStatus == 0 else {
+            llama_memory_clear(memory, false)
+            residentPrefix = []
+            try checkCancellation(cancellation, deadline: deadline, producedTokens: 0)
+            throw LlamaGenerationFailure(error: .decodeFailed, producedTokens: 0)
+        }
+
+        defer {
+            residentPrefix = retainPrefix(prefix.count, context: context) ? prefix : []
+        }
+        var accepted: [llama_token] = []
+        accepted.reserveCapacity(maximumNewTokens)
+        func result(complete: Bool) throws -> CleanupGenerationResult {
+            do {
+                return CleanupGenerationResult(
+                    text: try detokenize(accepted),
+                    outputTokens: accepted.count,
+                    reachedEndOfGeneration: complete
+                )
+            } catch {
+                throw LlamaGenerationFailure(error: .tokenizerFailure, producedTokens: accepted.count)
+            }
+        }
+        // The last prompt token and each proposal return one winner.
+        var row = 0
+        for _ in 0..<maximumNewTokens {
+            let outputTokens = accepted.count
+            try checkCancellation(cancellation, deadline: deadline, producedTokens: outputTokens)
+            let token = winners[row]
+            if llama_vocab_is_eog(vocabulary, token) { return try result(complete: true) }
+            accepted.append(token)
+            if accepted.count == maximumNewTokens { break }
+
+            if useDraft {
+                if row < draft.count {
+                    if token == draft[draft.startIndex + row] {
+                        row += 1
+                        continue
+                    }
+                    // This and any later proposals are invalid. Trim the KV
+                    // cache before decoding the model's actual continuation.
+                    let position = Int32(prompt.count + accepted.count - 1)
+                    guard llama_memory_seq_rm(llama_get_memory(context), 0, position, -1) else {
+                        throw LlamaGenerationFailure(error: .decodeFailed, producedTokens: accepted.count)
+                    }
+                }
+                draft = Self.continuation(
+                    in: source, after: accepted, limit: min(7, maximumNewTokens - accepted.count - 1)
+                )
+            }
+            row = 0
+            let status = Self.decode(accepted.suffix(1), with: draft, context: context, winners: &winners)
+            guard status == 0 else {
+                try checkCancellation(cancellation, deadline: deadline, producedTokens: accepted.count)
+                throw LlamaGenerationFailure(error: .decodeFailed, producedTokens: accepted.count)
+            }
+        }
+        return try result(complete: false)
+    }
+
+    /// Draft only. A plain sentence often needs just an initial capital
+    /// and a final mark. Proposing both avoids a second decode at either
+    /// end. The prompt stays verbatim and the model checks every token.
+    private func proseProposal(_ text: String, tokens: [llama_token]) -> [llama_token] {
+        guard let first = text.first, let last = text.last,
+              first.isLowercase || last.isLetter || last.isNumber,
+              !text.contains("<") else { return tokens }
+        var proposal = first.isLowercase ? first.uppercased() + text.dropFirst() : text
+        if last.isLetter || last.isNumber {
+            let start = text.prefix(while: { $0.isLetter }).lowercased()
+            switch start {
+            case "what", "why", "where", "which", "who", "how", "when",
+                 "can", "could", "should", "would", "do", "did", "does", "is", "are":
+                proposal += "?"
+            default:
+                proposal += "."
+            }
+        }
+        return (try? tokenize(proposal, parseSpecial: false)) ?? tokens
+    }
+
+    /// Cleanup mostly copies the source. Find a matching suffix in this
+    /// request alone and propose the following tokens in one Metal batch.
+    private static func continuation(
+        in source: [llama_token], after output: [llama_token], limit: Int
+    ) -> ArraySlice<llama_token> {
+        for size in stride(from: min(4, output.count, source.count), through: 1, by: -1) {
+            let suffix = output.suffix(size)
+            for end in size..<source.count where source[(end - size)..<end].elementsEqual(suffix) {
+                if size == 1, output.count > 1, source[end...].contains(source[end - 1]) {
+                    // A lone repeated word is an ambiguous place to resume.
+                    return []
+                }
+                return source[end...].prefix(limit)
+            }
+        }
+        return []
+    }
+
+    private static func decode(
+        _ input: ArraySlice<llama_token>, with draft: ArraySlice<llama_token>,
+        context: OpaquePointer, winners: inout [llama_token]
+    ) -> Int32 {
+        guard !input.isEmpty, draft.count < winners.count else { return -1 }
+        if draft.isEmpty {
+            return input.withUnsafeBufferPointer {
+                let batch = llama_batch_get_one(UnsafeMutablePointer(mutating: $0.baseAddress!), Int32($0.count))
+                return zeg_decode_greedy(context, batch, &winners, 1)
+            }
+        }
+        let count = input.count + draft.count
+        return withUnsafeTemporaryAllocation(of: llama_token.self, capacity: count) { buffer in
+            _ = buffer.initialize(from: input)
+            _ = UnsafeMutableBufferPointer(rebasing: buffer[input.count...]).initialize(from: draft)
+            return withUnsafeTemporaryAllocation(of: Int8.self, capacity: count) { flags in
+                flags.baseAddress!.initialize(repeating: 0, count: input.count - 1)
+                flags.baseAddress!.advanced(by: input.count - 1).initialize(repeating: 1, count: draft.count + 1)
+                var batch = llama_batch_get_one(buffer.baseAddress!, Int32(count))
+                batch.logits = flags.baseAddress
+                return zeg_decode_greedy(context, batch, &winners, UInt32(draft.count + 1))
+            }
+        }
+    }
+
+    func warmUp(cancellation: S1MiniCancellationToken, deadline: DispatchTime) throws {
+        try checkCancellation(cancellation, deadline: deadline, producedTokens: 0)
+        abortState.configure(cancellation: cancellation, deadline: deadline)
+        if backend == .cpu, let context, residentPrefix.isEmpty {
+            let prefix = try trustedTokens(S1MiniPrompt.systemPrefix)
+            var winner: [llama_token] = [0]
+            if !prefix.isEmpty, prefix.count < llama_n_ctx(context),
+               Self.decode(prefix[...], with: [], context: context, winners: &winner) == 0 {
+                residentPrefix = prefix
+            }
+        }
+        let result = try generate(
+            input: "This is, um, a fixed warm-up transcript.",
+            styling: .semiFormal,
+            format: .proseGeneral,
+            maximumNewTokens: 2,
+            cancellation: cancellation,
+            deadline: deadline
+        )
+        guard result.outputTokens >= 2 else { throw S1MiniError.decodeFailed }
+    }
+
+    private func retainPrefix(_ count: Int, context: OpaquePointer) -> Bool {
+        let memory = llama_get_memory(context)
+        guard count > 0,
+              llama_memory_seq_rm(memory, 0, Int32(count), -1),
+              llama_memory_seq_pos_min(memory, 0) == 0,
+              llama_memory_seq_pos_max(memory, 0) == count - 1 else {
+            llama_memory_clear(memory, false)
+            return false
+        }
+        return true
+    }
+
+    private func tokenize(_ text: String, parseSpecial: Bool) throws -> [llama_token] {
+        guard let vocabulary else { throw S1MiniError.tokenizerFailure }
+        let utf8Count = text.utf8.count
+        if utf8Count == 0 { return [] }
+        // Byte-level BPE normally fits in one slot per UTF-8 byte. Keep
+        // the tokenizer's requested-size retry for any expanding input.
+        var capacity = utf8Count
+        for _ in 0..<2 {
+            guard capacity <= Int(Int32.max) else { throw S1MiniError.tokenizerFailure }
+            var count: Int32 = 0
+            let tokens = [llama_token](unsafeUninitializedCapacity: capacity) { buffer, initialized in
+                count = text.withCString {
+                    llama_tokenize(vocabulary, $0, Int32(utf8Count), buffer.baseAddress,
+                                   Int32(buffer.count), false, parseSpecial)
+                }
+                initialized = max(0, Int(count))
+            }
+            if count >= 0 { return tokens }
+            capacity = -Int(count)
+        }
+        throw S1MiniError.tokenizerFailure
+    }
+
+    /// Tokens can split one UTF-8 scalar. Validate the entire sequence
+    /// once, without building a separate String for every subword.
+    private func detokenize(_ tokens: [llama_token]) throws -> String {
+        guard let vocabulary else { throw S1MiniError.tokenizerFailure }
+        if tokens.isEmpty { return "" }
+        var capacity = max(64, tokens.count * 5)
+        for _ in 0..<2 {
+            guard capacity <= Int(Int32.max) else { throw S1MiniError.tokenizerFailure }
+            let value: String? = try withUnsafeTemporaryAllocation(of: CChar.self, capacity: capacity) { buffer in
+                let count = llama_detokenize(vocabulary, tokens, Int32(tokens.count), buffer.baseAddress,
+                                             Int32(buffer.count), false, true)
+                if count < 0 {
+                    capacity = -Int(count)
+                    return nil
+                }
+                let bytes = UnsafeRawBufferPointer(start: buffer.baseAddress, count: Int(count))
+                guard let string = String(bytes: bytes, encoding: .utf8) else { throw S1MiniError.tokenizerFailure }
+                return string
+            }
+            if let value { return value }
+        }
+        throw S1MiniError.tokenizerFailure
+    }
+
+    private func checkCancellation(
+        _ cancellation: S1MiniCancellationToken,
+        deadline: DispatchTime,
+        producedTokens: Int
+    ) throws {
+        if cancellation.isCancelled {
+            throw LlamaGenerationFailure(error: .cancelled, producedTokens: producedTokens)
+        }
+        if DispatchTime.now() >= deadline {
+            throw LlamaGenerationFailure(error: .deadlineExceeded, producedTokens: producedTokens)
+        }
+    }
+}

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "hashAlgorithm": "sha256-tree-v1",
+  "fileCount": 74,
+  "treeSha256": "b0ff08d6d78e5a73194c504fe0c50981ad171f8649a5ba2ce46960b538be121b",
+  "roots": [
+    "Package.swift",
+    "Models/TranscribePsy2-0.6B.json",
+    "Models/TranscribePsy2-250M-EU-sub.json",
+    "Research/latency/fixtures.manifest.json",
+    "Research/latency/model-capabilities.json",
+    "Sources/ZegAudioBridge",
+    "Sources/ZegCore",
+    "Tests/ZegLatencyEval",
+    "Vendor/FluidAudioLocal/Sources/FluidAudioLocal",
+    "scripts/capture-diagnostics.sh",
+    "scripts/soak-eval.sh",
+    "scripts/verify-model.py",
+    "scripts/latency-eval.sh",
+    "scripts/render-latency-fixtures.py"
+  ]
+}

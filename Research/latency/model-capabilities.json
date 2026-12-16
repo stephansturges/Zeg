@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 2,
+  "source": "Compiled model.mil signatures for the pinned TranscribePsy2 payloads",
+  "melShape": [1, 128, 1501],
+  "frameCount": 188,
+  "predictorWidth": 640,
+  "models": {
+    "TranscribePsy2-0.6B": {
+      "encoderWidth": 1024,
+      "decoderLayers": 2
+    },
+    "TranscribePsy2-250M-EU-sub": {
+      "encoderWidth": 640,
+      "decoderLayers": 1
+    }
+  }
+}

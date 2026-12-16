@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title">
+  <title id="title">Zeg</title>
+  <defs>
+    <linearGradient id="charcoal" x2="0" y2="1">
+      <stop stop-color="#40413e"/>
+      <stop offset="1" stop-color="#191a18"/>
+    </linearGradient>
+    <linearGradient id="edge" x2="0" y2="1">
+      <stop stop-color="#ffffff" stop-opacity=".26"/>
+      <stop offset=".62" stop-color="#ffffff" stop-opacity=".03"/>
+      <stop offset="1" stop-color="#000000" stop-opacity=".25"/>
+    </linearGradient>
+    <linearGradient id="paper" x2="0" y2="1">
+      <stop stop-color="#fffefa"/>
+      <stop offset="1" stop-color="#ebe7dc"/>
+    </linearGradient>
+    <path id="tile" d="M383 92h258c97 0 146 0 195 32 27 17 47 37 64 64 32 49 32 98 32 195v258c0 97 0 146-32 195-17 27-37 47-64 64-49 32-98 32-195 32H383c-97 0-146 0-195-32-27-17-47-37-64-64-32-49-32-98-32-195V383c0-97 0-146 32-195 17-27 37-47 64-64 49-32 98-32 195-32Z"/>
+    <path id="voice" d="M264 301v34 M326 284v68 M388 263v110 M450 296v44 M512 281v74 M574 303v30 M636 286v46 M698 290v126 M760 295v49 M636 397v54 M574 428v70 M512 463v98 M450 526v70 M388 573v54 M264 680v49 M326 608v126 M388 692v46 M450 691v30 M512 669v74 M574 684v44 M636 651v110 M698 672v68 M760 689v34"/>
+  </defs>
+  <use href="#tile" y="9" fill="#141412" opacity=".17"/>
+  <use href="#tile" fill="url(#charcoal)" stroke="url(#edge)" stroke-width="5"/>
+  <g fill="none" stroke-width="45" stroke-linecap="round">
+    <use href="#voice" y="6" stroke="#131411" opacity=".42"/>
+    <use href="#voice" stroke="url(#paper)"/>
+  </g>
+</svg>

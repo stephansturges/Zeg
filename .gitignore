@@ -1,0 +1,63 @@
+# Xcode
+build/
+build-*/
+*.xcodeproj/xcuserdata/
+*.xcodeproj/project.xcworkspace/xcuserdata/
+*.xcworkspace/xcuserdata/
+DerivedData/
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# SPM
+.build/
+.swiftpm/
+
+# macOS
+.DS_Store
+*.swp
+*~.nib
+xcuserdata/
+
+# Xcode Schemes (keep shared, ignore user-specific)
+*.xcodeproj/xcuserdata/**/*.xcscheme
+!*.xcodeproj/xcshareddata/xcschemes/*.xcscheme
+
+# CocoaPods (if used)
+Pods/
+
+# Fastlane
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/
+fastlane/test_output/
+
+# Claude Code
+.claude/
+.agents/
+.skills/
+.agent-state/
+
+# Code signing config (developer-specific)
+CodeSigning.local.xcconfig
+
+# Git worktrees
+.worktrees/
+
+# Local model payloads, compiled libraries, and signing material
+*.mlmodelc/
+*.gguf
+*.metallib
+*.app/
+*.dmg
+*.p8
+*.p12
+*.mobileprovision
+.env
+.env.*
+__pycache__/
+*.pyc
+
+# Synthetic benchmark audio is materialized locally only
+Research/latency/fixtures/

@@ -1,0 +1,111 @@
+# Model provenance and attribution
+
+## QVAC TranscribePsy2 speech recognition
+
+Zeg builds its own Core ML graphs from two NeMo checkpoints published by
+Tether Data, S.A. de C.V. Their model cards include training data,
+acknowledgements, model lineage and licensing information.
+
+| Setting | Checkpoint and pinned revision | Runtime bytes |
+| --- | --- | ---: |
+| Compact | [TranscribePsy2-250M-EU-sub](https://huggingface.co/qvac/TranscribePsy2-250M-EU-sub/blob/c3f5ba66eac916473f9ca74b22cacfc292382200/README.md) | 267,192,817 |
+| Multilingual | [TranscribePsy2-0.6B](https://huggingface.co/qvac/TranscribePsy2-0.6B/blob/262713ce81f8284619a16847a53c98554b07ee4c/README.md) | 632,139,682 |
+
+Both checkpoints are distributed under [Apache 2.0](../LICENSES/FluidAudio-Apache-2.0.txt).
+The 0.6B model fine-tunes [NVIDIA Parakeet TDT 0.6B v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3).
+The 250M version builds on [QVAC TranscribePsy-250M-EU-sub](https://huggingface.co/qvac/TranscribePsy-250M-EU-sub)
+and uses the larger model as a teacher. Credit for the shared Parakeet base
+goes to NVIDIA Corporation under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The app includes [the license text](../LICENSES/CC-BY-4.0.txt).
+Neither publisher endorses Zeg.
+
+Zeg contributors converted the verbatim branch of each checkpoint.
+The larger checkpoint's optional clean mode is omitted. S1-mini remains
+the separate English cleanup step. The exporter folds batch normalization
+into depthwise convolution, precomputes relative position projections,
+uses per-channel signed 8-bit encoder weights and keeps the token graphs
+at half precision. The predictor projects each new token once. The joint
+network can reuse the projection across blank frames. The encoder writes
+each frame contiguously for the joint network. The runtime calculates
+log-mel features with vDSP.
+Core ML runs the fixed-shape encoder. On macOS 26 and later Accelerate
+runs the decoder and joint network when available, with Core ML as the
+fallback. These operations can change results relative to other decoders.
+
+The [Compact](../Models/TranscribePsy2-250M-EU-sub.json) and
+[Multilingual](../Models/TranscribePsy2-0.6B.json) manifests lock each
+source revision, checkpoint size and SHA-256, and the ten resulting
+runtime files per model. The build [instructions](BUILDING.md) and
+[exporter](../scripts/export-transcribepsy2.py) describe how to reproduce
+the conversion. Only the selected speech model is opened.
+
+## S1-mini by Superwhisper cleanup model
+
+| Field | Value |
+| --- | --- |
+| Product identification | S1-mini by Superwhisper |
+| Model-card repository | `superwhisper/s1-mini` |
+| Immutable model-card revision | `65f84bcda1d13df582c4a8443c1c5aa53c0c66db` |
+| Model-card README SHA-256 | `b22a4ce83218b21af2e71c7e0d28b686239a0028299cdbc87e4238b2568cfd97` |
+| Distributed repository | `superwhisper/s1-mini-GGUF` |
+| Immutable GGUF revision | `8eab4779866f477ae6e7f237ca45fc2c65153f50` |
+| Distributed file | `s1-mini-q4_k_m.gguf` |
+| Exact bytes | 484,219,808 |
+| Payload SHA-256 | `3b41ebe2502cbd03e811d5d16b022f5ab551eda58d62597d152f89535003c634` |
+| Relationship | Fine-tuned from `Qwen/Qwen3-0.6B` |
+| Qwen revision reviewed for attribution | `c1899de289a04d12100db370d81485cdf75e47ca` |
+| License expression | `Apache-2.0 AND LicenseRef-S1-mini-Naming-Clause` |
+| Complete license | [`LICENSES/S1-mini-LICENSE.txt`](../LICENSES/S1-mini-LICENSE.txt) |
+
+The complete S1-mini license is 11,878 bytes with SHA-256
+`d956d2d305a0639211c9cbde71501accb0e1474cc9ddf79a47820a522aff6f98`.
+At the revisions above, the model-card and GGUF repositories publish
+byte-identical license files. The additional term requires the original model
+name and creator to remain identified with exact capitalization. The release
+SBOM therefore uses the composite expression above and includes the full term
+as extracted licensing information.
+
+`Models/s1-mini-gguf.json` is the authoritative payload allowlist. Packaging
+accepts exactly one regular GGUF file under `Resources/Models/s1-mini-gguf`,
+rejects symlinks and siblings, and stores a byte-identical manifest under
+`Resources/Models/Manifests`. S1-mini receives only the final English text; it
+never receives microphone samples or live-preview snapshots.
+
+The model is run through the committed, statically linked llama.cpp subset at
+revision `9ee9fc04c136ef2ae729bfc60d18961b23c13ddf` (tag `b10524`). The packaged
+Metal library is 2,402,100 bytes with SHA-256
+`163e000e3d480d5c2f97419825ebe352cc6e817f8f1567a3f25c6e795a1695f4`.
+`Vendor/LlamaLocal/FILES.json` and `Vendor/LlamaLocal/METALLIB.json` record
+the runtime sources, compiler inputs and expected library digest.
+
+On the base M1, the sealed library includes Zeg kernels for S1-mini's
+quantized matrices. The kernels read the original Q4_K and Q6_K blocks
+directly. Other chips use the standard Metal paths for the same graph.
+During ordinary prose cleanup on Metal, the transcript supplies candidate
+tokens in batches. The draft can suggest a capital or final punctuation.
+These suggestions never change the prompt. S1-mini checks every token
+against its own greedy prediction.
+After a mismatch, the uncopied proposals are discarded and the model
+continues from its own prediction. Only fixed instructions and style
+controls are eligible for reuse between requests.
+
+S1-mini is a generative normalizer, not a fact checker. Zeg validates its
+output structurally and falls back to the command-stripped raw transcript if
+cleanup is unavailable, times out, is cancelled, or yields unsafe output. It
+may still make semantically plausible mistakes, so users should review text
+before relying on it in consequential contexts.
+
+Lists and emails use one pass of up to 42 input tokens. Longer commands
+keep their payload and skip formatting. Ordinary English prose first gets
+a conservative local pass for hesitations and false starts. The normalizer
+groups complete sentences into chunks of up to 42 input tokens. An isolated
+sentence may take up to 80 input tokens. The entire prose request is limited
+to 100 input tokens and has one shared two-second deadline. Counts use
+the bundled tokenizer after the local edits.
+
+If ordinary prose cannot fit those limits, the planner selects local
+edits only, including paragraph breaks at supported topic changes. This
+decision precedes generation. A failed, incomplete or invalid generation
+still returns the full original wording, with any recognized command
+removed. The app never inserts a mixture of completed and unfinished
+chunks. The cleanup weights are unchanged.

@@ -1,0 +1,64 @@
+# Changelog
+
+## 0.1.0 Preview 1 · 16 December 2026
+
+The [first downloadable preview](https://github.com/stephansturges/Zeg/releases/tag/v0.1.0-preview.1) is build 9 for Apple silicon.
+It bundles both speech models and English cleanup. The app is ad hoc
+signed and the disk image is unsigned. Apple hasn’t notarized this preview.
+See the [install guide](README.md#install-zeg) and [timings](Documentation/PERFORMANCE.md).
+
+- Both speech models now use QVAC TranscribePsy2. Compact (250M) supports
+  eight languages, including Dutch. Multilingual (0.6B) supports 25.
+  Choose the model from the Z menu or Settings. Expand the language count
+  to compare the languages they recognize automatically. Updates keep the
+  model and shortcut and clear the old language override. An orange
+  loading ring shows which model is switching, even on a fast cached load.
+- Use **Cleanup (English only)** in the Z menu or Settings to switch
+  cleanup and the **list** and **email** commands off together. Zeg
+  checks the final text locally and skips these edits when it detects
+  another language or is unsure. Clear English lists of three or more
+  parallel items can now get bullets when the cleanup model returns a
+  single sentence.
+- Check the microphone’s current sample rate and retry a changing input
+  connection. A headset switching between 16 and 48 kHz could previously
+  cause Zeg to quit as dictation started.
+- The last line pulses during cleanup, then offers **Copy transcription**.
+  The countdown defaults to five seconds. Hover to stop the three-second
+  fade, even after it starts. Closing the bubble clears the result.
+- Return to the requesting setup or Settings window after a permission
+  prompt. A window you close stays closed.
+- Rotate two microphone buffers and convert incoming audio once, keeping
+  the full recording in memory at the speech model's sample rate on common
+  devices. Count audio captured during loading toward the first preview.
+- Prepare finished sections of long recordings while you speak and check
+  their audio again at stop. Run the new speech encoders on Core ML and
+  the token graphs on Accelerate when available. Run cleanup with a
+  smaller Metal library and specialized matrix kernels on the base M1.
+- Watch four seconds of microphone activity above a smaller preview that
+  grows down to three lines. The text holds steady during cleanup and Copy.
+- Tap Fn to start and again to insert. Zeg temporarily pauses the Fn emoji
+  action when assigned. Updates preserve saved shortcuts and hold-to-talk.
+  Switch microphones from the waveform Z menu.
+- Insert ordinary prose as one line in recognized terminals. Copy keeps
+  paragraphs, and structured multiline results still require confirmation.
+- Repair repeated English starts in long passages. Speed up ordinary prose
+  on Metal by letting S1-mini verify likely continuations in batches.
+- Replace the old Accessibility entry from a dedicated update screen.
+  Opening System Settings no longer triggers another Accessibility prompt.
+- Use native Liquid Glass controls and window backgrounds on macOS 26 and
+  later. Keep the title bar interactive. Fit all seven licenses in Settings,
+  with direct access to the full notices in Finder.
+
+## Initial source publication · 16 December 2026
+
+Initial Zeg source snapshot for macOS 14 and later on Apple silicon.
+
+- Press a shortcut to start and again to insert. Hold-to-talk remains optional.
+- Watch a right-aligned live preview, cancel from the bubble and copy the
+  full result after dictation. Hover pauses dismissal.
+- Start recording while the speech model prepares and recover from an
+  unavailable microphone or a stalled input stream.
+- Use either bundled speech model offline. Optional English cleanup combines
+  local hesitation repair, S1-mini by Superwhisper and paragraph breaks.
+- Reuse the fixed cleanup instructions in memory and reduce the inference
+  buffers while keeping the same models.
