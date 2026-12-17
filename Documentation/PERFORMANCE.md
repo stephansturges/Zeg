@@ -92,6 +92,40 @@ four cached runs took 0.48–0.73 seconds to prepare and 152–183 ms from
 stop to clean text. The first preview arrived in 265–319 ms across all
 six runs. This clock ends before delivery to an external app.
 
+## When macOS reclaims memory
+
+A loaded model can still need data from disk. In one build 11 replay
+after speech model preparation, English cleanup read 456 MiB and took
+381 ms. Repeating the same text took 70 ms with zero disk reads. The
+model and context had each loaded only once.
+
+Build 12 samples a page in each layer when Metal generation starts.
+If pages are missing, it asks macOS to read ahead in batches of up
+to 32 MiB, capped at half the memory currently unused. Zeg checks for
+cancellation between batches. An expired cleanup request keeps the
+warmed Metal session available for the next dictation.
+
+We tested this separately on the same M1 by evicting pages from an
+isolated copy of the bundled model. We replayed the same English clip
+through Compact and measured cleanup after recognition. In all 52 runs,
+including partial evictions, the selected text matched the warmup.
+
+| Median time for English cleanup | Build 11 | Build 12 |
+|---|---:|---:|
+| Weights still in memory, 14 runs per build | 69.9 ms | 70.1 ms |
+| All weights evicted, 6 runs per build | 368.5 ms | 232.3 ms |
+
+With all weights evicted, both builds read 456 MiB. Process CPU time
+rose from 41 to 51 ms. The median number of page-ins fell from 509
+to 60. The warm runs read nothing from disk.
+
+We also evicted the weights three seconds into the 8.90-second replay
+at speaking speed. With 1.4–1.6 GiB free before stopping, the median
+time from stop to clean text fell from **439 to 315 ms**. Build 12
+won all four pairs, two per speech model. With little memory available,
+Zeg limits or skips read-ahead. We saw stops as slow as 639 ms on
+build 11 and 644 ms on build 12 in a separate run under load.
+
 ## Why this can be quick
 
 Zeg converts incoming audio as you speak. For longer sessions it can process completed speech windows early and verify them against the final recording before reuse. The small preview is provisional. The full audio determines the final text. The speech encoder is configured for CPU and Neural Engine execution through Core ML. English cleanup combines local edits and S1-mini by Superwhisper with Metal acceleration and a CPU fallback.

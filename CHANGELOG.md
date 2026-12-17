@@ -8,6 +8,9 @@
   [Browser insertion and paragraph settings](Documentation/USING.md#dictating-in-a-browser)
 - English cleanup on the base M1 shares more work across tokens and
   combines several Metal operations. The speech and cleanup models are unchanged.
+- If macOS reclaims memory, Zeg can read cleanup weights back in
+  batches. If cleanup times out, Zeg keeps Metal ready for the next
+  dictation.
 - The Z menu now controls how long the preview stays open. Settings
   keeps scrolling inside the window, including between controls.
 

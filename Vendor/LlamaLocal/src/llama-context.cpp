@@ -14,6 +14,8 @@
 #include "llama.h"
 
 #include <Accelerate/Accelerate.h>
+#include <mach/mach.h>
+#include <sys/mman.h>
 #include <algorithm>
 #include <cinttypes>
 #include <cmath>
@@ -4169,6 +4171,34 @@ int32_t llama_encode(
 extern "C" int32_t zeg_decode_greedy(llama_context * ctx, llama_batch batch, llama_token * tokens, uint32_t count) {
     if (!ctx || !tokens || count == 0 || !batch.token || batch.n_tokens <= 0) { return -1; }
     return ctx->decode(batch, tokens, count);
+}
+
+// Sample one page per transformer block and the output projection. Checking
+// the whole mapping can itself cost tens of milliseconds on the base M1.
+extern "C" uint64_t zeg_weight_read_budget(const llama_model * model) {
+    if (!model) { return 0; }
+    const uintptr_t page = vm_page_size;
+    const auto missing = [page](const ggml_tensor * tensor) {
+        if (!tensor || !tensor->data) { return false; }
+        const auto address = reinterpret_cast<uintptr_t>(tensor->data) & ~(page - 1);
+        char state = 0;
+        return mincore(reinterpret_cast<void *>(address), page, &state) == 0 && !(state & MINCORE_INCORE);
+    };
+    if (!missing(model->output) && std::none_of(model->layers.begin(), model->layers.end(),
+            [&](const auto & layer) { return missing(layer.ffn_down); })) {
+        return 0;
+    }
+
+    // macOS includes speculative reads in its free-page count. Filling
+    // that space again can evict the same weights before Metal uses them.
+    // Leave at least as much unused memory as we ask the kernel to fill.
+    vm_statistics64_data_t stats = {};
+    mach_msg_type_number_t count = HOST_VM_INFO64_COUNT;
+    const host_t host = mach_host_self();
+    const auto rc = host_statistics64(host, HOST_VM_INFO64, reinterpret_cast<host_info64_t>(&stats), &count);
+    mach_port_deallocate(mach_task_self(), host);
+    if (rc != KERN_SUCCESS || stats.free_count <= stats.speculative_count) { return 0; }
+    return uint64_t(stats.free_count - stats.speculative_count) / 2 * page;
 }
 
 int32_t llama_decode(

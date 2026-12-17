@@ -472,8 +472,8 @@
     },
     {
       "path": "include/LlamaLocal.h",
-      "bytes": 616,
-      "sha256": "4d698d2ca11e361b3ec10683b49d4def85e48c9b357366b10db656cb3778f858",
+      "bytes": 753,
+      "sha256": "2d2c86c937ce2fe8f61238d6be27438ada16e402a4f827be10da0e6f51e8f73c",
       "origin": "local"
     },
     {
@@ -580,8 +580,8 @@
     },
     {
       "path": "src/llama-context.cpp",
-      "bytes": 150923,
-      "sha256": "a4b937b70a62904cfbe0907435c491142a4bdd705d70216af64bd47c81d4e755",
+      "bytes": 152484,
+      "sha256": "7fd01376dc43fa7d2ca6c8dd9201fdc9d3644ca96abb3f7de4feb131e9e600a4",
       "origin": "patched"
     },
     {

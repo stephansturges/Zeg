@@ -435,6 +435,22 @@ private final class FixedCanonicalizer: CleanupOutputCanonicalizing, @unchecked 
     await normalizer.unload()
 }
 
+@Test func expiredRequestKeepsTheWarmedMetalSession() async throws {
+    let recorder = RuntimeRecorder()
+    let normalizer = S1MiniNormalizer(policy: CleanupPolicy()) { _, backend in
+        FakeS1Session(backend: backend, recorder: recorder, behavior: .fail(.deadlineExceeded, producedTokens: 0))
+    }
+    let url = URL(fileURLWithPath: "/tmp/fake.gguf")
+    _ = try await normalizer.prepare(modelURL: url, selection: selection(.metal))
+    let input = runtimeInput("please send it")
+    let result = await normalizer.normalize(input, settings: CleanupSettings())
+    #expect(result == .recover(CleanupPolicy().fallback(for: input, reason: .deadline), .deadline))
+    let backend = try await normalizer.prepare(modelURL: url, selection: selection(.metal))
+    #expect(backend == .metal)
+    #expect(recorder.loads == [.metal])
+    await normalizer.unload()
+}
+
 @Test func earlyTokenlessMetalFailureRetriesExactlyOnceOnCPU() async throws {
     let recorder = RuntimeRecorder()
     let normalizer = S1MiniNormalizer(policy: CleanupPolicy()) { _, backend in

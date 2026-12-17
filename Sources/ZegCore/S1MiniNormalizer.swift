@@ -15,15 +15,17 @@ private final class QueueDeadlineGate<Value: Sendable>: @unchecked Sendable {
     }
 
     @discardableResult
-    func resolve(_ value: Value) -> Bool {
+    func resolve(_ value: Value, beforeResume: () -> Void = {}) -> Bool {
         let continuation = lock.withLock { () -> CheckedContinuation<Value, Never>? in
             guard !resolved else { return nil }
             resolved = true
             defer { self.continuation = nil }
             return self.continuation
         }
-        continuation?.resume(returning: value)
-        return continuation != nil
+        guard let continuation else { return false }
+        beforeResume()
+        continuation.resume(returning: value)
+        return true
     }
 }
 
@@ -156,7 +158,9 @@ final class S1MiniQueueState: @unchecked Sendable {
                 return .cancelled(input.sessionID)
             }
 
-            if session.backend == .metal {
+            // A request can use up its budget waiting for disk or the queue.
+            // Keep the warmed backend for the next request in that case.
+            if session.backend == .metal, failure.error != .deadlineExceeded {
                 metalDemoted = true
                 logger.info(.cleanupBackendDemoted)
                 let budget = deadline.uptimeNanoseconds - started.uptimeNanoseconds
@@ -569,8 +573,9 @@ public actor S1MiniNormalizer {
             let deadlineItem = DispatchWorkItem(
                 qos: DispatchQoS(qosClass: qos, relativePriority: 0)
             ) {
-                onTimeout()
-                gate.resolve(timeout)
+                // Claim the deadline result before signalling the worker.
+                // A late timer must leave a completed request alone.
+                gate.resolve(timeout, beforeResume: onTimeout)
             }
             let item = DispatchWorkItem(
                 qos: DispatchQoS(qosClass: qos, relativePriority: 0)

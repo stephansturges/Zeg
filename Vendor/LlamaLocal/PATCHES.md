@@ -55,6 +55,12 @@ changes are intentional and are part of the pinned runtime contract.
   uses Accelerate directly on completed CPU or shared Metal rows. Only the
   selected token IDs leave the graph. Private device storage and suppressed
   winners use one scratch row. The general llama.cpp API stays available.
+- `zeg_weight_read_budget` samples the output projection and a page of
+  each block's down projection with `mincore`. On a miss it budgets at
+  most half the free pages, excluding speculative reads. The app hints
+  reads of tensor data before Metal generation. The single-file loader
+  borrows the same read-only GGUF stream that the session keeps open
+  until after model teardown. No pages are pinned.
 
 ## Fixed production policy
 

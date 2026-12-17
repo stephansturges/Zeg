@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 import LlamaLocal
 
@@ -75,6 +76,51 @@ private func llamaAbortCallback(_ rawState: UnsafeMutableRawPointer?) -> Bool {
     return Unmanaged<LlamaAbortState>.fromOpaque(rawState).takeUnretainedValue().shouldAbort()
 }
 
+// Keep the same read-only file for GGUF parsing, mapping and later read
+// advice. A running session never has to reopen the app bundle by path.
+private final class MetalWeightFile {
+    let stream: UnsafeMutablePointer<FILE>
+    let length: off_t
+
+    init(_ url: URL) throws {
+        let fd = open(url.path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK)
+        guard fd >= 0 else { throw S1MiniError.modelLoadFailed }
+        var info = stat()
+        guard fstat(fd, &info) == 0, info.st_mode & S_IFMT == S_IFREG,
+              info.st_size > 0, let file = fdopen(fd, "rb") else {
+            close(fd)
+            throw S1MiniError.invalidModelAsset
+        }
+        stream = file
+        length = info.st_size
+    }
+
+    deinit { fclose(stream) }
+
+    func adviseRead(for model: OpaquePointer, checkCancellation: () throws -> Void) throws {
+        var budget = off_t(clamping: zeg_weight_read_budget(model))
+        guard budget > 0 else { return }
+        // In the bundled single-file GGUF the weights follow the metadata.
+        // Skip the tokenizer and header. Alignment gaps can only shorten
+        // this optional hint, never change the mapping used for inference.
+        let start = max(0, length - off_t(clamping: llama_model_size(model)))
+        var offset = start - start % off_t(NSPageSize())
+        // The kernel can throttle a large request. Stop at block boundaries
+        // to keep subsequent reads aligned and check for cancellation.
+        let block: off_t = 32 * 1024 * 1024
+        while offset < length {
+            let count = min(length - offset, block - offset % block)
+            guard count <= budget else { break }
+            try checkCancellation()
+            var hint = radvisory(ra_offset: offset, ra_count: Int32(count))
+            guard fcntl(fileno(stream), F_RDADVISE, &hint) == 0 else { break }
+            offset += count
+            budget -= count
+        }
+        try checkCancellation()
+    }
+}
+
 /// A single model/context pair. Every method must execute on the normalizer's
 /// dedicated serial queue. Explicit `unload()` is required; deinit performs no
 /// llama.cpp or Metal calls.
@@ -83,6 +129,7 @@ final class LlamaModelSession: @unchecked Sendable {
     private(set) var model: OpaquePointer?
     private(set) var context: OpaquePointer?
     private(set) var vocabulary: OpaquePointer?
+    private var weightFile: MetalWeightFile?
     private let abortState = LlamaAbortState()
     // Only the fixed system message and control line may survive a call.
     // These are prefilled by warm-up. Never cache user token IDs or text.
@@ -113,14 +160,19 @@ final class LlamaModelSession: @unchecked Sendable {
         } else {
             devices = [nil]
         }
+        let file = backend == .metal ? try MetalWeightFile(modelURL) : nil
         let loadedModel = devices.withUnsafeMutableBufferPointer { deviceBuffer in
             modelParameters.devices = deviceBuffer.baseAddress
+            if let file {
+                return llama_model_load_from_file_ptr(file.stream, modelParameters)
+            }
             return modelURL.path.withCString {
                 llama_model_load_from_file($0, modelParameters)
             }
         }
         guard let loadedModel else { throw S1MiniError.modelLoadFailed }
         model = loadedModel
+        weightFile = file
 
         let abortPointer = Unmanaged.passUnretained(abortState).toOpaque()
         var contextParameters = llama_context_default_params()
@@ -172,6 +224,7 @@ final class LlamaModelSession: @unchecked Sendable {
             llama_model_free(model)
             self.model = nil
         }
+        weightFile = nil
     }
 
     func tokenCount(_ text: String, parseSpecial: Bool = false) throws -> Int {
@@ -281,6 +334,13 @@ final class LlamaModelSession: @unchecked Sendable {
 
         guard prompt.count <= Int(llama_n_ctx(context)) - maximumNewTokens else {
             throw LlamaGenerationFailure(error: .outputTruncated, producedTokens: 0)
+        }
+        // The OS may reclaim the mapped weights while speech runs. Wait
+        // for an actual generation so bypassed text never triggers I/O.
+        if let weightFile, let model {
+            try weightFile.adviseRead(for: model) {
+                try checkCancellation(cancellation, deadline: deadline, producedTokens: 0)
+            }
         }
         // Preserve the longest trusted common prefix in the one native KV
         // cache. No serialization or copying to and from a second buffer.

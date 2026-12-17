@@ -18,6 +18,8 @@ extern "C" {
 // produces one token ID in batch order. No logits outlive the call.
 int32_t zeg_decode_greedy(struct llama_context * ctx, struct llama_batch batch,
                           llama_token * tokens, uint32_t count);
+// Best-effort read-ahead budget in bytes. Zero for resident weights.
+uint64_t zeg_weight_read_budget(const struct llama_model * model);
 #ifdef __cplusplus
 }
 #endif
