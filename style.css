@@ -163,8 +163,8 @@ h1 em { color: var(--hot); font-weight: 715; letter-spacing: -.026em }
   box-shadow: 30px 0 90px #6a180e55;
 }
 .desktop::after { top: -60%; left: 28%; transform: rotate(-33deg); background: linear-gradient(15deg,#fc5211 3%,#ff7b32 28%,#feb472 48%,#ffda8a) }
-.screens { display: grid; place-items: center; height: clamp(430px, 35vw, 504px) }
-.screens img { object-fit: contain; width: min(100%, 456px); height: auto; border-radius: 4.2% / 3%; box-shadow: 0 2px 3px #20160c30, 0 20px 52px #64200655 }
+.screens { display: grid; place-items: center; height: clamp(469px, 38.2vw, 550px) }
+.screens img { object-fit: contain; width: min(100%, 456px); height: auto; border-radius: 5.7% / 3.64%; box-shadow: 0 2px 3px #20160c30, 0 20px 52px #64200655 }
 #menu-screen { width: min(95%, clamp(298px, 24.3vw, 350px)) }
 #setup-screen { border-radius: 5% }
 .switch { display: flex; padding: 4px; background: #e8e7e1; border-radius: 40px; width: fit-content }
@@ -326,7 +326,7 @@ dialog p { color: #deddd6; font-size: 16px; margin-top: 18px }
   .walkthrough, .install-grid { gap: 46px }
   h2, .get h2, .questions h2 { font-size: clamp(40px, 11vw, 65px); line-height: 1 }
   .desktop { min-height: auto; border-radius: 22px; padding: 32px 4% 21px }
-  .screens { height: min(104vw, 465px) }
+  .screens { height: min(114vw, 504px) }
   #menu-screen { width: min(88%, 72vw, 320px) }
   .screens-control { margin-top: 24px }
   .steps p { font-size: 18px }
