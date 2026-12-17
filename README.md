@@ -8,7 +8,7 @@
 </p>
 <p align="center">
   <strong>Free · Apple silicon · macOS 14+ · 1.27 GB</strong><br>
-  <sub>v0.1.0 · Signed with Developer ID and notarized by Apple.</sub>
+  <sub>v0.1.0 · Build 14 · Signed with Developer ID and notarized by Apple.</sub>
 </p>
 
 ## Yes, another dictation app.
@@ -25,7 +25,9 @@ There are roughly a thousand dictation apps for Mac. Three more launched while y
 
 ## Built to be faaaaaast.
 
-We care about the two moments when you’re waiting for the computer. When do you see your first word? When can you move on?
+**Build 14 cuts English cleanup time by a third.** On a base M1 with the model warm, cleanup took [47.9 ms per example, down from 71.9 ms in build 13](Documentation/PERFORMANCE.md#what-changed-in-build-14). Same model, fewer trips to the GPU.
+
+How soon do you see your first word? How long from the last tap to clean text?
 
 | Speech model | First live word | Stop to clean text |
 | --- | ---: | ---: |

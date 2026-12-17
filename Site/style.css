@@ -189,20 +189,21 @@ kbd { font: 550 .85em/1 "Inter Tight", sans-serif; display: inline-block; letter
 .speed h2 em { color: #ff6a2c; letter-spacing: -.023em }
 .dot { height: 10px; width: 10px; border-radius: 100%; background: var(--orange) }
 .speed-copy { display: flex; align-items: center; justify-content: space-between; gap: 40px }
-.speed-copy p { font-size: clamp(20px, 1.75vw, 26px); max-width: 30em; line-height: 1.42; color: #deddd6; letter-spacing: -.012em; text-wrap: pretty }
+.speed-copy .timing { font-size: clamp(20px, 1.75vw, 26px); max-width: 30em; line-height: 1.42; color: #deddd6; letter-spacing: -.012em; text-wrap: balance }
 .speed-control { background: #33342f; flex-shrink: 0 }
 .measure { display: grid; grid-template-columns: 1fr 1fr; gap: 8%; margin-block: clamp(40px, 5vw, 76px) 42px }
 .metric { --elapsed: 0% }
 .ruler { height: 25px; position: relative; background: repeating-linear-gradient(to right,#ffffff50 0 1px,transparent 1px 2%) bottom left / 100% 55% no-repeat, repeating-linear-gradient(to right,#ffffff95 0 1.3px,transparent 1.3px 10%); border-right: 1px solid #ffffff95 }
 .ruler::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(to right,#ff713a 0 2px,transparent 2px 2%); clip-path: inset(0 calc(100% - var(--elapsed)) 0 0); transition: clip-path .4s }
 .ruler::after { content: ""; position: absolute; left: var(--elapsed); top: -3px; bottom: 0; width: 3px; background: var(--orange); transition: left .4s }
-.metric:first-child { --elapsed: 74.5% }
-.metric:last-child { --elapsed: 44.75% }
+.metric:first-child { --elapsed: 80% }
+.metric:last-child { --elapsed: 44.25% }
 .metric strong { display: block; font-size: min(9.8vw, 145px); font-weight: 640; letter-spacing: -.035em; margin-block: .22em .095em; line-height: 1; font-variant-numeric: tabular-nums }
 .metric small { color: #ff7841; font-size: .45em; font-weight: 530; letter-spacing: -.04em }
 .metric h3 { font-size: clamp(20px, 1.87vw, 28px); font-weight: 525; letter-spacing: -.015em; line-height: 1.24 }
 .method, .fineprint { font-size: 16px; line-height: 1.55; color: var(--grey); max-width: 62em; letter-spacing: .003em }
 .method { color: #b4b4aa }
+.method.engine { margin-top: 1em; max-width: 46em }
 .method a { color: white; white-space: nowrap }
 
 .clean { padding-block: var(--gap) }
@@ -284,7 +285,7 @@ dialog p { color: #deddd6; font-size: 16px; margin-top: 18px }
   .sound { width: 121%; left: -1% }
   .label { font-size: 12px }
   .speed-copy { flex-direction: column; align-items: flex-start; gap: 27px }
-  .speed-copy p { max-width: 33em }
+  .speed-copy .timing { max-width: 33em }
   .steps li { padding-left: 34px }
   .steps .under { font-size: 16px; margin: 22px 0 0 34px }
   .steps p { font-size: 16px }
@@ -335,7 +336,7 @@ dialog p { color: #deddd6; font-size: 16px; margin-top: 18px }
   .steps .under { margin-left: 40px }
   .steps li::before { top: .22em }
   .speed h2 { font-size: min(18.5vw, 118px); margin-block: .25em }
-  .speed-copy p { font-size: 19px }
+  .speed-copy .timing { font-size: 19px }
   .speed-control, .speed-control button { flex-grow: 1 }
   .speed-control { width: min(100%, 340px) }
   .metric strong { font-size: min(12vw, 80px) }
