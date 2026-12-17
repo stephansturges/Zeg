@@ -25,16 +25,16 @@ There are roughly a thousand dictation apps for Mac. Three more launched while y
 
 ## Built to be faaaaaast.
 
-**Build 14 cuts English cleanup time by a third.** On a base M1 with the model warm, cleanup took [47.9 ms per example, down from 71.9 ms in build 13](Documentation/PERFORMANCE.md#what-changed-in-build-14). Same model, fewer trips to the GPU.
+**Zeg 0.1.0 · Build 14.** In an English replay on our M1, the first word was ready for preview in about 0.3 seconds. The median wait for clean text after stopping was under 0.2 seconds with either model.
 
-How soon do you see your first word? How long from the last tap to clean text?
-
-| Speech model | First live word | Stop to clean text |
+| Speech model | Audio starts → first preview | Stop → clean text |
 | --- | ---: | ---: |
 | Compact · 8 languages | **278 ms** | **158 ms** |
 | Multilingual · 25 languages | **320 ms** | **177 ms** |
 
-Medians from eight real-time replays per model of the same 8.9-second English clip on a 16 GB M1 MacBook Air. Both models were tested separately with live words and English cleanup on. Timing starts with the models ready and excludes opening the mic, drawing the preview and pasting into another app. A fresh model load took up to 21.5 seconds in these runs. [See the method and all 16 results](Documentation/PERFORMANCE.md).
+Those are medians from eight real-time replays per model of the same 8.9-second English clip on a 16 GB M1 MacBook Air. Live words and English cleanup were on. The timers exclude model loading, opening the mic, drawing the preview and pasting into another app. A fresh model load took up to 21.5 seconds. [See all 16 runs](Documentation/PERFORMANCE.md#build-14--all-16-runs).
+
+**What got faster?** On that clip, the median wait after stopping fell from 172 to 158 ms for Compact and from 185 to 177 ms for Multilingual compared with build 13. In a separate benchmark, [English cleanup alone took a third less time, from 71.9 to 47.9 ms per example](Documentation/PERFORMANCE.md#what-changed-in-build-14). Same model, fewer trips to the GPU.
 
 Zeg converts incoming audio as you talk. On longer recordings, it can recognize completed sections early and check them against the final audio before reusing them. Core ML can use the Neural Engine for speech. Metal accelerates English cleanup. Your internet connection gets the day off.
 
