@@ -96,22 +96,6 @@ buttonGroup(".screens-control", button => {
   }
 })
 
-// Medians rounded to the nearest millisecond. See Documentation/PERFORMANCE.md.
-const times = { multi: [320, 177], compact: [278, 158] }
-const metrics = document.querySelectorAll(".metric")
-function showTimes(model) {
-  metrics.forEach((metric, i) => {
-    const ms = times[model][i]
-    metric.querySelector("strong span").textContent = ms
-    metric.style.setProperty("--elapsed", (ms / 400 * 100) + "%")
-  })
-}
-showTimes("multi")
-buttonGroup(".speed-control", button => {
-  showTimes(button.dataset.bench)
-  document.querySelector("#bench-name").textContent = button.textContent
-})
-
 const raw = document.querySelector("#raw")
 const edited = document.querySelector("#edited")
 const french = "Bonjour, je voudrais déplacer notre réunion à jeudi matin. Merci."

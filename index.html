@@ -20,8 +20,8 @@
   <link rel="icon" type="image/svg+xml" href="assets/zeg.svg">
   <link rel="preload" href="assets/fonts/inter-tight-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-tight-italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css">
-  <script defer src="app.js"></script>
+  <link rel="stylesheet" href="style.css?v=8fd20c6b">
+  <script defer src="app.js?v=425b0b91"></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to content</a>
@@ -104,24 +104,32 @@
 
     <section class="speed" id="speed">
       <div class="frame">
-        <div class="label"><span class="dot"></span>Build 14 · Even faster cleanup</div>
+        <div class="label"><span class="dot"></span>Zeg 0.1.0 · Build 14 · M1</div>
         <h2>F<em>aaaaaa</em>st.</h2>
-        <div class="speed-copy">
-          <div>
-            <p class="timing">We cut English cleanup time by a third on our M1. With the model warm, the median fell from 71.9&nbsp;ms per example in build&nbsp;13 to <strong>47.9&nbsp;ms</strong> in build&nbsp;14.</p>
-            <p class="method engine">Zeg can process whole sections while you’re still talking. Core ML handles speech, Metal speeds up cleanup, and nothing waits on a server.</p>
-          </div>
-          <div class="switch speed-control" role="group" aria-label="Timing by speech model" hidden>
-            <button type="button" aria-pressed="true" data-bench="multi">Multilingual</button>
-            <button type="button" aria-pressed="false" data-bench="compact">Compact</button>
-          </div>
-        </div>
-        <div class="measure" aria-live="polite" aria-atomic="true">
-          <div class="metric"><div class="ruler" aria-hidden="true"></div><strong><span>320</span> <small>ms</small></strong><h3>Audio start to first live word</h3></div>
-          <div class="metric"><div class="ruler" aria-hidden="true"></div><strong><span>177</span> <small>ms</small></strong><h3>Stop to clean text</h3></div>
-        </div>
-        <p class="method"><span id="bench-name">Multilingual</span> · Median of eight real-time replays of the same 8.9-second English clip on a 16 GB M1 MacBook Air. Live words and cleanup on, models ready. Excludes opening the mic, drawing the words and pasting into another app. A fresh model load took up to 21.5 seconds in these runs. <a href="https://github.com/stephansturges/Zeg/blob/v0.1.0/Documentation/PERFORMANCE.md">See every run&nbsp;↗</a></p>
-        <noscript><p>Compact medians were 278 ms to first live word and 158 ms from stop to clean text.</p></noscript>
+        <p class="timing">Zeg starts transcribing as you speak. The wait after you stop includes final speech recognition and English cleanup. Your Wi‑Fi gets the day off.</p>
+        <table class="measure" aria-label="Build 14 median dictation times on an M1 MacBook Air">
+          <thead>
+            <tr>
+              <th scope="col">Speech model</th>
+              <th scope="col">First live word <span>From audio start</span></th>
+              <th scope="col">Clean text <span>After you stop</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Compact <span>8 languages</span></th>
+              <td><div class="ruler" aria-hidden="true" style="--ms: 278"></div>278 <small>ms</small></td>
+              <td><div class="ruler" aria-hidden="true" style="--ms: 158"></div>158 <small>ms</small></td>
+            </tr>
+            <tr>
+              <th scope="row">Multilingual <span>25 languages</span></th>
+              <td><div class="ruler" aria-hidden="true" style="--ms: 320"></div>320 <small>ms</small></td>
+              <td><div class="ruler" aria-hidden="true" style="--ms: 177"></div>177 <small>ms</small></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="method">Medians from eight real-time replays per model of the same 8.9-second English clip on a 16 GB M1 MacBook Air. The models were ready, with live words and English cleanup on. The timers exclude opening the mic, drawing the preview and pasting into another app. A fresh model load took up to 21.5 seconds. <a href="https://github.com/stephansturges/Zeg/blob/v0.1.0/Documentation/PERFORMANCE.md#build-14--all-16-runs">See all 16 runs&nbsp;↗</a></p>
+        <p class="timing cleanup-time"><strong>English cleanup alone</strong> took a third less time. In a separate test with the model warm, the median fell from 71.9&nbsp;ms per example in build&nbsp;13 to <a href="https://github.com/stephansturges/Zeg/blob/v0.1.0/Documentation/PERFORMANCE.md#what-changed-in-build-14">47.9&nbsp;ms in build&nbsp;14</a>.</p>
       </div>
     </section>
 
