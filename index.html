@@ -51,7 +51,7 @@
           <a class="demo-link" href="assets/dictation.mp4"><span><svg class="icon" aria-hidden="true"><use href="#play"/></svg></span>Watch demo</a>
         </div>
         <p class="requirements" id="requirements">Free · Apple silicon · macOS 14+ · 1.27 GB<br>
-          <a href="#install">Signed and notarized · Install guide</a></p>
+          <a href="#speed">v0.1.0 · Build 14</a> · <a href="#install">Signed and notarized · Install guide</a></p>
       </div>
       <div class="hero-art">
         <svg class="sound" viewBox="0 0 850 320" aria-hidden="true"><use href="assets/sound.svg#sound"/></svg>
@@ -104,10 +104,13 @@
 
     <section class="speed" id="speed">
       <div class="frame">
-        <div class="label"><span class="dot"></span>The stopwatch test</div>
+        <div class="label"><span class="dot"></span>Build 14 · Even faster cleanup</div>
         <h2>F<em>aaaaaa</em>st.</h2>
         <div class="speed-copy">
-          <p>Zeg can process whole sections of a long thought while you’re still talking. Core ML can use the Neural Engine for speech, and Metal helps tidy up English. Nothing waits on a server.</p>
+          <div>
+            <p class="timing">We cut English cleanup time by a third on our M1. With the model warm, the median fell from 71.9&nbsp;ms per example in build&nbsp;13 to <strong>47.9&nbsp;ms</strong> in build&nbsp;14.</p>
+            <p class="method engine">Zeg can process whole sections while you’re still talking. Core ML handles speech, Metal speeds up cleanup, and nothing waits on a server.</p>
+          </div>
           <div class="switch speed-control" role="group" aria-label="Timing by speech model" hidden>
             <button type="button" aria-pressed="true" data-bench="multi">Multilingual</button>
             <button type="button" aria-pressed="false" data-bench="compact">Compact</button>
@@ -117,7 +120,7 @@
           <div class="metric"><div class="ruler" aria-hidden="true"></div><strong><span>320</span> <small>ms</small></strong><h3>Audio start to first live word</h3></div>
           <div class="metric"><div class="ruler" aria-hidden="true"></div><strong><span>177</span> <small>ms</small></strong><h3>Stop to clean text</h3></div>
         </div>
-        <p class="method"><span id="bench-name">Multilingual</span> · Median of eight real-time replays of the same 8.9-second English clip on a 16 GB M1 MacBook Air. Live words and cleanup on, models ready. Excludes opening the mic, drawing the words and pasting into another app. A fresh model load took up to 21.5 seconds in these runs. <a href="https://github.com/stephansturges/Zeg/blob/main/Documentation/PERFORMANCE.md">See every run&nbsp;↗</a></p>
+        <p class="method"><span id="bench-name">Multilingual</span> · Median of eight real-time replays of the same 8.9-second English clip on a 16 GB M1 MacBook Air. Live words and cleanup on, models ready. Excludes opening the mic, drawing the words and pasting into another app. A fresh model load took up to 21.5 seconds in these runs. <a href="https://github.com/stephansturges/Zeg/blob/v0.1.0/Documentation/PERFORMANCE.md">See every run&nbsp;↗</a></p>
         <noscript><p>Compact medians were 278 ms to first live word and 158 ms from stop to clean text.</p></noscript>
       </div>
     </section>
@@ -148,7 +151,7 @@
         <div class="get">
           <img src="assets/zeg.svg" alt="" width="90" height="90" loading="lazy">
           <h2>Give your<br>fingers a <em>break.</em></h2>
-          <p>Apple silicon · macOS 14 or later<br>v0.1.0 · 1.27 GB with all three models</p>
+          <p>Apple silicon · macOS 14 or later<br>v0.1.0 · Build 14 · 1.27 GB with all three models</p>
           <a class="button" href="https://github.com/stephansturges/Zeg/releases/download/v0.1.0/Zeg-0.1.0-arm64.dmg"><svg class="icon" aria-hidden="true"><use href="#down"/></svg>Download the DMG</a>
           <a class="under" href="https://github.com/stephansturges/Zeg/releases/tag/v0.1.0">Release notes &amp; source <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
         </div>
