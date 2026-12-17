@@ -26,8 +26,11 @@ into depthwise convolution, precomputes relative position projections,
 uses per-channel signed 8-bit encoder weights and keeps the token graphs
 at half precision. The predictor projects each new token once. The joint
 network can reuse the projection across blank frames. The encoder writes
-each frame contiguously for the joint network. The runtime calculates
-log-mel features with vDSP.
+each frame contiguously for the joint network. Automatic recognition
+uses the winning token, its probability and duration. If a specified
+language rejects that token, Accelerate ranks the top 64 alternatives
+from the same half-precision scores. The runtime calculates log-mel
+features with vDSP.
 Core ML runs the fixed-shape encoder. On macOS 26 and later Accelerate
 runs the decoder and joint network when available, with Core ML as the
 fallback. These operations can change results relative to other decoders.
@@ -73,8 +76,8 @@ never receives microphone samples or live-preview snapshots.
 
 The model is run through the committed, statically linked llama.cpp subset at
 revision `9ee9fc04c136ef2ae729bfc60d18961b23c13ddf` (tag `b10524`). The packaged
-Metal library is 2,955,083 bytes with SHA-256
-`df627ab30f75839fe07322aaac07ff1281992c2f08602319481de44f32d65a4e`.
+Metal library is 3,059,768 bytes with SHA-256
+`661e78629662e0fecc380572d862110c219146d487a2f13dea96ca1331063fcc`.
 `Vendor/LlamaLocal/FILES.json` and `Vendor/LlamaLocal/METALLIB.json` record
 the runtime sources, compiler inputs and expected library digest.
 
@@ -82,11 +85,17 @@ On the base M1, the sealed library includes Zeg kernels for S1-mini's
 quantized matrices. The kernels read the original Q4_K and Q6_K blocks
 directly. The M1 path shares normalization work across adjacent tokens,
 combines compatible operations and reuses activations for several
-projections. Other chips use the standard Metal paths for the same graph.
+projections. For compatible greedy batches the vocabulary projection
+keeps only the winning score and token in each group of 8, 16 or 32.
+Accelerate selects the final winner, preserving the original tie order.
+Other chips use the standard Metal paths for the same graph.
 During ordinary prose cleanup on Metal, the transcript supplies candidate
-tokens in batches. The draft can suggest a capital or final punctuation.
-These suggestions never change the prompt. S1-mini checks every token
-against its own greedy prediction.
+tokens in batches. The draft can suggest punctuation, a capital, a repeated
+word removal, or digits for a spoken time or amount. These guesses never
+change the prompt. S1-mini checks each token against its greedy prediction.
+When a run of tokens matches, the next batch can resume at the same place
+in the transcript. On the base M1, up to 15 more tokens can share one
+matrix pass after a match. Shorter groups use the vector kernels.
 After a mismatch, the uncopied proposals are discarded and the model
 continues from its own prediction. Only fixed instructions and style
 controls are eligible for reuse between requests.

@@ -1,16 +1,43 @@
 # How fast is Zeg?
 
-On an M1 MacBook Air, the first live word arrived in about three tenths of a second. With the models ready, a short English recording took about two tenths of a second to finish after the stop gesture, including cleanup. These are replay measurements for **0.1.0, preview 1 (build 9)**. They describe one clip on one machine.
+On an M1 MacBook Air, the first live word arrived in about three tenths of a second. With the models ready, a short English recording took about two tenths of a second to finish after the stop gesture, including cleanup. These are replay measurements for **0.1.0 (build 14)**. They describe one clip on one machine.
 
 ## The clocks
 
-- **First live word** starts when replay capture opens. It ends when the dictation controller sends the first nonempty preview to the overlay. In all ten runs the first word was “Let’s.” The figure excludes the shortcut, start cue, opening a physical mic, screen drawing and fade-in.
+- **First live word** starts when replay capture opens. It ends when the dictation controller sends the first nonempty preview to the overlay. In all 16 runs the first word was “Let’s.” The figure excludes the shortcut, start cue, opening a physical mic, screen drawing and fade-in.
 - **Stop to clean text** starts at the simulated stop gesture. It includes finishing the audio buffer, final recognition, checking the language, selecting the English cleanup result and returning to idle with an in-memory destination. A real app’s Accessibility or clipboard delivery time is outside this measurement.
-- **Model preparation** is a separate interval before dictation, from starting preparation until speech recognition and cleanup are both ready. It includes cold and cached loads. We saw 17.9–21.4 seconds on the slower loads and 0.31–0.34 seconds on the faster ones. Your first launch or model change can take longer. Zeg shows a loading ring when you switch.
+- **Model preparation** is a separate interval before dictation, from starting preparation until speech recognition and cleanup are both ready. It includes cold and cached loads. We saw 20.7–21.5 seconds on the slower loads and 0.36–0.50 seconds on the faster ones. Your first launch or model change can take longer. Zeg shows a loading ring when you switch.
 
-## All ten runs
+## Build 14 · all 16 runs
 
-Times are milliseconds. The page shows the two dictation medians rounded to the nearest millisecond.
+On 17 December 2026 we replayed the same 8.898-second synthetic English recording at speaking speed on a 16 GB M1 MacBook Air running macOS 27.2.1. Networking was blocked. The local harness simulated Fn with live words and English cleanup enabled and used the bundled speech models and Metal cleanup library. Each session prepared the models once, then ran four dictations. Compact took 20,716 and 362 ms to prepare. Multilingual took 21,489 and 502 ms.
+
+| Model | Session | Run | First live word (ms) | Stop to clean text (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| Compact | 1 | 1 | 262.4 | 205.1 |
+| Compact | 1 | 2 | 285.1 | 153.2 |
+| Compact | 1 | 3 | 290.9 | 172.1 |
+| Compact | 1 | 4 | 268.3 | 155.8 |
+| Compact | 2 | 1 | 273.7 | 134.6 |
+| Compact | 2 | 2 | 276.9 | 182.3 |
+| Compact | 2 | 3 | 278.8 | 151.0 |
+| Compact | 2 | 4 | 291.7 | 160.6 |
+| **Compact** | Both | **Median** | **277.85** | **158.20** |
+| Multilingual | 1 | 1 | 293.2 | 274.4 |
+| Multilingual | 1 | 2 | 325.6 | 168.0 |
+| Multilingual | 1 | 3 | 311.7 | 183.4 |
+| Multilingual | 1 | 4 | 323.9 | 168.3 |
+| Multilingual | 2 | 1 | 300.9 | 201.4 |
+| Multilingual | 2 | 2 | 320.5 | 171.1 |
+| Multilingual | 2 | 3 | 318.9 | 193.8 |
+| Multilingual | 2 | 4 | 327.4 | 161.1 |
+| **Multilingual** | Both | **Median** | **319.70** | **177.25** |
+
+All 16 runs returned the same cleaned picnic invitation quoted below. The download page rounds medians to the nearest millisecond. Results on fresh processes varied, especially on Multilingual. [See the paired build comparisons](#how-much-faster-is-a-full-dictation).
+
+## Preview 1 · build 9 for comparison
+
+Times are milliseconds.
 
 | Model | Run | First live word | Stop to clean text | Model preparation |
 | --- | ---: | ---: | ---: | ---: |
@@ -29,7 +56,7 @@ Times are milliseconds. The page shows the two dictation medians rounded to the 
 
 The small difference between models is well within the variation in these runs. Pick the language coverage you need.
 
-## What ran
+### What ran in Preview 1
 
 On 16 December 2026 we used a MacBook Air with an Apple M1, 16 GB of memory and macOS 27.2.1. A local replay harness alternated five runs of each speech model with networking blocked. Each run used the release recognition and cleanup code, bundled model files and sealed Metal library. The harness waited for both models, then simulated Fn and fed an 8.898-second synthetic English recording at speaking speed. Live words and the default English cleanup style were on.
 
@@ -43,7 +70,7 @@ The first word depends on when speech starts. Vocabulary, pauses, utterance leng
 
 We compared the local source build with [build 10](https://github.com/stephansturges/Zeg/commit/e792c132de7de097dd9f8f5f05959eb18725e3e1)
 on 17 December 2026. **Warm cleanup took 16.6% less time.** These figures
-cover S1-mini alone. The downloadable Preview 1 above predates this work.
+cover S1-mini alone. Preview 1 predates this work.
 
 | Median of 12 alternating pairs | Build 10 | Build 11 |
 |---|---:|---:|
@@ -125,6 +152,51 @@ time from stop to clean text fell from **439 to 315 ms**. Build 12
 won all four pairs, two per speech model. With little memory available,
 Zeg limits or skips read-ahead. We saw stops as slow as 639 ms on
 build 11 and 644 ms on build 12 in a separate run under load.
+
+## What changed in build 14
+
+On the base M1, English cleanup took **47.9 ms per example**, down from
+71.9 ms in build 13. Zeg proposes likely continuations, including punctuation
+and numbers. S1-mini still checks each token. When a proposal is wrong,
+Zeg discards the rest of that guess and continues from the model’s choice.
+On M1, the Metal kernel can also pick winners within small groups of scores
+before the CPU makes the final comparison.
+
+| Median of six alternating runs | Build 13 | Build 14 |
+|---|---:|---:|
+| Time per warm cleanup | 71.9 ms | 47.9 ms |
+| Metal dispatches per 28 cleanups | 32,574 | 13,338 |
+| GPU energy per batch | 17.58 J | 12.63 J |
+| Average GPU power during a batch | 8.76 W | 9.42 W |
+| Peak process footprint | 146.1 MiB | 126.1 MiB |
+
+Each batch repeated the same 14 English examples twice in shuffled order.
+The GPU drew more power for less time. The energy counter includes other
+work on this Mac. With the new Metal projection already enabled, improving
+the guesses reduced mean cleanup on 15 separate examples from 78.0 to
+63.6 ms. Both CPU and Metal passed the 16 release examples with the same
+outputs as their respective build 13 runs.
+
+### How much faster is a full dictation?
+
+For six recordings through each speech model, the time from submitting
+complete audio to selecting text went from **171 to 158 ms** per recording.
+That’s the median of four paired batches with matching text. The measurement
+includes speech recognition and any cleanup. It excludes live preview,
+model loading and pasting into another app.
+
+We also replayed the same 8.90-second clip at speaking speed with live
+previews. With two sessions of four dictations per build and model, median
+stop-to-result times went from 172 to 158 ms for Compact and 185 to 177 ms
+for Multilingual. This clip already needs very few corrections. Across the
+six repeat dictations per model, Compact went from 155 to 158 ms and
+Multilingual from 177 to 170 ms. A separate set of four fresh processes
+was slower on Multilingual, going from 183 to 202 ms. First use and memory
+pressure still matter.
+
+The first preview arrived in 278 ms for Compact and 320 ms for Multilingual
+in the two-session test (medians). These times measure text reaching the
+preview. The word animation runs independently of recognition and insertion.
 
 ## Why this can be quick
 

@@ -44,6 +44,7 @@ actor LivePreviewSession {
     func run(startedAt: ContinuousClock.Instant) async {
         let clock = ContinuousClock()
         var consecutiveFailures = 0
+        var consensus = PreviewConsensus()
         // Start with a confidence-gated glimpse. When a Bluetooth input
         // delivers in bursts, retry promptly instead of losing a full tick.
         var delay = max(.zero, min(interval, .milliseconds(230)) - (clock.now - startedAt))
@@ -62,6 +63,9 @@ actor LivePreviewSession {
                 logger.info(.livePreviewSnapshotCompleted)
 
                 guard let audio = snapshot, audio.duration >= minimumDuration else {
+                    if let pending = consensus.finishPause(), !Task.isCancelled {
+                        await publish(pending)
+                    }
                     if awaitingSpeech { delay = min(interval, .milliseconds(55)) }
                     continue
                 }
@@ -84,9 +88,9 @@ actor LivePreviewSession {
                 logger.info(.livePreviewInferenceCompleted)
 
                 try Task.checkCancellation()
-                if !text.isEmpty {
+                if let visible = consensus.update(text, startFrame: audio.startFrame) {
                     logger.info(.livePreviewPublishRequested)
-                    await publish(text)
+                    await publish(visible)
                     awaitingSpeech = false
                 }
                 consecutiveFailures = 0
@@ -123,5 +127,40 @@ actor LivePreviewSession {
                 // final transcription for the remainder of the recording.
             }
         }
+    }
+}
+
+/// Two successive readings can agree on the start of a phrase and then
+/// briefly disagree as the last syllable arrives. Hold that revision for
+/// one tick. New words and changes to the last word appear immediately.
+/// The state lives inside a single preview task and never feeds final ASR.
+struct PreviewConsensus {
+    private var frame = 0
+    private var previous: [String] = []
+    private var agreed = 0
+    private var pending: String?
+
+    mutating func update(_ text: String, startFrame: Int) -> String? {
+        guard !text.isEmpty else { return finishPause() }
+        let words = text.split(whereSeparator: \.isWhitespace).prefix(48).map {
+            $0.trimmingCharacters(in: .punctuationCharacters).lowercased()
+        }
+        let sameWindow = frame == startFrame
+        let common = sameWindow ? zip(previous, words).prefix { $0 == $1 }.count : 0
+        if sameWindow && common < agreed && common + 1 < previous.count {
+            agreed = 0
+            pending = text
+            return nil
+        }
+        pending = nil
+        frame = startFrame
+        previous = words
+        agreed = common
+        return text
+    }
+
+    mutating func finishPause() -> String? {
+        defer { self = Self() }
+        return pending
     }
 }

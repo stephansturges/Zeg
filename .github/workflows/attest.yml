@@ -1,0 +1,44 @@
+name: Attest the signed Mac release
+
+on:
+  workflow_dispatch:
+    inputs:
+      manifest:
+        description: Verified draft digests and metadata from scripts/attest-release.py
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
+jobs:
+  attest:
+    if: github.repository == 'stephansturges/Zeg' && github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check release hashes against the tag and the local build record
+        id: release
+        env:
+          RELEASE_MANIFEST: ${{ inputs.manifest }}
+        run: python3 scripts/attest-release.py check
+
+      - name: Attest release assembly
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-checksums: release-checksums.txt
+          create-storage-record: false
+
+      - name: Attest the DMG software inventory
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ${{ steps.release.outputs.name }}
+          subject-digest: ${{ steps.release.outputs.digest }}
+          sbom-path: release.spdx.json
+          create-storage-record: false

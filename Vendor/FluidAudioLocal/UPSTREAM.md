@@ -23,7 +23,8 @@ All adapted upstream files carry modification notices.
   within a recording after checking boundaries, model, language and PCM.
 - `TdtDecoderState.swift`, `TdtDecoderV3.swift` and `TdtModelInference.swift`
   pair the token graphs with reusable input and output buffers.
-  Contiguous encoder rows pass directly to the joint graph. The matching
+  Contiguous encoder rows pass directly to the joint graph. Only a
+  script filter that rejects a token ranks the joint scores. The matching
   token prefix of the current recording can reuse predictor states. Each
   decode still chooses tokens from its own audio and discards the stored
   suffix at the first mismatch. The v2 decoder, generic array cache,

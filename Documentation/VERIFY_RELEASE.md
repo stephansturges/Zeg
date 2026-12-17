@@ -1,55 +1,61 @@
-# Verifying Zeg
+# Verifying Zeg 0.1.0
 
-## Development preview 1
+[Download build 14 and its checksums](https://github.com/stephansturges/Zeg/releases/tag/v0.1.0).
+Both the disk image and the app have Developer ID Application signatures
+for Stephan Sturges (team `5DDG26VB24`) and stapled Apple notarization tickets.
 
-[Preview 1](https://github.com/stephansturges/Zeg/releases/tag/v0.1.0-preview.1) contains an ad hoc signed app inside an unsigned disk
-image. There is no Apple Developer ID signature, notarization or GitHub
-attestation. The checksum lets you compare the bytes with the published
-file. It cannot establish the publisher’s identity or guarantee safety.
-
-In Terminal, assuming the DMG is in Downloads, run
+Assuming you downloaded the disk image to Downloads, run
 
 ```sh
-shasum -a 256 ~/Downloads/Zeg-0.1.0-preview.1-arm64.dmg
+DMG="$HOME/Downloads/Zeg-0.1.0-arm64.dmg"
+shasum -a 256 "$DMG"
 ```
 
-The expected SHA-256 on the release is
+The expected SHA-256 is
 
 ```text
-82932ff6c55b5518abcc3ad113e8771d3fe413391bb7505dd5258ffc51a11cc3
+2ac613f3957d7f1a2bc83e3916e827f38e378459086bc7d6324866438b5fce4c
 ```
 
-Check against the release’s `SHA256SUMS`. Stop if it differs or if macOS
-reports damage or malware. If you trust the source, follow the
-[install guide](../README.md#install-zeg) and
-[Apple’s guidance](https://support.apple.com/en-us/102445).
-
-The release also includes a source archive, a software bill of materials
-and a local build record. Check the source revision against the tag. When
-you have all the release files in one directory, you can run
-`shasum -a 256 -c SHA256SUMS` there. For local builds follow the
-[bundle checks](BUILDING.md#verify-the-bundle).
-
-## Developer ID releases
-
-For a future signed release, start from the
-[project’s releases](https://github.com/stephansturges/Zeg/releases).
-Check that the tag resolves to the same full commit as the published
-provenance and source archive. Verify the SHA-256 checksums in a directory
-containing the release assets. Verify GitHub attestations against the
-repository and run the release verifier on macOS.
+A matching hash confirms that the bytes match this release. Check the
+signature and ticket with Apple's tools. Stop if checks disagree or fail.
 
 ```sh
-shasum -a 256 -c SHA256SUMS
-gh attestation verify "$DMG" --repo stephansturges/Zeg
-./scripts/verify-release.sh "$DMG"
+codesign --verify --strict --verbose=2 "$DMG"
+spctl --assess --type open --context context:primary-signature --verbose=2 "$DMG"
+xcrun stapler validate "$DMG"
 ```
 
-Set `DMG` to the downloaded disk image path. If you independently know the
-publisher’s Apple team identifier, set `APPLE_TEAM_ID` before verification.
-The script checks signatures, Gatekeeper assessment, notarization tickets,
-app metadata, entitlements, bundled models, the sealed Metal library and
-the executable’s dependency policy. Stop if checks disagree or fail.
+## Checking the complete release
+
+Run these commands from the tagged source on a Mac with Xcode installed.
+The release verifier mounts the disk image read-only and checks both
+signatures, Gatekeeper, stapled tickets, app metadata, entitlements, bundled
+models, Metal library, legal notices and the executable’s dependencies.
+
+```sh
+APPLE_TEAM_ID=5DDG26VB24 ./scripts/verify-release.sh "$DMG"
+```
+
+The assets include matching source, an SPDX bill of materials, checksums
+and a build record. Check the source revision against the tag. Run
+`shasum -a 256 -c SHA256SUMS` in the folder containing all the assets.
+
+## Checking the GitHub attestations
+
+Zeg was built and signed on a Mac. A manual GitHub workflow attests to
+the release hashes and the SPDX inventory. It checks the metadata against
+the tag without rebuilding the app. Use GitHub CLI to check both signatures.
+
+```sh
+verify_zeg() {
+  gh attestation verify "$DMG" --repo stephansturges/Zeg \
+    --signer-workflow stephansturges/Zeg/.github/workflows/attest.yml \
+    --source-ref refs/tags/v0.1.0 --deny-self-hosted-runners "$@"
+}
+verify_zeg
+verify_zeg --predicate-type https://spdx.dev/Document
+```
 
 Zeg includes no automatic updater. Quit an older process before replacing
 its app. Report unexpected behavior through the [security policy](../SECURITY.md).

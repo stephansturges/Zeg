@@ -18,9 +18,20 @@ public struct CapturedAudio: Equatable, Sendable {
     public let samples: [Float]
     public let sampleRate: Double
 
+    // A rolling preview can be shorter than the window limit even after
+    // it has left the start of the recording. Only origin-aligned audio
+    // can extend the predictor prefix reused for the final transcription.
+    let startFrame: Int
+    var startsAtOrigin: Bool { startFrame == 0 }
+
     public init(samples: [Float], sampleRate: Double) {
+        self.init(samples: samples, sampleRate: sampleRate, startFrame: 0)
+    }
+
+    init(samples: [Float], sampleRate: Double, startFrame: Int) {
         self.samples = samples
         self.sampleRate = sampleRate
+        self.startFrame = startFrame
     }
 
     public var duration: TimeInterval {

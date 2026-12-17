@@ -6,7 +6,6 @@ repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 fixtures="$repo_root/Research/s1-mini/evaluation/fixtures.json"
 ratchet="$repo_root/Research/s1-mini/evaluation/RATCHET.json"
 product="ZegS1MiniEval"
-binary="$repo_root/.build/arm64-apple-macosx/release/$product"
 evaluation_staging=""
 
 cleanup_staging() {
@@ -99,7 +98,9 @@ stage_app() {
   local app="$1"
   local metallib="$2"
   mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources/Metal"
-  cp "$binary" "$app/Contents/MacOS/$product"
+  local bin_dir
+  bin_dir="$(swift build -c release --show-bin-path)"
+  cp "$bin_dir/$product" "$app/Contents/MacOS/$product"
   cp "$metallib" "$app/Contents/Resources/Metal/ggml-llama.metallib"
   plutil -create xml1 "$app/Contents/Info.plist"
   plutil -insert CFBundleExecutable -string "$product" "$app/Contents/Info.plist"
@@ -208,7 +209,7 @@ run_evaluation() {
     fail "performance mode requires the 2000 ms production deadline"
   fi
   verify_payload "$model" 484219808 3b41ebe2502cbd03e811d5d16b022f5ab551eda58d62597d152f89535003c634
-  verify_payload "$metallib" 2955083 df627ab30f75839fe07322aaac07ff1281992c2f08602319481de44f32d65a4e
+  verify_payload "$metallib" 3059768 661e78629662e0fecc380572d862110c219146d487a2f13dea96ca1331063fcc
 
   swift build -c release --product "$product"
   mkdir -p "$output_dir"

@@ -27,6 +27,16 @@
 #include <stddef.h>
 #include <stdbool.h>
 
+// Zeg's terminal MUL_MAT only. Slots 0 and 1 belong to precision and
+// layout hints. The caller requests greedy output before each submission.
+// A projection that writes compact winners replaces the request with its
+// positive tile width. All other paths leave full-precision logits.
+enum { ZEG_GREEDY_SLOT = 2, ZEG_GREEDY_REQUEST = -1 };
+
+// Past eight rows the M1 verifier fits a single 16-row matrix tile
+// instead of reading the same weights in two vector passes.
+enum { ZEG_M1_MATRIX_MIN = 9 };
+
 struct ggml_tensor;
 struct ggml_cgraph;
 

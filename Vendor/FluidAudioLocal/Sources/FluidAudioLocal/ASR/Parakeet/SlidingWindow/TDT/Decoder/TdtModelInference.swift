@@ -1,6 +1,6 @@
 // Derived from FluidAudio 0.15.5 at revision
 // 19600a485baa4998812e4654b70d2bab8f2c9949, licensed under Apache-2.0.
-// Modified for Zeg on 2026-12-16 to use shared token graphs and dense reusable outputs.
+// Modified for Zeg on 2026-12-17 to use shared token graphs and dense reusable outputs.
 import Accelerate
 @preconcurrency import CoreML
 import Foundation
@@ -11,10 +11,10 @@ import Foundation
 /// These operations are separated from the main decoding loop to improve testability and clarity.
 internal struct TdtModelInference: Sendable {
     private let predictionOptions: MLPredictionOptions
-    // Both bundled joint graphs return 64 candidates, even when script
-    // filtering is off. Only materialize Swift arrays for a filtering caller.
-    private let topIDs = try? MLMultiArray(shape: [1, 1, 1, 64], dataType: .int32)
-    private let topLogits = try? MLMultiArray(shape: [1, 1, 1, 64], dataType: .float32)
+    // Reuse the joint network's native FP16 scores. Only an explicit
+    // language filter that rejects the winner needs alternatives.
+    private let scores = try? MLMultiArray(
+        shape: [1, 1, 1, NSNumber(value: AsrModelVersion.blankId + 1)], dataType: .float16)
 
     init() {
         self.predictionOptions = AsrModels.optimizedPredictionOptions()
@@ -135,21 +135,17 @@ internal struct TdtModelInference: Sendable {
         if row == nil {
             try encoderFrames.copyFrame(at: timeIndex, into: encoderDestPtr, destinationStride: encoderDestStride)
         }
-        if let topIDs, let topLogits,
+        if let scores,
            model.execute([inputProvider.encoderStep, inputProvider.decoderStep, tokenIdBacking, tokenProbBacking,
-                          durationBacking, topIDs, topLogits], encoderFrame: row) {
+                          durationBacking, scores], encoderFrame: row) {
             let token = Int(tokenIdBacking.dataPointer.load(as: Int32.self))
-            let candidates = needsTopK(token)
+            let candidates = needsTopK(token) ? try rankedCandidates(scores) : nil
             return TdtJointDecision(
                 token: token,
                 probability: tokenProbBacking.dataPointer.load(as: Float.self),
                 durationBin: Int(durationBacking.dataPointer.load(as: Int32.self)),
-                topKIds: candidates ? UnsafeBufferPointer(
-                    start: topIDs.dataPointer.assumingMemoryBound(to: Int32.self), count: topIDs.count
-                ).map(Int.init) : nil,
-                topKLogits: candidates ? Array(UnsafeBufferPointer(
-                    start: topLogits.dataPointer.assumingMemoryBound(to: Float.self), count: topLogits.count
-                )) : nil
+                topKIds: candidates?.ids,
+                topKLogits: candidates?.logits
             )
         }
 
@@ -162,6 +158,7 @@ internal struct TdtModelInference: Sendable {
             "token_prob": tokenProbBacking,
             "duration": durationBacking,
         ]
+        if let scores { predictionOptions.outputBackings["scores"] = scores }
 
         // Execute joint network using the reusable provider
         let output = try model.coreML().prediction(
@@ -190,39 +187,16 @@ internal struct TdtModelInference: Sendable {
         let durationPointer = durationArray.dataPointer.bindMemory(to: Int32.self, capacity: durationArray.count)
         let durationBin = Int(durationPointer[0])
 
-        // Extract top-K outputs only when the caller requested them. Skipping
-        // this in the common (non-filtering) path saves K-length Swift array
-        // allocations per decoded step.
-        var topKIds: [Int]? = nil
-        var topKLogits: [Float]? = nil
-        if needsTopK(token) {
-            topKIds = try extractInt32Array(from: output, key: "top_k_ids")
-            topKLogits = try extractFloat32Array(from: output, key: "top_k_logits")
-
-            // Enforce that top-K outputs are present as a pair with matching
-            // lengths. This catches export-schema drift (e.g. only one of the
-            // two keys exposed, or K sizes diverging) before the consumer has
-            // to defend against it.
-            switch (topKIds, topKLogits) {
-            case (nil, nil):
-                break
-            case (let ids?, let logits?):
-                guard ids.count == logits.count else {
-                    throw ASRError.processingFailed(
-                        "Joint decision top-K length mismatch: \(ids.count) vs \(logits.count)")
-                }
-            default:
-                throw ASRError.processingFailed(
-                    "Joint decision top-K outputs must be present as a pair (top_k_ids + top_k_logits)")
-            }
-        }
-
+        let candidates = needsTopK(token)
+            ? try rankedCandidates(extractFeatureValue(
+                from: output, key: "scores", errorMessage: "Joint decision output missing scores"))
+            : nil
         return TdtJointDecision(
             token: token,
             probability: probability,
             durationBin: durationBin,
-            topKIds: topKIds,
-            topKLogits: topKLogits
+            topKIds: candidates?.ids,
+            topKLogits: candidates?.logits
         )
     }
 
@@ -305,27 +279,28 @@ internal struct TdtModelInference: Sendable {
         return value
     }
 
-    /// Read a 1D Int32 feature into an `[Int]`, or `nil` if the feature is absent.
-    /// Validates dtype; the 1D contiguous-layout assumption matches the scalar
-    /// extraction paths above (CoreML 1D outputs are row-major contiguous).
-    private func extractInt32Array(from output: MLFeatureProvider, key: String) throws -> [Int]? {
-        guard let array = output.featureValue(for: key)?.multiArrayValue else { return nil }
-        guard array.dataType == .int32 else {
-            throw ASRError.processingFailed("Expected Int32 for \(key), got \(array.dataType.rawValue)")
-        }
-        let count = array.count
-        let pointer = array.dataPointer.bindMemory(to: Int32.self, capacity: count)
-        return (0..<count).map { Int(pointer[$0]) }
-    }
+    /// Match the original 64-way script filter without a second copy of
+    /// the joint model or a conversion of the entire vocabulary to Float.
+    private func rankedCandidates(_ scores: MLMultiArray) throws -> (ids: [Int], logits: [Float]) {
+        let k = 64
+        guard scores.dataType == .float16, scores.count == AsrModelVersion.blankId + 1,
+              scores.shape.last?.intValue == scores.count, scores.strides.last?.intValue == 1
+        else { throw ASRError.processingFailed("Invalid joint score vector") }
 
-    /// Read a 1D Float32 feature into a `[Float]`, or `nil` if the feature is absent.
-    private func extractFloat32Array(from output: MLFeatureProvider, key: String) throws -> [Float]? {
-        guard let array = output.featureValue(for: key)?.multiArrayValue else { return nil }
-        guard array.dataType == .float32 else {
-            throw ASRError.processingFailed("Expected Float32 for \(key), got \(array.dataType.rawValue)")
+        defer { withExtendedLifetime(scores) {} }
+        var input = BNNSNDArrayDescriptor(dataType: .float16, shape: .vector(scores.count))
+        input.data = scores.dataPointer
+        return try withUnsafeTemporaryAllocation(of: Float16.self, capacity: k) { values in
+            try withUnsafeTemporaryAllocation(of: Int32.self, capacity: k) { indices in
+                var output = BNNSNDArrayDescriptor(dataType: .float16, shape: .vector(k))
+                var ids = BNNSNDArrayDescriptor(dataType: .int32, shape: .vector(k))
+                output.data = values.baseAddress.map(UnsafeMutableRawPointer.init)
+                ids.data = indices.baseAddress.map(UnsafeMutableRawPointer.init)
+                guard BNNSDirectApplyTopK(k, 0, 1, &input, 0, &output, 0, &ids, 0, nil) == 0 else {
+                    throw ASRError.processingFailed("Could not rank joint scores")
+                }
+                return (indices.map(Int.init), values.map(Float.init))
+            }
         }
-        let count = array.count
-        let pointer = array.dataPointer.bindMemory(to: Float.self, capacity: count)
-        return (0..<count).map { pointer[$0] }
     }
 }

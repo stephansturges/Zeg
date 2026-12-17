@@ -138,7 +138,8 @@ struct llama_context {
                 const llama_ubatch & ubatch,
                     llm_graph_type   gtype,
             llama_memory_context_i * mctx,
-                       ggml_status & ret);
+                       ggml_status & ret,
+                              bool   greedy = false);
 
     int encode(const llama_batch & batch_inp);
     int decode(const llama_batch & batch_inp, llama_token * greedy = nullptr, uint32_t count = 0);

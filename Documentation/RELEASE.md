@@ -1,35 +1,74 @@
 # Distribution
 
-The [first development preview](https://github.com/stephansturges/Zeg/releases/tag/v0.1.0-preview.1) is a local build for Apple silicon.
-Its app is ad hoc signed and its DMG is unsigned. It has no Developer ID
-signature, Apple notarization or GitHub attestation. [Verification](VERIFY_RELEASE.md)
-explains the limits of the checksums. [Building Zeg](BUILDING.md) covers
-the toolchain and model preparation.
+Zeg 0.1.0 (build 14) is a local Apple silicon build. The app and disk image
+are signed with Developer ID and notarized by Apple. The published hashes
+and [verification guide](VERIFY_RELEASE.md) refer to those exact files.
+[Building Zeg](BUILDING.md) covers the toolchain and model preparation.
 
-## Packaging preview 1
+The security policy and threat model bundled with Zeg refer to the
+original source-only release. Their signed distribution requirements
+apply to this release. Keep those files identical to the ones in the
+signed app when preparing the tag.
 
-From the tagged source with the models and Metal library ready, use a new
-output directory. The Finder layout uses the two resolutions of the
-installation artwork in `Brand`. The app copy in the disk image omits
-machine-specific extended attributes on build inputs.
+## Signing the SwiftPM app through Xcode
+
+The build Mac needs Xcode, a signed-in Apple Developer account on the
+chosen team, an Apple Development identity in Keychain and permission to use
+the team's cloud-managed Developer ID Application certificate. This route
+keeps the distribution key with Apple. You can also use a local Developer
+ID Application identity with `scripts/sign-release.sh`.
+
+Start from a clean checkout. Use a new directory for each release. Choose
+the development signing identity by its hash from
+`security find-identity -v -p codesigning`. Set `APPLE_DEVELOPMENT_IDENTITY`
+and `APPLE_TEAM_ID` in your local shell. The archive preparation script
+only prepares the app. The export step submits it to Apple's notary service.
 
 ```sh
-out=.build/preview-1
+out="$PWD/.build/distribution/0.1.0"
 mkdir -p "$out/disk"
-./scripts/build-app-bundle.sh --version 0.1.0 --build 9 --output "$out/Zeg.app"
-ditto --norsrc "$out/Zeg.app" "$out/disk/Zeg.app"
-codesign --verify --deep --strict "$out/disk/Zeg.app"
-uvx --from dmgbuild==1.6.7 --with ds-store==1.3.4 --with mac-alias==2.2.4 \
-  dmgbuild -s Documentation/Distribution/preview-dmg.py \
-  -D app="$PWD/$out/disk/Zeg.app" Zeg "$out/Zeg-0.1.0-preview.1-arm64.dmg"
-hdiutil verify "$out/Zeg-0.1.0-preview.1-arm64.dmg"
+./scripts/build-app-bundle.sh --version 0.1.0 --build 14 --output "$out/Zeg.app"
+archive="$out/Zeg.xcarchive"
+./scripts/prepare-developer-id-archive.sh "$out/Zeg.app" "$archive"
+xcodebuild -exportArchive -archivePath "$archive" -exportPath "$out/upload" \
+  -exportOptionsPlist "$archive.export.plist" -allowProvisioningUpdates
 ```
 
-Attach the image read-only and compare the app to the staged bundle.
-Verify the Applications link, signature, sealed models, Metal library
-and notices. Publish this channel as a prerelease with the exact source
-tag, matching archive, SHA-256 list, SPDX file and local build record.
-Keep the signing and notarization limitations visible beside the download.
+Wait for Apple to accept the submission. While it's processing, repeat
+only the export of the notarized app. Retain the archive for the receipt.
+
+```sh
+xcodebuild -exportNotarizedApp -archivePath "$archive" -exportPath "$out/notarized"
+ditto "$out/notarized/Zeg.app" "$out/disk/Zeg.app"
+xcrun stapler validate "$out/disk/Zeg.app"
+spctl --assess --type execute --verbose=2 "$out/disk/Zeg.app"
+```
+
+## Building and signing the disk image
+
+The disk image requires its own signature. Set `MACOS_SIGNING_IDENTITY`
+to a local Developer ID Application signing identity for the same team.
+For notarization, use an existing `notarytool` Keychain profile or create
+one interactively with `xcrun notarytool store-credentials`. Set
+`NOTARY_KEYCHAIN_PROFILE` to the profile name. The script can alternatively
+use an App Store Connect key supplied via `ASC_KEY_ID`, `ASC_PRIVATE_KEY_PATH`
+and, for team keys only, `ASC_ISSUER_ID`. Keep credentials outside the repository.
+
+```sh
+dmg="$out/Zeg-0.1.0-arm64.dmg"
+uvx --from dmgbuild==1.6.7 --with ds-store==1.3.4 --with mac-alias==2.2.4 \
+  dmgbuild -s Documentation/Distribution/preview-dmg.py \
+  -D app="$out/disk/Zeg.app" Zeg "$dmg"
+hdiutil verify "$dmg"
+./scripts/sign-release.sh "$dmg"
+./scripts/notarize-release.sh "$dmg" "$dmg"
+./scripts/verify-release.sh "$dmg"
+shasum -a 256 "$dmg"
+```
+
+Compute checksums after stapling. Check the Applications link and compare
+the mounted app to the notarized export. Preserve the previous release.
+Verify each public asset after publishing.
 
 ## Preparing a distribution build
 
@@ -62,8 +101,39 @@ signing and notarization status. Verify attribution using
 attestations together. Keep all dependency notices and model licenses in
 the bundle.
 
-The manual build workflow performs checks only. It never publishes an
-app or creates a GitHub Release.
+### Attesting the draft
+
+The Mac produces all five assets. Use the same version prefix as the DMG
+for `-source.tar.gz`, `.spdx.json` and `-provenance.json`. In that order,
+include the disk image and source in the SPDX inventory, then both plus
+the inventory in the local build record. Set the release channel to
+`official`. The build record is created before GitHub signs the release,
+so its build-time `attestation` field is null.
+
+Generate `SHA256SUMS` from the asset directory with `shasum -a 256` in
+DMG, source, SPDX and provenance order. Upload all five files to a draft
+release using the source tag. The tagged verification guide must contain
+the stapled DMG's exact hash. With Python 3.11 or later, GitHub CLI,
+the draft's numeric ID in `release_id` and its local asset directory
+in `assets`, run the following from the tagged checkout.
+
+```sh
+repo=stephansturges/Zeg
+tag=v0.1.0
+gh api "repos/$repo/releases/$release_id" > "$out/draft.json"
+python3 scripts/attest-release.py prepare "$out/draft.json" "$assets" > "$out/dispatch.json"
+gh workflow run attest.yml --repo "$repo" --ref "$tag" --json < "$out/dispatch.json"
+```
+
+The local step compares each file's size and digest to GitHub's draft
+receipt. The manual Linux job receives only hashes and public metadata.
+It checks the release against the tag and signs the five digests and
+the DMG's SPDX inventory. GitHub provenance covers that release step.
+It cannot establish how the Mac compiled the executable. The runner has
+read-only repository access, no Apple keys and no release publishing
+permission. Verify both [attestations](VERIFY_RELEASE.md) against the
+local DMG before publishing, then repeat against the public download.
+The separate manual build workflow performs checks only.
 
 ## Publishing the site
 

@@ -57,7 +57,7 @@ struct OnboardingView: View {
                 .padding(.vertical, 16)
                 .padding(.horizontal, 26)
         }
-        .frame(width: Self.width, height: isUpdateAccess && model.microphonePermission == .granted ? 490 : Self.height)
+        .frame(width: Self.width, height: Self.height)
         .zegWindowBackground()
         .onAppear(perform: model.refreshPermissionStatus)
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
@@ -163,40 +163,35 @@ struct OnboardingView: View {
     }
 
     @ViewBuilder private var updateStep: some View {
-        let allowed = model.accessibilityPermission == .granted
-        VStack(alignment: .leading, spacing: 7) {
-            Text(allowed ? "Accessibility is enabled" : "Replace the old Accessibility entry")
-                .font(.system(size: 24, weight: .semibold))
-                .tracking(-0.65)
-                .accessibilityAddTraits(.isHeader)
-            Text(allowed
-                 ? "Zeg can insert text again. If insertion stops working, follow these steps."
-                 : AccessibilityRecoveryGuidance.updateExplanation)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
+        Text(model.onboardingCanAdvance ? "Both permissions are enabled" : "Check permissions")
+            .font(.system(size: 24, weight: .semibold))
+            .tracking(-0.65)
+            .accessibilityAddTraits(.isHeader)
 
-        AccessibilitySteps()
-        HStack(spacing: 10) {
-            if allowed {
-                Button("Open Accessibility", action: model.openAccessibilitySettings)
-                    .zegSecondaryAction()
+        permissionRows
+        Divider()
+        if model.accessibilityPermission == .granted {
+            DisclosureGroup("If text won’t insert, replace the old Accessibility entry") {
+                VStack(alignment: .leading, spacing: 12) {
+                    AccessibilitySteps()
+                    showInFinder
+                }
+                .padding(.top, 10)
             }
-            Button("Show Zeg in Finder", action: model.revealApplicationInFinder)
-                .zegSecondaryAction()
-            Spacer()
-            Button(action: model.refreshPermissionStatus) {
-                Label("Check again", systemImage: "arrow.clockwise")
+        } else {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Text("Replace the old Accessibility entry")
+                        .fontWeight(.semibold)
+                    Spacer()
+                    showInFinder
+                }
+                Text(AccessibilityRecoveryGuidance.updateExplanation)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                AccessibilitySteps()
+                    .font(.callout)
             }
-            .buttonStyle(.borderless)
-        }
-        if model.microphonePermission != .granted {
-            permissionRow(
-                "Microphone", detail: "Allow recording while you dictate.",
-                symbol: "mic", status: model.microphonePermission,
-                requestTitle: model.microphonePermission == .denied ? "Open Microphone Settings" : "Allow Microphone",
-                action: model.requestMicrophonePermission
-            )
         }
         Divider()
         HStack {
@@ -217,26 +212,37 @@ struct OnboardingView: View {
         }
     }
 
+    private var showInFinder: some View {
+        Button("Show Zeg in Finder", action: model.revealApplicationInFinder)
+            .zegSecondaryAction()
+    }
+
+    private var permissionRows: some View {
+        VStack(spacing: 15) {
+            HStack {
+                infoRow("Microphone", model.microphonePermission == .denied
+                        ? "Turn on Zeg in System Settings." : "Records only while you dictate.", icon: "mic")
+                Spacer(minLength: 4)
+                PermissionControls.microphone(model)
+                    .zegSecondaryAction()
+            }
+            Divider()
+            HStack {
+                infoRow("Accessibility", "Inserts the words at your cursor.", icon: "accessibility")
+                Spacer(minLength: 4)
+                PermissionControls.accessibility(model)
+                    .zegSecondaryAction()
+            }
+        }
+    }
+
     @ViewBuilder private var permissionsStep: some View {
         Text(model.onboardingCanAdvance
              ? "Both permissions are enabled. You can try your shortcut next."
              : "Choose each permission below. You can change access later in System Settings.")
             .foregroundStyle(.secondary)
-        VStack(spacing: 18) {
-            permissionRow(
-                "Microphone", detail: "Records only while you dictate.",
-                symbol: "mic", status: model.microphonePermission,
-                requestTitle: model.microphonePermission == .denied ? "Open Microphone Settings" : "Allow Microphone",
-                action: model.requestMicrophonePermission
-            )
-            Divider()
-            permissionRow(
-                "Accessibility", detail: "Inserts the words at your cursor.",
-                symbol: "accessibility", status: model.accessibilityPermission,
-                requestTitle: "Set Up Accessibility", action: model.openAccessibilitySettings
-            )
-        }
-        .padding(.vertical, 12)
+        permissionRows
+            .padding(.vertical, 12)
 
         HStack(spacing: 12) {
             Text(model.settings.hotkey.isFn
@@ -254,7 +260,7 @@ struct OnboardingView: View {
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-            Button("Show Zeg in Finder", action: model.revealApplicationInFinder)
+            showInFinder
         }
         if !model.onboardingCanAdvance {
             Button("Refresh permissions", action: model.refreshPermissionStatus)
@@ -381,22 +387,16 @@ struct OnboardingView: View {
                     .buttonStyle(.borderless)
             }
             if isUpdateAccess {
-                Label(model.onboardingCanAdvance ? "Access confirmed" : "Waiting for access",
-                      systemImage: model.onboardingCanAdvance ? "checkmark.circle.fill" : "circle.dashed")
-                    .foregroundStyle(.secondary)
-                    .font(.callout)
+                Button(action: model.refreshPermissionStatus) {
+                    Label("Check again", systemImage: "arrow.clockwise")
+                }
+                .buttonStyle(.borderless)
             }
             Spacer()
-            if isUpdateAccess && model.accessibilityPermission != .granted {
-                Button("Open Accessibility", action: model.openAccessibilitySettings)
-                    .zegPrimaryAction()
-                    .keyboardShortcut(.defaultAction)
-            } else {
-                Button(advanceTitle, action: model.advanceOnboarding)
-                    .zegPrimaryAction()
-                    .keyboardShortcut(model.onboardingStep == .tryIt ? nil : .defaultAction)
-                    .disabled(!model.onboardingCanAdvance)
-            }
+            Button(advanceTitle, action: model.advanceOnboarding)
+                .zegPrimaryAction()
+                .keyboardShortcut(model.onboardingStep == .tryIt ? nil : .defaultAction)
+                .disabled(!model.onboardingCanAdvance)
         }
     }
 
@@ -432,22 +432,40 @@ struct OnboardingView: View {
             }
         }
     }
+}
 
-    private func permissionRow(
-        _ title: String, detail: String, symbol: String, status: PermissionPresentation,
-        requestTitle: String, action: @escaping () -> Void
-    ) -> some View {
-        HStack(spacing: 13) {
-            infoRow(title, detail, icon: symbol)
-            Spacer(minLength: 4)
+/// Keep the same access controls available in setup and Privacy settings.
+struct PermissionControls: View {
+    private let status: PermissionPresentation
+    private let requestTitle: String
+    private let settingsTitle: String
+    private let action: () -> Void
+
+    static func microphone(_ model: ZegFrontendModel) -> Self {
+        Self(status: model.microphonePermission, requestTitle: "Allow Microphone",
+             settingsTitle: "Open Microphone Settings", action: model.manageMicrophoneAccess)
+    }
+
+    static func accessibility(_ model: ZegFrontendModel) -> Self {
+        Self(status: model.accessibilityPermission, requestTitle: "Set Up Accessibility",
+             settingsTitle: "Open Accessibility", action: model.openAccessibilitySettings)
+    }
+
+    var body: some View {
+        let title = status == .notDetermined ? requestTitle : settingsTitle
+        HStack(spacing: 10) {
             if status == .granted {
                 Label(status.title, systemImage: "checkmark.circle")
                     .foregroundStyle(.secondary)
-            } else {
-                Button(requestTitle, action: action)
-                    .zegSecondaryAction()
+            } else if status == .denied {
+                Label("Off", systemImage: "exclamationmark.circle")
+                    .foregroundStyle(.secondary)
             }
+            Button(status == .granted ? "Open Settings" : title, action: action)
+                .accessibilityLabel(title)
+                .help(title)
         }
+        .fixedSize()
     }
 }
 

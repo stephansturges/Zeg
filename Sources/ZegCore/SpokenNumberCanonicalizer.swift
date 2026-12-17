@@ -77,13 +77,16 @@ final class SpokenNumberCanonicalizer: CleanupOutputCanonicalizing {
         let text: String
     }
 
-    private static let numberWords: Set<String> = [
-        "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
-        "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen",
-        "seventeen", "eighteen", "nineteen", "twenty", "thirty", "forty", "fifty",
-        "sixty", "seventy", "eighty", "ninety", "hundred", "thousand", "million",
-        "billion", "trillion",
+    private static let smallNumbers = [
+        "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
+        "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12,
+        "thirteen": 13, "fourteen": 14, "fifteen": 15, "sixteen": 16, "seventeen": 17,
+        "eighteen": 18, "nineteen": 19, "twenty": 20, "thirty": 30, "forty": 40,
+        "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90,
     ]
+    private static let numberWords = Set(smallNumbers.keys).union([
+        "hundred", "thousand", "million", "billion", "trillion",
+    ])
 
     private static let valuesAtOrBelowTen: Set<String> = [
         "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
@@ -114,6 +117,62 @@ final class SpokenNumberCanonicalizer: CleanupOutputCanonicalizing {
         "avenue", "boulevard", "court", "drive", "highway", "lane", "parkway",
         "place", "road", "street", "terrace", "trail", "way",
     ]
+
+    /// S1 often spells clock times and prices as several individual digit
+    /// tokens. Offer them in its draft only. Neither the prompt nor the
+    /// number checks on the final result ever see the proposed spelling.
+    static func proposeDigits(in text: String) -> String {
+        let words = wordTokens(in: text)
+        func neighbor(_ index: Int, _ offset: Int) -> String {
+            let other = index + offset
+            guard words.indices.contains(other),
+                  text[words[min(index, other)].range.upperBound..<words[max(index, other)].range.lowerBound] == " "
+            else { return "" }
+            return words[other].lowercased
+        }
+        func number(_ word: String) -> Int? {
+            if let value = smallNumbers[word] { return value }
+            guard let hyphen = word.firstIndex(of: "-"),
+                  let tens = smallNumbers[String(word[..<hyphen])], tens >= 20,
+                  let digit = smallNumbers[String(word[word.index(after: hyphen)...])],
+                  (1...9).contains(digit) else { return nil }
+            return tens + digit
+        }
+        var result = ""
+        var start = text.startIndex
+        for (i, word) in words.enumerated() where word.range.lowerBound >= start {
+            let next = neighbor(i, 1)
+            guard var value = number(word.lowercased) ?? (word.lowercased == "a" && next == "hundred" ? 1 : nil)
+            else { continue }
+            var last = i
+            if (1...9).contains(value), next == "hundred" {
+                value *= 100
+                last += 1
+            } else if value >= 20, value.isMultiple(of: 10),
+                      let unit = smallNumbers[next], (1...9).contains(unit) {
+                value += unit
+                last += 1
+            }
+            var digits = String(value)
+            let unit = neighbor(last, 1)
+            if let symbol = currencyWords[unit] ?? (unit == "pounds" ? "£" : nil) {
+                digits = symbol + digits
+                last += 1
+            } else if (1...12).contains(value),
+                      ["at", "by", "until", "before", "after", "around", "from", "to"].contains(neighbor(i, -1)) {
+                if let minute = number(next), (10...59).contains(minute) {
+                    digits += ":" + String(minute)
+                    last += 1
+                } else if next == "oh", let minute = smallNumbers[neighbor(last + 1, 1)], minute < 10 {
+                    digits += ":0" + String(minute)
+                    last += 2
+                } else if !["", "tomorrow", "today", "tonight", "and"].contains(next) { continue }
+            } else if value <= 10 { continue }
+            result += text[start..<word.range.lowerBound] + digits
+            start = words[last].range.upperBound
+        }
+        return start == text.startIndex ? text : result + text[start...]
+    }
 
     private let options: Options
     private let formatter: NumberFormatter
@@ -187,7 +246,7 @@ final class SpokenNumberCanonicalizer: CleanupOutputCanonicalizing {
         }
 
         let protected = protectedRanges(in: text)
-        let tokens = wordTokens(in: text)
+        let tokens = Self.wordTokens(in: text)
         let spokenCandidates = spokenCandidates(in: text, tokens: tokens, protected: protected)
         guard spokenCandidates.count <= options.maximumParseAttempts else {
             return CoreResult(text: text, parseAttempts: 0, exceededAttemptLimit: true)
@@ -238,7 +297,7 @@ final class SpokenNumberCanonicalizer: CleanupOutputCanonicalizing {
 
         let sourceProtected = protectedRanges(in: source)
         guard numericSlots(in: source, protected: sourceProtected).isEmpty else { return direct }
-        let sourceTokens = wordTokens(in: source)
+        let sourceTokens = Self.wordTokens(in: source)
         let candidates = spokenCandidates(
             in: source,
             tokens: sourceTokens,
@@ -387,7 +446,7 @@ final class SpokenNumberCanonicalizer: CleanupOutputCanonicalizing {
             if next == ":" || next == "%" { return true }
         }
 
-        let tokens = wordTokens(in: text)
+        let tokens = Self.wordTokens(in: text)
         let previousIndex = tokens.lastIndex { $0.range.upperBound <= slot.range.lowerBound }
         if let previousIndex,
            separator(
@@ -778,7 +837,7 @@ final class SpokenNumberCanonicalizer: CleanupOutputCanonicalizing {
         return !parts.isEmpty && parts.allSatisfy(Self.numberWords.contains)
     }
 
-    private func wordTokens(in text: String) -> [WordToken] {
+    private static func wordTokens(in text: String) -> [WordToken] {
         var result: [WordToken] = []
         var index = text.startIndex
         while index < text.endIndex {

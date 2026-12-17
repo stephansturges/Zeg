@@ -1,6 +1,11 @@
 import AppKit
 import SwiftUI
 
+extension NSColor {
+    // The dictation panel always uses a dark appearance.
+    static let zegRecordingOnDark = NSColor(srgbRed: 0.984, green: 0.536, blue: 0.305, alpha: 1)
+}
+
 extension Color {
     static let zegGraphite = Color(red: 0.125, green: 0.126, blue: 0.119)
     static let zegWarmWhite = Color(red: 0.978, green: 0.969, blue: 0.946)
@@ -14,7 +19,7 @@ extension Color {
     })
     static let zegRecording = Color(nsColor: NSColor(name: nil) { appearance in
         appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-            ? NSColor(srgbRed: 0.984, green: 0.536, blue: 0.305, alpha: 1)
+            ? .zegRecordingOnDark
             : NSColor(srgbRed: 0.718, green: 0.268, blue: 0.101, alpha: 1)
     })
 }

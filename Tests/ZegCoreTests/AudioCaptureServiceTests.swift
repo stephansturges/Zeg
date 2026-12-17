@@ -150,3 +150,29 @@ import ZegAudioBridge
     #expect(converted.count < 1_700)
     #expect(converted.allSatisfy { $0.isFinite })
 }
+
+@Test func rollingPreviewStaysAnchoredAcrossTicksAndStopsDuringQuietWithoutLosingFinalAudio() throws {
+    let rate = 16_000
+    let tap = AudioSampleAccumulator(sampleRate: Double(rate), maximumDuration: 20)
+    let archive = PCMArchive(tap)
+    let tick = [Float](repeating: 0.05, count: 4_080)
+    let lead = [Float](repeating: 0.05, count: rate * 8)
+    tap.append(lead)
+    #expect(try archive.trailingSnapshot(maximumDuration: 8)?.startsAtOrigin == true)
+    tap.append(tick)
+    let first = try #require(try archive.trailingSnapshot(maximumDuration: 8))
+    tap.append(tick)
+    let next = try #require(try archive.trailingSnapshot(maximumDuration: 8))
+    #expect(!first.startsAtOrigin && !next.startsAtOrigin)
+    #expect(first.samples.count + tick.count == next.samples.count)
+    #expect(next.duration <= 8)
+
+    let quiet = [Float](repeating: 0.0001, count: rate)
+    tap.append(quiet)
+    #expect(try archive.trailingSnapshot(maximumDuration: 8) == nil)
+    let soft = [Float](repeating: 0.0003, count: 640)
+    tap.append(soft)
+    #expect(try archive.trailingSnapshot(maximumDuration: 8)?.samples.suffix(soft.count).elementsEqual(soft) == true)
+    let final = try archive.finish()
+    #expect(final.samples == lead + tick + tick + quiet + soft)
+}

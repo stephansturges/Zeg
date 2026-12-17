@@ -3,7 +3,10 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-source_file="$repo_root/Vendor/LlamaLocal/ggml/src/ggml-metal/ggml-metal.metal"
+source_file="$repo_root/Vendor/LlamaLocal/ggml/src/ggml-metal/ggml-metal.metal.in"
+# The pinned toolchain emits different AIR for an inherited, absolute SDK
+# path. Use the same SDK selection for the compiler and library linker.
+export SDKROOT=macosx
 candidate_mode=false
 if [[ "${1:-}" == "--candidate" ]]; then
   candidate_mode=true
@@ -66,6 +69,11 @@ trap cleanup EXIT
 
 mkdir -p "$(dirname "$output_file")"
 mkdir -p "$(dirname "$provenance_file")"
+# Do not leave a second compilable .metal file in the SwiftPM target.
+# Materialize the reviewed source at its upstream path only for the Metal build.
+input="$build_dir/Vendor/LlamaLocal/ggml/src/ggml-metal/ggml-metal.metal"
+mkdir -p "$(dirname "$input")"
+cp "$source_file" "$input"
 air_file="$build_dir/ggml-llama.air"
 sealed_file="$build_dir/ggml-llama.metallib"
 
@@ -79,7 +87,7 @@ sealed_file="$build_dir/ggml-llama.metallib"
   -I"$ggml_source_dir" \
   -DGGML_METAL_HAS_TENSOR=1 \
   -DGGML_METAL_HAS_BF16=1 \
-  "$source_file" \
+  "$input" \
   -o "$air_file"
 "$metallib_path" "$air_file" -o "$sealed_file"
 

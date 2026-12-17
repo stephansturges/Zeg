@@ -11,6 +11,14 @@ fi
 
 : "${MACOS_SIGNING_IDENTITY:?MACOS_SIGNING_IDENTITY is required}"
 : "${APPLE_TEAM_ID:?APPLE_TEAM_ID is required}"
+[[ "$APPLE_TEAM_ID" =~ ^[A-Z0-9]{10}$ ]] || {
+  printf 'error: invalid Apple team ID\n' >&2
+  exit 2
+}
+
+# A development certificate may have the same team ID. Require the
+# Developer ID CA and Application leaf extensions from Apple TN3127.
+publisher="anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate leaf[field.1.2.840.113635.100.6.1.13] exists and certificate leaf[subject.OU] = \"$APPLE_TEAM_ID\""
 
 artifact="$1"
 keychain_path="${2:-}"
@@ -42,11 +50,11 @@ case "$artifact" in
       --options runtime \
       --entitlements "$repo_root/Documentation/Distribution/Zeg.entitlements" \
       "$artifact"
-    codesign --verify --deep --strict --verbose=2 "$artifact"
+    codesign --verify --deep --strict --verbose=2 "-R=$publisher" "$artifact"
     ;;
   *.dmg)
     codesign "${codesign_args[@]}" "$artifact"
-    codesign --verify --strict --verbose=2 "$artifact"
+    codesign --verify --strict --verbose=2 "-R=$publisher" "$artifact"
     ;;
   *)
     printf 'error: artifact must be an .app or .dmg\n' >&2
@@ -55,8 +63,9 @@ case "$artifact" in
 esac
 
 signature_details="$(codesign -dvvv "$artifact" 2>&1)"
-if ! grep -Fq "TeamIdentifier=$APPLE_TEAM_ID" <<< "$signature_details"; then
-  printf 'error: signed artifact does not have expected team ID %s\n' "$APPLE_TEAM_ID" >&2
+if ! grep -Fxq "TeamIdentifier=$APPLE_TEAM_ID" <<< "$signature_details" ||
+   ! grep -q '^Timestamp=' <<< "$signature_details"; then
+  printf 'error: expected a timestamped signature from team %s\n' "$APPLE_TEAM_ID" >&2
   exit 1
 fi
 printf 'Developer ID signature verified: %s\n' "$artifact"

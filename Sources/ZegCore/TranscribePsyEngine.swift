@@ -230,11 +230,11 @@ public actor TranscribePsyEngine: SpeechWindowPreparing {
                 }
                 // Once the live window rolls, preserve the last prefix that
                 // started at zero for use when the complete audio arrives.
-                let growing = preview && audio.duration < DictationController.defaultLivePreviewWindow
-                    && recording?.model == model && recording?.language == language
-                let active = growing ? recording : nil
+                let active = preview && recording?.model == model && recording?.language == language
+                    ? recording : nil
+                let growing = audio.startsAtOrigin && audio.duration < DictationController.defaultLivePreviewWindow
                 var decoderState = try TdtDecoderState(
-                    decoderLayers: model.decoderLayers, prefix: active?.prefix ?? prefix
+                    decoderLayers: model.decoderLayers, prefix: growing ? active?.prefix ?? prefix : prefix
                 )
                 try Task.checkCancellation()
                 let transcriptionInterval = signposter.begin(.localTranscriptionStarted)
@@ -254,7 +254,7 @@ public actor TranscribePsyEngine: SpeechWindowPreparing {
                 transcript = preview && result.confidence < minimumConfidence
                     ? "" : result.text.trimmingCharacters(in: .whitespacesAndNewlines)
                 if let active, recording?.id == active.id {
-                    recording?.prefix = decoderState.prefix
+                    if growing { recording?.prefix = decoderState.prefix }
                     if !transcript.isEmpty { recording?.hasPreview = true }
                 }
             }

@@ -13,12 +13,12 @@ internal struct TdtJointDecision: Sendable {
     /// Duration bin index (maps to number of encoder frames to skip)
     let durationBin: Int
 
-    /// Top-K candidate token IDs (optional, only present in JointDecisionv3).
+    /// Top-K candidate token IDs (only when the script filter rejects the winner).
     /// Parallel to `topKLogits` — index `i` in both arrays refers to the same
     /// candidate. The init enforces equal lengths via `assert`.
     let topKIds: [Int]?
 
-    /// Top-K candidate logits (optional, only present in JointDecisionv3).
+    /// Top-K candidate logits (only when the script filter rejects the winner).
     ///
     /// NOTE: These are **raw logits**, not probabilities. A softmax over these
     /// K values is not equal to `probability`: `probability` is the full-vocab
@@ -48,8 +48,8 @@ internal struct TdtJointDecision: Sendable {
         topKLogits: [Float]? = nil
     ) {
         // Debug-only invariant: the two arrays are parallel indexes into the
-        // same top-K candidate list, so they must match in length. CoreML
-        // output shapes guarantee this today; the assert catches schema drift.
+        // same top-K candidate list, so they must match in length. The ranking
+        // operation writes the two outputs together.
         assert(
             topKIds?.count == topKLogits?.count,
             "topKIds and topKLogits must have the same length (got \(topKIds?.count ?? -1) vs \(topKLogits?.count ?? -1))"

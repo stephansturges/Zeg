@@ -32,7 +32,7 @@ changes are intentional and are part of the pinned runtime contract.
   and expert matrix template instantiations have been removed. Revisit
   these choices before admitting a different GGUF or KV format.
 - On the base M1, dense Q4_K and Q6_K products with 1024, 2048 or 3072
-  input features and 12–128 rows use a single SIMD group per tile. The
+  input features and 9–128 rows use a single SIMD group per tile. The
   kernels unpack the original K blocks into half-precision matrix
   registers and accumulate in float. The lane mapping was checked on
   that GPU. Other devices retain upstream dispatch. Preparation caches
@@ -51,6 +51,15 @@ changes are intentional and are part of the pinned runtime contract.
   checked buffer span. Other layouts keep the standard float handoff.
 - The pipeline cache uses a single lookup per request. No expanded weight
   cache, model conversion or runtime shader compilation is needed.
+- For the final greedy S1-mini vocabulary projection on M1, a private
+  operation parameter requests tile winners on shared memory. The Q6_K
+  verifier unpacks four values in parallel and compares eight candidates
+  per SIMD group for 2–8 rows. Larger batches compare 16 or 32 candidates.
+  The short verifier can also cover 9–11 rows without matrix support.
+  Score and ID pairs use the front of the existing row. Accelerate scans
+  the reduced scores in vocabulary order. Reused graphs reset the request
+  on every dispatch. Full logits, suppression, callbacks and unsupported
+  configurations retain the normal layout.
 - The local single-sequence greedy API synchronizes each output batch and
   uses Accelerate directly on completed CPU or shared Metal rows. Only the
   selected token IDs leave the graph. Private device storage and suppressed
@@ -96,7 +105,10 @@ The byte manifest marks the following paths as `patched`:
 - `ggml/src/ggml-metal/ggml-metal-ops.cpp`
 - `ggml/src/ggml-metal/ggml-metal-ops.h`
 - `ggml/src/ggml-metal/ggml-metal.cpp`
-- `ggml/src/ggml-metal/ggml-metal.metal`
+- `ggml/src/ggml-metal/ggml-metal.metal.in` is the patched upstream
+  `ggml-metal.metal` source. The build script copies it unchanged to the
+  path recorded in `METALLIB.json` in a temporary directory. This keeps
+  SwiftPM from compiling a second copy without the Metal include paths.
 - `ggml/src/ggml.c`
 - `ggml/src/ggml.cpp`
 - `ggml/src/gguf.cpp`

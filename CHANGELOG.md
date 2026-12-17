@@ -1,7 +1,16 @@
 # Changelog
 
-## Since Preview 1
+## 0.1.0 · 17 December 2026
 
+[Download build 14 for Apple silicon](https://github.com/stephansturges/Zeg/releases/tag/v0.1.0).
+
+- Developer ID signatures and Apple notarization for Zeg and the DMG.
+- Live words now flow across three lines. A corrected word glows orange
+  briefly so you can see what changed. The preview freezes when you stop.
+- Setup and updates always show Microphone access and how to fix it.
+- Both speech models skip a redundant vocabulary ranking in automatic mode.
+  English cleanup checks more proposed words at once on Metal. See the
+  [measurements and limitations](Documentation/PERFORMANCE.md).
 - Chrome, Brave and other supported Chromium browsers now receive one
   edit in the original window and field. If focus moves or the site blocks
   input, Zeg offers recovery in the bubble. No need to hold Fn.

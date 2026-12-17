@@ -143,7 +143,22 @@ ditto "$executable" "$contents/MacOS/$app_name"
 chmod 755 "$contents/MacOS/$app_name"
 # Only the bundle copy is distributed. Keep the local SwiftPM debug map
 # for diagnostics, without shipping absolute object and source paths.
-xcrun strip -S "$contents/MacOS/$app_name"
+bundled_executable="$contents/MacOS/$app_name"
+xcrun strip -S "$bundled_executable"
+# Recent toolchains add their development-only Swift library directories
+# to LC_RPATH, sometimes inside the builder's home directory. Zeg links
+# the system libraries directly. Keep system and loader-relative paths.
+while IFS= read -r search_path; do
+  case "$search_path" in
+    /*.xctoolchain/usr/lib/swift*/macosx|/Library/Developer/CommandLineTools/usr/lib/swift*/macosx)
+      xcrun install_name_tool -delete_rpath "$search_path" "$bundled_executable"
+      ;;
+  esac
+done < <(otool -l "$bundled_executable" | sed -n 's/^ *path \(.*\) (offset [0-9][0-9]*)$/\1/p')
+if LC_ALL=C grep -aFq '/Users/' "$bundled_executable"; then
+  printf 'error: packaged executable still contains a local user path\n' >&2
+  exit 1
+fi
 
 ditto "$repo_root/Documentation/Distribution/Info.plist" "$contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $version" "$contents/Info.plist"

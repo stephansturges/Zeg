@@ -17,7 +17,7 @@
     "JointDecisionv3.mlmodelc",
     "vocabulary.json"
   ],
-  "totalSize": 632139682,
+  "totalSize": 632137580,
   "files": [
     {
       "path": "Decoder.mlmodelc/coremldata.bin",
@@ -51,13 +51,13 @@
     },
     {
       "path": "JointDecisionv3.mlmodelc/coremldata.bin",
-      "size": 296,
-      "sha256": "bbe5c4945b110cf7a480292240ec2cb3ebff933148ae04446c746a394d9d98d3"
+      "size": 264,
+      "sha256": "b796dcd10950e1d931c376386373a59b5eb54b145dd962d57a412afe0f05e25d"
     },
     {
       "path": "JointDecisionv3.mlmodelc/model.mil",
-      "size": 10165,
-      "sha256": "fa940ed029413a1c3c79af84b00b776419c7adf7e749d4514135247a58a125f5"
+      "size": 8095,
+      "sha256": "f64a6f8f3b4e75306b8eb9f5a744493b4552f07c2cd06dd68bd37a5d4d28c5f8"
     },
     {
       "path": "JointDecisionv3.mlmodelc/weights/weight.bin",

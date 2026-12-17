@@ -71,7 +71,7 @@
     {
       "path": "METALLIB.json",
       "bytes": 620,
-      "sha256": "1316055313b066c0f27c0d402cbbcd306cd630ae1c5d6cf23ac43b4e57b0fa9e",
+      "sha256": "5386d002b6315ef921adf385cf7cbc9cc339ddee97fe90d193da7a1b7dc0db7b",
       "origin": "local"
     },
     {
@@ -106,9 +106,9 @@
     },
     {
       "path": "ggml/include/ggml-metal.h",
-      "bytes": 2141,
-      "sha256": "322f36cd30f3e9e7aad7b5b9bc63078012fd0b7706ac4e24f5721b604f3d8980",
-      "origin": "upstream"
+      "bytes": 2647,
+      "sha256": "ad31364a9bfa05f481329703f251a7366ea9737f845053fcd3369c1476dc4413",
+      "origin": "patched"
     },
     {
       "path": "ggml/include/ggml-opt.h",
@@ -400,8 +400,8 @@
     },
     {
       "path": "ggml/src/ggml-metal/ggml-metal-ops.cpp",
-      "bytes": 206085,
-      "sha256": "74e8954e49fe3d8bc30b5d085708b769dd783bdd28bf24c9068a853653f5d2c7",
+      "bytes": 208237,
+      "sha256": "4e8b568a0f27deef896efdc69b5229a3e99db73fc7380b4c5bb49fb3dd443405",
       "origin": "patched"
     },
     {
@@ -412,14 +412,14 @@
     },
     {
       "path": "ggml/src/ggml-metal/ggml-metal.cpp",
-      "bytes": 35005,
-      "sha256": "a7c9e385b1b327ede2b958e2d0d504a0916d71654afd1076e65dfb7fd9593203",
+      "bytes": 35020,
+      "sha256": "57d0ab61169b3798bedec168f2c25bd8a48740bc46e07ed2ff8544ec62bc6c0b",
       "origin": "patched"
     },
     {
-      "path": "ggml/src/ggml-metal/ggml-metal.metal",
-      "bytes": 441299,
-      "sha256": "2b8700e53c6ee3e449e604e6147d6dae0768204a59351c86ffaa5a94ae203b12",
+      "path": "ggml/src/ggml-metal/ggml-metal.metal.in",
+      "bytes": 447212,
+      "sha256": "95fbb065605d72fce50d170a1ba6a9e98bfcdd26cb5b770f3f8213b0864ca120",
       "origin": "patched"
     },
     {
@@ -580,14 +580,14 @@
     },
     {
       "path": "src/llama-context.cpp",
-      "bytes": 152484,
-      "sha256": "7fd01376dc43fa7d2ca6c8dd9201fdc9d3644ca96abb3f7de4feb131e9e600a4",
+      "bytes": 154304,
+      "sha256": "5e02e433920344029d0ed79c2062d365d2a623fafcbf3a9771894d5011b0bd9f",
       "origin": "patched"
     },
     {
       "path": "src/llama-context.h",
-      "bytes": 12942,
-      "sha256": "043bbe1e0a885439c76f03f466d5a2599168c6baf7bd575e80a6c24e2ee3ec49",
+      "bytes": 12995,
+      "sha256": "d98b36e9c4513a32fd69d55db89e8fb94369619b9b6cc36d09c8478ca708bacf",
       "origin": "patched"
     },
     {

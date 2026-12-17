@@ -19,6 +19,7 @@ LICENSE_SHA256 = "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d01
 METADATA = {"FILES.json", "PATCHES.md", "UPSTREAM.md"}
 
 PATCHED = {
+    "ggml/include/ggml-metal.h",
     "ggml/src/ggml-backend-meta.cpp",
     "ggml/src/ggml-backend-reg.cpp",
     "ggml/src/ggml-backend.cpp",
@@ -36,7 +37,7 @@ PATCHED = {
     "ggml/src/ggml-metal/ggml-metal-ops.cpp",
     "ggml/src/ggml-metal/ggml-metal-ops.h",
     "ggml/src/ggml-metal/ggml-metal.cpp",
-    "ggml/src/ggml-metal/ggml-metal.metal",
+    "ggml/src/ggml-metal/ggml-metal.metal.in",
     "ggml/src/ggml.c",
     "ggml/src/ggml.cpp",
     "ggml/src/gguf.cpp",
@@ -247,7 +248,8 @@ def verify_upstream(root: Path, upstream: Path) -> list[str]:
     for entry in manifest["files"]:
         relative = entry["path"]
         vendored = vendor / relative
-        source = upstream / relative
+        # Only the sealed Metal build materializes the upstream .metal path.
+        source = upstream / (relative.removesuffix(".in") if relative == "ggml/src/ggml-metal/ggml-metal.metal.in" else relative)
         if entry["origin"] == "upstream":
             if not source.is_file() or digest(vendored) != digest(source):
                 failures.append(f"upstream-origin byte mismatch: {relative}")

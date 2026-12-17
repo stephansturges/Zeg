@@ -177,11 +177,13 @@ remove preferences:
 defaults delete com.stephansturges.zeg
 ```
 
-Disable “Launch Zeg at login” before deleting the app. Microphone and
-Accessibility grants can be reviewed or revoked in System Settings → Privacy &
-Security → Accessibility. Zeg Settings includes a direct button to this
-pane. After replacing Zeg with a new build, macOS may retain the previous
-build’s record. Remove the old Zeg entry with − first, then add the current
+Disable “Launch Zeg at login” before deleting the app. In Zeg Settings →
+Privacy, choose **Open Settings** beside Microphone or Accessibility to
+review that permission in System Settings → Privacy & Security. An **Allowed**
+checkmark means macOS already reports access for that permission.
+
+After an update, macOS may retain the previous build’s Accessibility
+entry. In Accessibility, remove the old Zeg entry with − first, then add the current
 `/Applications/Zeg.app` with + and enable it. Return to check access.
 Quit and reopen Zeg if macOS still reports that access is missing.
 Quit the old Zeg process before replacing the app so the new build can

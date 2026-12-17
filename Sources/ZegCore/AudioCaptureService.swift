@@ -179,9 +179,9 @@ final class PCMArchive {
         let limit = max(1, Int(min(Double(tap.maximumSampleCount) * rate / tap.sampleRate,
                                    rate * maximumDuration)))
         return try read { input in
-            guard !input.isEmpty else { return nil }
-            let copy = input.withUnsafeBufferPointer { Array($0.suffix(limit)) }
-            return CapturedAudio(samples: copy, sampleRate: rate)
+            guard let start = PreviewWindow.start(in: input, rate: rate, limit: limit) else { return nil }
+            let copy = input.withUnsafeBufferPointer { Array($0[start...]) }
+            return CapturedAudio(samples: copy, sampleRate: rate, startFrame: start)
         }
     }
 
@@ -431,8 +431,13 @@ public actor AudioCaptureService: WindowedAudioCapturing {
         archive = nil
     }
 
-    private static func requestMicrophonePermission() async -> Bool {
-        switch AVAudioApplication.shared.recordPermission {
+    /// Setup and recording must agree about whether macOS will allow input.
+    public static var microphonePermission: AVAudioApplication.recordPermission {
+        AVAudioApplication.shared.recordPermission
+    }
+
+    public static func requestMicrophonePermission() async -> Bool {
+        switch microphonePermission {
         case .granted:
             true
         case .denied:

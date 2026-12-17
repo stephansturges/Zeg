@@ -69,7 +69,7 @@ private final class AccelerateTokenGraph: TokenGraph {
         let context = try BNNSGraph.Context(compileFromPath: url.path)
         let order = switch role {
         case .decoder: ["targets", "target_length", "h_in", "c_in", "decoder", "h_out", "c_out"]
-        case .joint: ["encoder_step", "decoder_step", "token_id", "token_prob", "duration", "top_k_ids", "top_k_logits"]
+        case .joint: ["encoder_step", "decoder_step", "token_id", "token_prob", "duration", "scores"]
         }
         let names = context.argumentNames()
         guard names.count == order.count, Set(names) == Set(order) else { throw ASRError.invalidAudioData }
@@ -77,7 +77,8 @@ private final class AccelerateTokenGraph: TokenGraph {
         self.indices = names.map { order.firstIndex(of: $0)! }
         self.arguments = try names.map { name in
             guard let t = context.tensor(argument: name, fillKnownDynamicShapes: true),
-                  t.data_type == .float || t.data_type == .int32 else {
+                  name == "scores" ? t.data_type == .float16 : (t.data_type == .float || t.data_type == .int32)
+            else {
                 throw ASRError.processingFailed("Unsupported token graph argument")
             }
             return t
@@ -94,7 +95,11 @@ private final class AccelerateTokenGraph: TokenGraph {
         }
         for i in arguments.indices {
             let buffer = buffers[indices[i]]
-            let expected: MLMultiArrayDataType = arguments[i].data_type == .float ? .float32 : .int32
+            let expected: MLMultiArrayDataType = switch arguments[i].data_type {
+            case .float16: .float16
+            case .float: .float32
+            default: .int32
+            }
             guard buffer.count == arguments[i].count, buffer.dataType == expected else {
                 throw ASRError.processingFailed("Mismatched token graph tensor")
             }
@@ -104,7 +109,7 @@ private final class AccelerateTokenGraph: TokenGraph {
             } else {
                 arguments[i].data = buffer.dataPointer
             }
-            arguments[i].data_size_in_bytes = buffer.count * MemoryLayout<Float>.stride
+            arguments[i].data_size_in_bytes = buffer.count * (expected == .float16 ? 2 : 4)
         }
         try context.executeFunction(arguments: &arguments)
     }

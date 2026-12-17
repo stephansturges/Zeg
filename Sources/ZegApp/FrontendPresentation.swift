@@ -428,7 +428,7 @@ enum OnboardingStep: Int, CaseIterable {
         switch self {
         case .privacy: "Dictate where you type"
         case .cleanup: "English cleanup"
-        case .permissions: "Allow microphone and text access"
+        case .permissions: "Microphone and Accessibility"
         case .tryIt: "Try your shortcut"
         }
     }

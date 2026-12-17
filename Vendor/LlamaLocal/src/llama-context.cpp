@@ -1,6 +1,7 @@
 #include "llama-context.h"
 
 #include "ggml.h"
+#include "ggml-metal.h"
 #include "llama-arch.h"
 #include "llama-graph.h"
 #include "llama-impl.h"
@@ -1323,7 +1324,7 @@ bool llama_context::set_adapter_cvec(
     return res;
 }
 
-llm_graph_result * llama_context::process_ubatch(const llama_ubatch & ubatch, llm_graph_type gtype, llama_memory_context_i * mctx, ggml_status & ret) {
+llm_graph_result * llama_context::process_ubatch(const llama_ubatch & ubatch, llm_graph_type gtype, llama_memory_context_i * mctx, ggml_status & ret, bool greedy) {
     if (mctx && !mctx->apply()) {
         LLAMA_LOG_ERROR("%s: failed to apply memory context\n", __func__);
         ret = GGML_STATUS_FAILED;
@@ -1381,6 +1382,18 @@ llm_graph_result * llama_context::process_ubatch(const llama_ubatch & ubatch, ll
         res->set_inputs(&ubatch);
 
         //LLAMA_LOG_INFO("graph set inputs time: %.3f ms\n", (ggml_time_us() - t_start_us)/1000.0);
+    }
+
+    // A cached graph can be used alternately for full logits and for
+    // greedy output. Reset the contract on every submission. Only the
+    // final node can change layout without breaking a downstream consumer.
+    auto * logits_out = res->get_logits();
+    if (logits_out && logits_out->op == GGML_OP_MUL_MAT) {
+        const bool can_reduce = greedy && !cparams.cb_eval && !cparams.pipeline_parallel &&
+                                logits_out == ggml_graph_node(gf, -1) && !logits_out->view_src &&
+                                (logits_out->flags & GGML_TENSOR_FLAG_OUTPUT) &&
+                                model.vocab.get_suppress_tokens().empty();
+        logits_out->op_params[ZEG_GREEDY_SLOT] = can_reduce ? ZEG_GREEDY_REQUEST : 0;
     }
 
     const auto status = graph_compute(res->get_gf(), ubatch.n_tokens > 1);
@@ -1649,6 +1662,26 @@ static bool zeg_reduce_logits(
 
     const bool direct = ggml_backend_buffer_is_host(logits->buffer) || zeg_metal_buffer_is_shared(logits->buffer);
     const auto & suppressed = vocab.get_suppress_tokens();
+    // Metal places each row's tile maxima first and their vocabulary IDs
+    // immediately after them. Scan only those maxima, in vocabulary order.
+    const int32_t tile = logits->op == GGML_OP_MUL_MAT ? logits->op_params[ZEG_GREEDY_SLOT] : 0;
+    if (tile > 0) {
+        if (!direct || !suppressed.empty() || (tile != 8 && tile != 16 && tile != 32) || n % tile) {
+            return false;
+        }
+        const uint32_t groups = n / tile;
+        for (uint32_t i = 0; i < rows; ++i) {
+            const float * row = static_cast<const float *>(logits->data) + size_t(i)*n;
+            float maximum;
+            vDSP_Length group;
+            vDSP_maxvi(row, 1, &maximum, &group, groups);
+            if (group >= groups || !std::isfinite(maximum)) { return false; }
+            const float id = row[groups + group];
+            if (!(id >= group*tile && id < (group + 1)*tile) || id != std::trunc(id)) { return false; }
+            tokens[i] = llama_token(id);
+        }
+        return true;
+    }
     for (uint32_t i = 0; i < rows; ++i) {
         const size_t offset = size_t(i)*n;
         const float * row = scratch;
@@ -1861,7 +1894,7 @@ int llama_context::decode(const llama_batch & batch_inp, llama_token * greedy, u
 
         ggml_status status;
 
-        const auto * res = process_ubatch(ubatch, ctx_type_to_graph_type(cparams.ctx_type), mctx.get(), status);
+        const auto * res = process_ubatch(ubatch, ctx_type_to_graph_type(cparams.ctx_type), mctx.get(), status, greedy != nullptr);
 
         if (!res) {
             // the last ubatch failed or was aborted -> remove all positions of that ubatch from the memory module

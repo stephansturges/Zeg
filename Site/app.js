@@ -97,7 +97,7 @@ buttonGroup(".screens-control", button => {
 })
 
 // Medians rounded to the nearest millisecond. See Documentation/PERFORMANCE.md.
-const times = { multi: [298, 179], compact: [282, 191] }
+const times = { multi: [320, 177], compact: [278, 158] }
 const metrics = document.querySelectorAll(".metric")
 function showTimes(model) {
   metrics.forEach((metric, i) => {

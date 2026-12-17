@@ -249,12 +249,16 @@ final class ZegFrontendModel {
         controller.cleanupEnablement
     }
 
+    private var hasDictationAccess: Bool {
+        microphonePermission == .granted && accessibilityPermission == .granted
+    }
+
     var onboardingCanAdvance: Bool {
         switch onboardingStep {
         case .privacy, .cleanup:
             true
         case .permissions:
-            microphonePermission == .granted && accessibilityPermission == .granted
+            hasDictationAccess
         case .tryIt:
             !controller.state.isBusy
         }
@@ -315,6 +319,15 @@ final class ZegFrontendModel {
 
     func advanceOnboarding() {
         guard onboardingCanAdvance else { return }
+        // Privacy settings can change while setup is open, including during
+        // the dictation trial or a post-update cleanup disclosure.
+        if onboardingStep == .permissions || onboardingStep == .tryIt || onboardingLaunchReason == .updatedBuild {
+            refreshPermissionStatus()
+            guard hasDictationAccess else {
+                onboardingStep = .permissions
+                return
+            }
+        }
         finishPermissionVisit()
         if onboardingLaunchReason == .updatedBuild && onboardingStep == .permissions {
             if cleanupDisclosureVersion < CleanupDisclosure.requiredVersion {
@@ -422,11 +435,12 @@ final class ZegFrontendModel {
         defaults.set(false, forKey: DefaultsKey.completedOnboarding)
     }
 
-    func requestMicrophonePermission() {
+    func manageMicrophoneAccess() {
+        refreshPermissionStatus()
         beginPermissionVisit()
-        if microphonePermission == .denied,
-           let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone") {
-            if NSWorkspace.shared.open(url) {
+        if microphonePermission != .notDetermined {
+            if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone"),
+               NSWorkspace.shared.open(url) {
                 watchForAccessChanges(.microphone)
             } else {
                 finishPermissionVisit()
@@ -435,7 +449,7 @@ final class ZegFrontendModel {
             return
         }
         accessRefreshTask = Task { [weak self] in
-            let allowed = await AVCaptureDevice.requestAccess(for: .audio)
+            let allowed = await AudioCaptureService.requestMicrophonePermission()
             guard !Task.isCancelled, let self else { return }
             self.microphonePermission = allowed ? .granted : .denied
             // TCC can answer before macOS has finished dismissing its dialog.
@@ -520,12 +534,12 @@ final class ZegFrontendModel {
     }
 
     func refreshPermissionStatus() {
-        switch AVCaptureDevice.authorizationStatus(for: .audio) {
-        case .authorized:
+        switch AudioCaptureService.microphonePermission {
+        case .granted:
             microphonePermission = .granted
-        case .denied, .restricted:
+        case .denied:
             microphonePermission = .denied
-        case .notDetermined:
+        case .undetermined:
             microphonePermission = .notDetermined
         @unknown default:
             microphonePermission = .denied

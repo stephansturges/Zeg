@@ -222,7 +222,7 @@ static size_t ggml_backend_metal_buffer_type_get_alloc_size(ggml_backend_buffer_
     // some operations require additional memory for fleeting data:
     switch (tensor->op) {
         case GGML_OP_MUL_MAT:
-            if (tensor->ne[0] >= 32768 && tensor->ne[1] >= 12 && tensor->ne[1] <= 48 &&
+            if (tensor->ne[0] >= 32768 && tensor->ne[1] >= ZEG_M1_MATRIX_MIN && tensor->ne[1] <= 48 &&
                 tensor->ne[2] == 1 && tensor->ne[3] == 1 && !tensor->view_src &&
                 tensor->src[0]->type == GGML_TYPE_Q6_K && tensor->src[0]->ne[0] == 1024 &&
                 ggml_metal_device_get_props((ggml_metal_device_t) buft->device->context)->device_id == GGML_METAL_DEVICE_M1) {

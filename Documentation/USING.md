@@ -59,10 +59,14 @@ devices. The orange waveform shows about four seconds of microphone
 activity, even with live words off. A flat trace means little or no input.
 
 - Turn on **Show live words** in the menu or on the last setup screen to
-  let the bubble grow down to three lines. Earlier words move up and shrink. The lines
-  stay in place during pauses and while Zeg finishes transcribing. Live text
-  is off by default so nearby people and screen
-  shares don’t see your words. Status, Cancel and Copy still work.
+  let the bubble grow down to three lines. New words fade in at the bottom
+  right. Older words shrink as they move up and fade away at the top left.
+  When Zeg revises an earlier word, the new wording briefly turns orange
+  and fades back to white. The newest word stays white as it takes shape.
+  Reduce Motion turns off the animation. Zeg can wait one update before
+  showing a disputed phrase and holds the preview during quiet pauses
+  and final transcription. The full recording determines the result.
+  Live text is off by default for privacy. Status, Cancel and Copy still work.
 - Pick **Compact** or **Multilingual** under **Speech model** in the menu
   or in **Settings → Dictation**. Both recognize the language as you speak.
   Click the language count in the menu to see the eight languages they
@@ -140,8 +144,10 @@ needs Accessibility access, choose **Open Accessibility** in Zeg.
 In **System Settings → Privacy & Security → Accessibility**, select the
 old Zeg entry and press **− first**. Turning it off leaves the stale entry
 in place. Then press **+**, choose the current **Zeg.app** in Applications,
-and switch it on. Return to Zeg to confirm access. If necessary, quit and
-reopen it.
+and switch it on. Return to Zeg to confirm access. The update screen
+also shows **Microphone**. Choose **Allow Microphone** if prompted, or
+**Open Microphone Settings** if access was denied. If necessary, quit
+and reopen Zeg.
 
 ## Where the data goes
 

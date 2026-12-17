@@ -219,7 +219,7 @@ def verify_provenance(path: Path) -> None:
     if license_material is None or license_material.get("digest", {}).get("sha256") != S1_LICENSE_SHA256:
         raise AttributionError("release provenance does not pin the S1-mini license")
     metal = materials.get("llama.cpp sealed Metal library")
-    if metal is None or metal.get("digest", {}).get("sha256") != "df627ab30f75839fe07322aaac07ff1281992c2f08602319481de44f32d65a4e":
+    if metal is None or metal.get("digest", {}).get("sha256") != "661e78629662e0fecc380572d862110c219146d487a2f13dea96ca1331063fcc":
         raise AttributionError("release provenance does not pin the sealed Metal library")
 
 
@@ -387,7 +387,7 @@ def self_test(root: Path) -> None:
                 {
                     "name": "llama.cpp sealed Metal library",
                     "digest": {
-                        "sha256": "df627ab30f75839fe07322aaac07ff1281992c2f08602319481de44f32d65a4e"
+                        "sha256": "661e78629662e0fecc380572d862110c219146d487a2f13dea96ca1331063fcc"
                     },
                 },
             ]

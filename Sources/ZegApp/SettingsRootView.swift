@@ -272,20 +272,11 @@ private struct PrivacySettingsView: View {
 
             Section("Access") {
                 LabeledContent("Microphone") {
-                    if model.microphonePermission == .granted {
-                        Label("Allowed", systemImage: "checkmark.circle")
-                    } else {
-                        Button(model.microphonePermission == .denied ? "Open Microphone Settings" : "Allow Microphone",
-                               action: model.requestMicrophonePermission)
-                    }
+                    PermissionControls.microphone(model)
                 }
 
                 LabeledContent("Accessibility") {
-                    if model.accessibilityPermission == .granted {
-                        Label("Allowed", systemImage: "checkmark.circle")
-                    }
-                    Button(model.accessibilityPermission == .granted ? "Open Settings" : "Set Up Accessibility",
-                           action: model.openAccessibilitySettings)
+                    PermissionControls.accessibility(model)
                 }
 
                 DisclosureGroup("If Zeg can’t insert text") {

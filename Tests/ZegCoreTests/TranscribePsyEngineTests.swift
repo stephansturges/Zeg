@@ -98,3 +98,15 @@ import Testing
     let silent = CapturedAudio(samples: .init(repeating: 0, count: 8 * 16_000), sampleRate: 16_000)
     #expect(try await engine.transcribe(silent, language: .automatic, model: model).isEmpty)
 }
+
+@Test func previewKeepsAnAgreedPhraseThroughOneContradiction() {
+    var preview = PreviewConsensus()
+    #expect(preview.update("Let's", startFrame: 0) == "Let's")
+    #expect(preview.update("Let's meet.", startFrame: 0) == "Let's meet.")
+    #expect(preview.update("Lods made by the", startFrame: 0) == nil)
+    #expect(preview.update("Let's meet by the old", startFrame: 0) == "Let's meet by the old")
+    #expect(preview.update("Let's meet by the oak", startFrame: 0) == "Let's meet by the oak")
+    #expect(preview.update("We met by the oak", startFrame: 0) == nil)
+    #expect(preview.update("We met by the oak", startFrame: 0) == "We met by the oak")
+    #expect(preview.update("At the station", startFrame: 20_480) == "At the station")
+}

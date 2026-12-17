@@ -47,11 +47,11 @@
         <h1 id="headline">You talk.<br>Zeg <em>types.</em></h1>
         <p class="lead">Tap a key. Say what’s on your mind. Tap again.<br class="wide"> Zeg puts clean text at your cursor, all on your Mac.</p>
         <div class="actions">
-          <a class="button" href="https://github.com/stephansturges/Zeg/releases/download/v0.1.0-preview.1/Zeg-0.1.0-preview.1-arm64.dmg" aria-describedby="requirements"><svg class="icon" aria-hidden="true"><use href="#down"/></svg>Download for Mac</a>
+          <a class="button" href="https://github.com/stephansturges/Zeg/releases/download/v0.1.0/Zeg-0.1.0-arm64.dmg" aria-describedby="requirements"><svg class="icon" aria-hidden="true"><use href="#down"/></svg>Download for Mac</a>
           <a class="demo-link" href="assets/dictation.mp4"><span><svg class="icon" aria-hidden="true"><use href="#play"/></svg></span>Watch demo</a>
         </div>
         <p class="requirements" id="requirements">Free · Apple silicon · macOS 14+ · 1.27 GB<br>
-          <a href="#install">Preview · Apple hasn’t notarized this build · Install guide</a></p>
+          <a href="#install">Signed and notarized · Install guide</a></p>
       </div>
       <div class="hero-art">
         <svg class="sound" viewBox="0 0 850 320" aria-hidden="true"><use href="assets/sound.svg#sound"/></svg>
@@ -80,7 +80,7 @@
       <div class="walkthrough">
         <div class="desktop">
           <div class="screens">
-            <img id="menu-screen" src="assets/menu.png" width="700" height="1008" fetchpriority="low" alt="Zeg menu with Fn, microphone, Multilingual, Cleanup (English only) and Show live words.">
+            <img id="menu-screen" src="assets/menu.png" width="700" height="1100" fetchpriority="low" alt="Zeg menu with Fn, microphone, Multilingual, Cleanup (English only), Show live words and a five-second Preview cooldown.">
             <img id="setup-screen" src="assets/welcome.png" width="1080" height="1068" fetchpriority="low" alt="Zeg setup explaining the Fn shortcut, on-device speech recognition, privacy and where words go." hidden>
           </div>
           <div class="switch screens-control" role="group" aria-label="View a Zeg screenshot" hidden>
@@ -91,7 +91,7 @@
         <div class="steps">
           <ol>
             <li><h3>Tap <kbd>fn</kbd> and talk.</h3>
-              <p>Put the cursor where you want the words. Tap Fn, wait for the orange mic and speak. Turn on <strong>Show live words</strong> in the Z menu for a three-line preview. It’s off by default to keep your words out of screen shares.</p></li>
+              <p>Put the cursor where you want the words. Tap Fn, wait for the orange mic and speak. Turn on <strong>Show live words</strong> in the Z menu for a three-line preview. Revisions glow orange for a moment. It’s off by default to keep your words out of screen shares.</p></li>
             <li><h3>Tap again. Carry on.</h3>
               <p>Zeg finishes the sentence and inserts it where you were typing. If you switched windows, hover over the bubble to keep it open and choose <strong>Copy transcription</strong>.</p></li>
             <li><h3>Lose the Wi-Fi.</h3>
@@ -114,11 +114,11 @@
           </div>
         </div>
         <div class="measure" aria-live="polite" aria-atomic="true">
-          <div class="metric"><div class="ruler" aria-hidden="true"></div><strong><span>298</span> <small>ms</small></strong><h3>Audio start to first live word</h3></div>
-          <div class="metric"><div class="ruler" aria-hidden="true"></div><strong><span>179</span> <small>ms</small></strong><h3>Stop to clean text</h3></div>
+          <div class="metric"><div class="ruler" aria-hidden="true"></div><strong><span>320</span> <small>ms</small></strong><h3>Audio start to first live word</h3></div>
+          <div class="metric"><div class="ruler" aria-hidden="true"></div><strong><span>177</span> <small>ms</small></strong><h3>Stop to clean text</h3></div>
         </div>
-        <p class="method"><span id="bench-name">Multilingual</span> · Median of five real-time replays of the same 8.9-second English clip on a 16 GB M1 MacBook Air. Live words and cleanup on, models ready. Excludes opening the mic, drawing the words and pasting into another app. A fresh model load took up to 21.4 seconds in these runs. <a href="https://github.com/stephansturges/Zeg/blob/main/Documentation/PERFORMANCE.md">See every run&nbsp;↗</a></p>
-        <noscript><p>Compact medians were 282 ms to first live word and 191 ms from stop to clean text.</p></noscript>
+        <p class="method"><span id="bench-name">Multilingual</span> · Median of eight real-time replays of the same 8.9-second English clip on a 16 GB M1 MacBook Air. Live words and cleanup on, models ready. Excludes opening the mic, drawing the words and pasting into another app. A fresh model load took up to 21.5 seconds in these runs. <a href="https://github.com/stephansturges/Zeg/blob/main/Documentation/PERFORMANCE.md">See every run&nbsp;↗</a></p>
+        <noscript><p>Compact medians were 278 ms to first live word and 158 ms from stop to clean text.</p></noscript>
       </div>
     </section>
 
@@ -148,23 +148,22 @@
         <div class="get">
           <img src="assets/zeg.svg" alt="" width="90" height="90" loading="lazy">
           <h2>Give your<br>fingers a <em>break.</em></h2>
-          <p>Apple silicon · macOS 14 or later<br>Preview 1 · 1.27 GB with all three models</p>
-          <a class="button" href="https://github.com/stephansturges/Zeg/releases/download/v0.1.0-preview.1/Zeg-0.1.0-preview.1-arm64.dmg"><svg class="icon" aria-hidden="true"><use href="#down"/></svg>Download the DMG</a>
-          <a class="under" href="https://github.com/stephansturges/Zeg/releases/tag/v0.1.0-preview.1">Release notes &amp; source <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+          <p>Apple silicon · macOS 14 or later<br>v0.1.0 · 1.27 GB with all three models</p>
+          <a class="button" href="https://github.com/stephansturges/Zeg/releases/download/v0.1.0/Zeg-0.1.0-arm64.dmg"><svg class="icon" aria-hidden="true"><use href="#down"/></svg>Download the DMG</a>
+          <a class="under" href="https://github.com/stephansturges/Zeg/releases/tag/v0.1.0">Release notes &amp; source <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
         </div>
         <div class="install-steps">
-          <h3>Installing the preview</h3>
-          <p>This build is ad hoc signed. It has no Developer ID signature or Apple notarization. macOS can’t verify the publisher. Only continue if you trust the source.</p>
+          <h3>Installing Zeg</h3>
+          <p>Both Zeg and the disk image are signed by Stephan Sturges and notarized by Apple.</p>
           <ol>
-            <li><strong>Verify the download.</strong> In Terminal, run the command below and compare the SHA-256 with the checksum on the <a href="https://github.com/stephansturges/Zeg/releases/tag/v0.1.0-preview.1">GitHub release</a>. Stop if they differ.
+            <li><strong>Verify the download.</strong> In Terminal, run the command below and compare the SHA-256 with the checksum on the <a href="https://github.com/stephansturges/Zeg/releases/tag/v0.1.0">GitHub release</a>. Stop if the checksums differ or macOS reports a signature problem.
               <details><summary>Show command and checksum</summary>
                 <p>Assuming the file is in Downloads, run</p>
-                <code>shasum -a 256 ~/Downloads/Zeg-0.1.0-preview.1-arm64.dmg</code>
+                <code>shasum -a 256 ~/Downloads/Zeg-0.1.0-arm64.dmg</code>
                 <p>Expected SHA-256</p>
-                <code>82932ff6c55b5518abcc3ad113e8771d3fe413391bb7505dd5258ffc51a11cc3</code>
+                <code>2ac613f3957d7f1a2bc83e3916e827f38e378459086bc7d6324866438b5fce4c</code>
               </details></li>
             <li><strong>Open the DMG.</strong> Drag Zeg to Applications, eject the disk image, then open Zeg from Applications. If you’re updating, quit your old copy first.</li>
-            <li><strong>If macOS can’t verify the developer,</strong> review <a href="https://support.apple.com/en-us/102445">Apple’s guidance</a>. If you trust this exact build, go to System Settings → Privacy &amp; Security → Open Anyway. Stop if macOS reports damage or malware.</li>
             <li><strong>Finish setup.</strong> Allow Microphone for recording and Accessibility for inserting text. Updating? Remove the old Zeg entry with <b>−</b> first, then use <b>+</b> to add Zeg from Applications and enable it. Try your shortcut in the setup field.</li>
           </ol>
         </div>
@@ -189,7 +188,7 @@
           <p>Audio and transcripts stay in memory while needed. Zeg has no cloud mode, telemetry, runtime downloads or saved history. Your destination app can store or share inserted text. Copy uses the system clipboard. Automatic clipboard fallback is off by default. <a href="https://github.com/stephansturges/Zeg/blob/main/Documentation/PRIVACY.md">Read the privacy notes</a>.</p>
         </details>
         <details><summary>What if I click away?</summary>
-          <p>When the result is ready, you have five seconds to copy it, then the bubble fades over three seconds. Hover to bring it back and keep it open. Moving away starts a fresh fade. Set your own countdown in Settings → Dictation. Once the bubble closes, Zeg forgets the result.</p>
+          <p>When the result is ready, you have five seconds to copy it, then the bubble fades over three seconds. Hover to bring it back and keep it open. Moving away starts a fresh fade. Choose 1–60 seconds in the Z menu under Preview cooldown, or in Settings → Dictation. Once the bubble closes, Zeg forgets the result.</p>
           <p>Check the destination before pasting to avoid duplicates. Zeg takes extra care with <a href="https://github.com/stephansturges/Zeg/blob/main/Documentation/USING.md#if-you-click-away">multiline text in terminals</a>.</p>
         </details>
         <details><summary>Is it actually free?</summary>
@@ -215,7 +214,7 @@
   <dialog aria-labelledby="demo-title">
     <div><h2 id="demo-title">Zeg in action</h2><button class="close" type="button" aria-label="Close demo"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button></div>
     <video src="assets/dictation.mp4" poster="assets/dictation.webp" controls playsinline muted preload="none" aria-describedby="demo-text"></video>
-    <p id="demo-text">A silent, 20-second recording. With live words on, the preview grows to three lines, pauses for cleanup and offers to copy the full transcript.</p>
+    <p id="demo-text">A silent, 17-second demo of Zeg’s actual bubble with scripted speech updates. The preview grows to three lines. A revised word glows orange before cleanup and the Copy transcription button appears.</p>
   </dialog>
 </body>
 </html>

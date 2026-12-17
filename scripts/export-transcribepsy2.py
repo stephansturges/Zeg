@@ -190,8 +190,9 @@ class Joint(nn.Module):
         best = tokens.argmax(-1)
         confidence = tokens.softmax(-1).gather(-1, best.unsqueeze(-1)).squeeze(-1)
         duration = out[:, :, :, 8203:].argmax(-1)
-        scores, ids = torch.topk(tokens, 64, dim=-1)
-        return best.int(), confidence, duration.int(), ids.int(), scores
+        # Automatic recognition needs only the greedy decision. Expose the
+        # existing FP16 scores so a script filter can rank them on demand.
+        return best.int(), confidence, duration.int(), tokens
 
 
 def export(module, inputs, outputs, quantize, folder, compiler):
@@ -270,8 +271,7 @@ def build(kind, root, out, compiler):
             ("token_id", i32),
             ("token_prob", f32),
             ("duration", i32),
-            ("top_k_ids", i32),
-            ("top_k_logits", f32),
+            ("scores", np.float16),
         ],
         False,
         out / "JointDecisionv3.mlmodelc",

@@ -4191,6 +4191,72 @@ void kernel_mul_mv_ext_q4x4_f32_impl(
 }
 
 
+// Greedy S1 output for a short speculative batch. Process all rows
+// together, even for 9-11 tokens. Preserve the four-lane FP32 dot order
+// of the regular Q6_K verifier and reduce eight scores per SIMD group.
+template <ushort N>
+kernel void zeg_verify_pick(
+        device const block_q6_K * w [[buffer(0)]],
+        device const float4x4 * x   [[buffer(1)]],
+        device float * out          [[buffer(2)]],
+        uint tid     [[thread_position_in_grid]],
+        ushort lane  [[thread_index_in_simdgroup]]) {
+    constexpr uint n = 151936;
+    const uint row = tid / 4;
+    const ushort slice = lane % 4;
+    float sum[N] = {};
+    for (ushort part = 0; part < 16; ++part) {
+        // The aligned halfwords in Q6_K carry two four-bit and
+        // four two-bit fields. Unpack four values at once.
+        const device block_q6_K & b = w[row*4 + (part >> 2)];
+        const ushort offset = (part & 2)*4;
+        const float d = float(b.d) * float(b.scales[4*(part & 3) + slice]);
+        const ushort shift = (part & 1)*4;
+        const device ushort * ql = (const device ushort *)(b.ql + offset*8 + 16*slice);
+        const device ushort * qh = (const device ushort *)(b.qh + offset*4 + 16*(slice & 1));
+        float4x4 weight;
+        FOR_UNROLL (ushort i = 0; i < 4; ++i) {
+            const uint lo = uint(ql[2*i]) | (uint(ql[2*i + 1]) << 16);
+            const uint hi = uint(qh[2*i]) | (uint(qh[2*i + 1]) << 16);
+            const uint bits = ((lo >> shift) & 0x0F0F0F0Fu)
+                            | (((hi >> (shift + (slice & 2))) & 0x03030303u) << 4);
+            weight[i] = (float4(as_type<uchar4>(bits)) - 32.f) * d;
+        }
+        FOR_UNROLL (ushort j = 0; j < N; ++j) {
+            const float4x4 v = x[j*64 + part*4 + slice];
+            sum[j] += dot(weight[0], v[0]) + dot(weight[1], v[1])
+                    + dot(weight[2], v[2]) + dot(weight[3], v[3]);
+        }
+    }
+    FOR_UNROLL (ushort j = 0; j < N; ++j) {
+        float score = sum[j];
+        score += simd_shuffle_down(score, 2);
+        score += simd_shuffle_down(score, 1);
+        uint id = row;
+        FOR_UNROLL (ushort bit = 2; bit < 5; ++bit) {
+            const ushort delta = 1 << bit;
+            const float other = simd_shuffle_down(score, delta);
+            const uint candidate = simd_shuffle_down(id, delta);
+            id = other > score ? candidate : id;
+            score = max(score, other);
+        }
+        if (lane == 0) {
+            out[j*n + row/8] = score;
+            out[j*n + row/8 + n/8] = float(id);
+        }
+    }
+}
+template [[host_name("zeg_verify_pick_2")]] kernel decltype(zeg_verify_pick<2>) zeg_verify_pick<2>;
+template [[host_name("zeg_verify_pick_3")]] kernel decltype(zeg_verify_pick<3>) zeg_verify_pick<3>;
+template [[host_name("zeg_verify_pick_4")]] kernel decltype(zeg_verify_pick<4>) zeg_verify_pick<4>;
+template [[host_name("zeg_verify_pick_5")]] kernel decltype(zeg_verify_pick<5>) zeg_verify_pick<5>;
+template [[host_name("zeg_verify_pick_6")]] kernel decltype(zeg_verify_pick<6>) zeg_verify_pick<6>;
+template [[host_name("zeg_verify_pick_7")]] kernel decltype(zeg_verify_pick<7>) zeg_verify_pick<7>;
+template [[host_name("zeg_verify_pick_8")]] kernel decltype(zeg_verify_pick<8>) zeg_verify_pick<8>;
+template [[host_name("zeg_verify_pick_9")]] kernel decltype(zeg_verify_pick<9>) zeg_verify_pick<9>;
+template [[host_name("zeg_verify_pick_10")]] kernel decltype(zeg_verify_pick<10>) zeg_verify_pick<10>;
+template [[host_name("zeg_verify_pick_11")]] kernel decltype(zeg_verify_pick<11>) zeg_verify_pick<11>;
+
 template <ushort N>
 kernel void zeg_verify_gate(
         constant ggml_metal_kargs_mul_mv_ext & args,
@@ -11559,7 +11625,7 @@ inline zeg_pairs zeg_unpack(device const block_q6_K & block, ushort col) {
     return result;
 }
 
-template <typename Block, ushort Features, ushort Tokens, bool Fuse, bool Packed = false>
+template <typename Block, ushort Features, ushort Tokens, bool Fuse, bool Packed = false, bool Greedy = false>
 inline void zeg_product_impl(
         constant uint4 & dim,
         device const Block * w,
@@ -11618,6 +11684,41 @@ inline void zeg_product_impl(
         }
     }
 
+    if (Greedy) {
+        // Each lane holds two successive tokens. Bits 1, 2 and 4 of
+        // the lane index select the eight vocabulary rows in a tile.
+        // Match vDSP_maxvi's first-index tie break, including across
+        // the two (or four) interleaved eight-row blocks.
+        const uint groups = outputs / (Width * 8);
+        FOR_UNROLL (ushort j = 0; j < Tokens; ++j) {
+            float2 best(acc[0][j].thread_elements()[0], acc[0][j].thread_elements()[1]);
+            ushort2 id(row);
+            FOR_UNROLL (ushort i = 1; i < Width; ++i) {
+                const float2 v(acc[i][j].thread_elements()[0], acc[i][j].thread_elements()[1]);
+                id = select(id, ushort2(row + 8*i), v > best);
+                best = max(best, v);
+            }
+            FOR_UNROLL (ushort k = 0; k < 3; ++k) {
+                const ushort distance = k == 0 ? 2 : (k == 1 ? 4 : 16);
+                const ushort2 other = simd_shuffle_down(id, distance);
+                const float2 v = simd_shuffle_down(best, distance);
+                id = select(id, other, (v > best) | ((v == best) & (other < id)));
+                best = max(best, v);
+            }
+            const uint t = token + j*8;
+            const uint at = t * outputs + group.x;
+            if (row == 0 && t < count) {
+                y[at] = best.x;
+                y[at + groups] = float(feature + id.x);
+            }
+            if (row == 0 && t + 1 < count) {
+                y[at + outputs] = best.y;
+                y[at + outputs + groups] = float(feature + id.y);
+            }
+        }
+        return;
+    }
+
     FOR_UNROLL (ushort i = 0; i < Width; ++i) {
         FOR_UNROLL (ushort j = 0; j < Tokens; ++j) {
             const uint t = token + j*8;
@@ -11642,7 +11743,7 @@ inline void zeg_product_impl(
     }
 }
 
-template <typename Block, ushort Features, ushort Tokens, bool Packed = false>
+template <typename Block, ushort Features, ushort Tokens, bool Packed = false, bool Greedy = false>
 kernel void zeg_product(
         constant uint4 & dim     [[buffer(0)]],
         device const Block * w  [[buffer(1)]],
@@ -11650,7 +11751,7 @@ kernel void zeg_product(
         device float * y        [[buffer(3)]],
         uint2 group             [[threadgroup_position_in_grid]],
         ushort lane             [[thread_index_in_simdgroup]]) {
-    zeg_product_impl<Block, Features, Tokens, false, Packed>(dim, w, x, y, w, group, lane);
+    zeg_product_impl<Block, Features, Tokens, false, Packed, Greedy>(dim, w, x, y, w, group, lane);
 }
 
 // The two halves of the tile share the same activations. Consume the gate
@@ -11685,6 +11786,12 @@ template [[host_name("zeg_head_24")]] kernel decltype(zeg_product<block_q6_K, 2,
 template [[host_name("zeg_head_32")]] kernel decltype(zeg_product<block_q6_K, 2, 4, true>) zeg_product<block_q6_K, 2, 4, true>;
 template [[host_name("zeg_head_40")]] kernel decltype(zeg_product<block_q6_K, 4, 5, true>) zeg_product<block_q6_K, 4, 5, true>;
 template [[host_name("zeg_head_48")]] kernel decltype(zeg_product<block_q6_K, 2, 6, true>) zeg_product<block_q6_K, 2, 6, true>;
+
+template [[host_name("zeg_pick_16")]] kernel decltype(zeg_product<block_q6_K, 2, 2, true, true>) zeg_product<block_q6_K, 2, 2, true, true>;
+template [[host_name("zeg_pick_24")]] kernel decltype(zeg_product<block_q6_K, 2, 3, true, true>) zeg_product<block_q6_K, 2, 3, true, true>;
+template [[host_name("zeg_pick_32")]] kernel decltype(zeg_product<block_q6_K, 2, 4, true, true>) zeg_product<block_q6_K, 2, 4, true, true>;
+template [[host_name("zeg_pick_40")]] kernel decltype(zeg_product<block_q6_K, 4, 5, true, true>) zeg_product<block_q6_K, 4, 5, true, true>;
+template [[host_name("zeg_pick_48")]] kernel decltype(zeg_product<block_q6_K, 2, 6, true, true>) zeg_product<block_q6_K, 2, 6, true, true>;
 
 template [[host_name("zeg_query_16")]] kernel decltype(zeg_product<block_q4_K, 2, 2, true>) zeg_product<block_q4_K, 2, 2, true>;
 template [[host_name("zeg_query_24")]] kernel decltype(zeg_product<block_q4_K, 2, 3, true>) zeg_product<block_q4_K, 2, 3, true>;

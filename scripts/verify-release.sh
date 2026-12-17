@@ -42,7 +42,18 @@ dmg="$1"
   exit 1
 }
 
+# Check the same Developer ID publisher signed both the disk and the app.
+publisher_team() {
+  local details
+  details="$(codesign -dvvv "$1" 2>&1)"
+  grep -q '^Authority=Developer ID Application: ' <<< "$details" || return 1
+  grep -q '^Timestamp=' <<< "$details" || return 1
+  sed -n 's/^TeamIdentifier=//p' <<< "$details"
+}
+
 codesign --verify --strict --verbose=2 "$dmg"
+dmg_team="$(publisher_team "$dmg")"
+[[ -n "$dmg_team" && "$dmg_team" != "not set" ]] || exit 1
 xcrun stapler validate "$dmg"
 spctl --assess --type open --context context:primary-signature --verbose=2 "$dmg"
 
@@ -93,7 +104,7 @@ for forbidden_key in SUFeedURL NSAppTransportSecurity; do
 done
 
 entitlements="$(mktemp "${TMPDIR:-/private/tmp}/zeg-entitlements.XXXXXX.plist")"
-codesign -d --entitlements :- "$app" > "$entitlements" 2>/dev/null
+codesign -d --entitlements - --xml "$app" > "$entitlements" 2>/dev/null
 if ! verify_exact_entitlements "$entitlements" "$expected_entitlements"; then
   printf 'error: signed entitlements differ from the reviewed microphone-only set\n' >&2
   rm -f "$entitlements"
@@ -101,9 +112,13 @@ if ! verify_exact_entitlements "$entitlements" "$expected_entitlements"; then
 fi
 rm -f "$entitlements"
 
-signature_details="$(codesign -dvvv "$app" 2>&1)"
-if [[ -n "$expected_team_id" ]] && ! grep -Fq "TeamIdentifier=$expected_team_id" <<< "$signature_details"; then
-  printf 'error: release team ID does not match APPLE_TEAM_ID\n' >&2
+app_team="$(publisher_team "$app")"
+if [[ "$app_team" != "$dmg_team" || ( -n "$expected_team_id" && "$app_team" != "$expected_team_id" ) ]]; then
+  printf 'error: app, disk image and expected signing teams must match\n' >&2
+  exit 1
+fi
+if ! codesign -dvvv "$app" 2>&1 | grep 'flags=.*runtime' >/dev/null; then
+  printf 'error: hardened runtime is missing\n' >&2
   exit 1
 fi
 "$repo_root/scripts/check-release-binary.sh" "$binary"
