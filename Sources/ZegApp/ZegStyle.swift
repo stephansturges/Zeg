@@ -25,15 +25,21 @@ extension Color {
 }
 
 extension View {
-    // Let AppKit own the title bar and its hit testing. A background applied
-    // just to the content view leaves a hole above it in a clear NSWindow.
-    @ViewBuilder func zegWindowBackground() -> some View {
+    // AppKit draws and hit-tests the title bar and toolbar. A glass
+    // container background can composite over that chrome on macOS.
+    func zegWindowBackground() -> some View {
+        contentShape(Rectangle())
+            .tint(Color.zegRecording)
+    }
+
+    // MenuBarExtra owns the outer mask and shadow. Use one edge-to-edge
+    // material, never a second rounded panel inside the system popover.
+    @ViewBuilder func zegMenuBackground() -> some View {
         if #available(macOS 26, *) {
-            containerBackground(for: .window) { WindowGlass() }
-        } else if #available(macOS 15, *) {
-            containerBackground(.regularMaterial, for: .window)
+            background { MenuGlass() }
+                .containerBackground(.clear, for: .window)
         } else {
-            background(.regularMaterial)
+            self
         }
     }
 
@@ -58,74 +64,40 @@ extension View {
 }
 
 @available(macOS 26, *)
-private struct WindowGlass: View {
-    @Environment(\.colorScheme) private var scheme
+private struct MenuGlass: View {
     @Environment(\.accessibilityReduceTransparency) private var opaque
     @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        let dark = scheme == .dark
-        let paper: Color = dark ? .zegGraphite : .zegWarmWhite
         Group {
             if opaque || contrast == .increased {
-                paper
+                Color(nsColor: .windowBackgroundColor)
             } else {
-                paper.opacity(dark ? 0.26 : 0.39)
-                    .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 16))
+                let dark = scheme == .dark
+                let shade: Color = dark ? .black : .zegWarmWhite
+                LinearGradient(
+                    colors: [shade.opacity(dark ? 0.44 : 0.65), shade.opacity(dark ? 0.56 : 0.78)],
+                    startPoint: .top, endPoint: .bottom
+                )
+                .glassEffect(.clear, in: Rectangle())
             }
         }
         .ignoresSafeArea()
-        // Glass does not provide an input region between controls on its
-        // own. Without this background macOS sends the wheel to the app below.
         .contentShape(Rectangle())
         .accessibilityHidden(true)
     }
 }
 
-/// Only the borderless menu and floating panel use a clear backing.
+/// The borderless floating panels own their glass outline and shadow.
 struct ZegSurface: View {
-    var material: NSVisualEffectView.Material = .popover
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceTransparency) private var opaque
     @Environment(\.colorSchemeContrast) private var contrast
 
     private var solid: Bool { opaque || contrast == .increased }
-    private var paper: Color { scheme == .dark ? .zegGraphite : .zegWarmWhite }
 
     var body: some View {
-        Group {
-            if material == .hudWindow {
-                bubble
-            } else if solid {
-                paper
-            } else if #available(macOS 26, *) {
-                paper.opacity(scheme == .dark ? 0.18 : 0.21)
-                    .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 22))
-                    .background(GlassWindowBacking())
-            } else {
-                Backdrop(material: material).overlay(paper.opacity(0.13))
-            }
-        }
-        // The menu owns its gaps. Only the floating transcript should
-        // leave hit testing to the controls and hover area above it.
-        .contentShape(RoundedRectangle(cornerRadius: 22))
-        .allowsHitTesting(material != .hudWindow)
-        .accessibilityHidden(true)
-    }
-
-    // The dictation panel already has a clear backing.
-    private struct GlassWindowBacking: NSViewRepresentable {
-        final class Backing: NSView {
-            override func viewDidMoveToWindow() {
-                super.viewDidMoveToWindow()
-                guard let window, !window.styleMask.contains(.titled) else { return }
-                window.isOpaque = false
-                window.backgroundColor = .clear
-            }
-        }
-
-        func makeNSView(context: Context) -> Backing { Backing() }
-        func updateNSView(_ view: Backing, context: Context) {}
+        bubble.allowsHitTesting(false).accessibilityHidden(true)
     }
 
     private var bubble: some View {
@@ -217,17 +189,30 @@ struct WaveformMark: Shape {
         return path
     }
 
-    @MainActor static let menuIcon: NSImage = {
-        let image = NSImage(size: NSSize(width: 19, height: 19), flipped: true) { rect in
+    @MainActor static let menuIcon = icon(active: false)
+    @MainActor static let toolbarIcon = icon(active: false, inset: 2)
+    @MainActor private static let activeIcon = icon(active: true)
+
+    @MainActor static func statusIcon(for state: SessionPresentationState) -> NSImage {
+        state == .idle ? menuIcon : activeIcon
+    }
+
+    @MainActor private static func icon(active: Bool, inset: CGFloat = 0) -> NSImage {
+        let image = NSImage(size: NSSize(width: active ? 25 : 19, height: 19), flipped: true) { bounds in
+            var rect = bounds
+            rect.size.width = 19
             guard let context = NSGraphicsContext.current?.cgContext else { return false }
-            context.addPath(WaveformMark().path(in: rect).cgPath)
+            context.addPath(WaveformMark().path(in: rect.insetBy(dx: inset, dy: inset)).cgPath)
             context.setFillColor(NSColor.black.cgColor)
             context.fillPath()
+            if active {
+                context.fillEllipse(in: CGRect(x: 20.5, y: 7.5, width: 4, height: 4))
+            }
             return true
         }
         image.isTemplate = true
         return image
-    }()
+    }
 }
 
 /// A static illustration for the welcome screen. No audio or idle timer.

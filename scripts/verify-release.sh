@@ -122,6 +122,14 @@ if ! codesign -dvvv "$app" 2>&1 | grep 'flags=.*runtime' >/dev/null; then
   exit 1
 fi
 "$repo_root/scripts/check-release-binary.sh" "$binary"
+helper="$app/Contents/Helpers/ZegSmart.app"
+[[ "$(publisher_team "$helper")" == "$app_team" ]] || {
+  printf 'error: Smart Mode helper signing team mismatch\n' >&2
+  exit 1
+}
+codesign --verify --strict "$helper"
+"$repo_root/scripts/check-release-binary.sh" "$helper/Contents/MacOS/ZegSmart"
+cmp "$helper/Contents/Resources/Metal/ggml-llama.metallib" "$app/Contents/Resources/Metal/ggml-llama.metallib"
 
 "$repo_root/scripts/verify-model-bundle.py" "$app/Contents/Resources/Models"
 "$repo_root/scripts/verify-metallib.py" "$app/Contents/Resources/Metal"

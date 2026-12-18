@@ -14,7 +14,8 @@ struct ZegApp: App {
         }
         let model = ZegFrontendModel()
         _model = State(initialValue: model)
-        CleanupTerminationRegistry.handler = { [weak model] in
+        AppLifecycle.onLaunch = { [weak model] in model?.applicationDidLaunch() }
+        AppLifecycle.onQuit = { [weak model] in
             model?.controller.deactivate()
             await model?.controller.shutdownCleanup()
         }
@@ -30,13 +31,7 @@ struct ZegApp: App {
         MenuBarExtra {
             MenuBarContentView(model: model)
         } label: {
-            Group {
-                if model.sessionState == .idle {
-                    Image(nsImage: WaveformMark.menuIcon)
-                } else {
-                    Image(systemName: model.sessionState.symbolName)
-                }
-            }
+            Image(nsImage: WaveformMark.statusIcon(for: model.sessionState))
             .accessibilityLabel("\(AppIdentity.name): \(model.sessionState.title)")
         }
         .menuBarExtraStyle(.window)
@@ -48,8 +43,9 @@ struct ZegApp: App {
 }
 
 @MainActor
-private enum CleanupTerminationRegistry {
-    static var handler: (@MainActor @Sendable () async -> Void)?
+private enum AppLifecycle {
+    static var onLaunch: (@MainActor () -> Void)?
+    static var onQuit: (@MainActor @Sendable () async -> Void)?
 }
 
 @MainActor
@@ -106,10 +102,12 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         NSApplication.shared.setActivationPolicy(.accessory)
+        AppLifecycle.onLaunch?()
+        AppLifecycle.onLaunch = nil
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        guard let handler = CleanupTerminationRegistry.handler else { return .terminateNow }
+        guard let handler = AppLifecycle.onQuit else { return .terminateNow }
         guard !terminationIsPending else { return .terminateLater }
         terminationIsPending = true
         Task { @MainActor in

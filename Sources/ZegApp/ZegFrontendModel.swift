@@ -4,6 +4,7 @@ import ApplicationServices
 import Foundation
 import Observation
 import ServiceManagement
+import struct SwiftUI.Binding
 import ZegCore
 
 enum PermissionPresentation: Equatable {
@@ -38,6 +39,46 @@ final class ZegFrontendModel {
     }
 
     let controller: DictationController
+    let smartEditor: SmartEditor?
+    private(set) var smartByDefault = false
+    var smartDefaultBinding: Binding<Bool> {
+        Binding(get: { self.smartByDefault }, set: self.setSmartByDefault)
+    }
+
+    func setSmartByDefault(_ enabled: Bool) {
+        guard !enabled || (smartEditor != nil && settings.liveTranscriptOverlayEnabled) else { return }
+        smartByDefault = enabled
+        controller.smartModeByDefault = enabled && !cleanupTrialIsActive
+        defaults.set(enabled, forKey: "Zeg.smartByDefault")
+    }
+    var smartDoubleTap = true {
+        didSet { defaults.set(smartDoubleTap, forKey: "Zeg.smartDoubleTap") }
+    }
+    var smartDoubleTapAvailable: Bool {
+        smartEditor != nil && settings.hotkey.isFn && !settings.hotkey.holdToTalk && settings.liveTranscriptOverlayEnabled
+    }
+
+    private func wireSmartEditor(_ editor: SmartEditor) {
+        let overlay = liveTranscriptOverlayController
+        overlay.onSmart = { [weak controller] in
+            guard let controller else { return }
+            controller.setSmartMode(!controller.smartModeRequested)
+        }
+        controller.onSmartModeChange = { [weak overlay] active in overlay?.setSmart(active) }
+        controller.onSmartRewrite = { transcript in
+            do {
+                let output = try await editor.edit(source: transcript.text)
+                return .draft(output.text, warning: output.warning)
+            } catch {
+                return .originalOnly((error as? SmartFailure ?? .unavailable).rawValue)
+            }
+        }
+        shortcutService?.fnRecordingID = { [weak self] in
+            guard let self, self.smartDoubleTap, self.smartDoubleTapAvailable else { return nil }
+            return self.controller.smartRecordingID
+        }
+        shortcutService?.armSmart = { [weak controller] in controller?.setSmartMode(true) == true }
+    }
 
     private(set) var availableMicrophones: [AudioInputDevice] = []
     private(set) var microphonePermission: PermissionPresentation = .notDetermined
@@ -63,18 +104,25 @@ final class ZegFrontendModel {
     private let liveTranscriptOverlayController: LiveTranscriptOverlayController
     private let currentBuildIdentity: String
     @ObservationIgnored private var accessRefreshTask: Task<Void, Never>?
+    @ObservationIgnored private var shortcutRetry: Task<Void, Never>?
+    @ObservationIgnored private var shortcutSetupReady = false
     @ObservationIgnored private weak var permissionWindow: NSWindow?
     private enum AccessRequest { case microphone, accessibility }
-    @ObservationIgnored private var cleanupTrialIsActive = false
+    @ObservationIgnored private var cleanupTrialIsActive = false {
+        didSet { controller.smartModeByDefault = smartByDefault && !cleanupTrialIsActive }
+    }
     @ObservationIgnored private var cleanupTrialCaptureIsArmed = false
 
     init(
         controller: DictationController? = nil,
         defaults: UserDefaults = .standard,
         audioCapture: AudioCaptureService = AudioCaptureService(),
-        currentBuildIdentity: String = AppBuildIdentity.current
+        currentBuildIdentity: String = AppBuildIdentity.current,
+        smartEditor: SmartEditor? = SmartEditor.bundled(),
+        overlay: LiveTranscriptOverlayController = LiveTranscriptOverlayController()
     ) {
         self.defaults = defaults
+        self.smartEditor = smartEditor
         self.audioCapture = audioCapture
         self.currentBuildIdentity = currentBuildIdentity
         let disclosureVersion = defaults.integer(forKey: CleanupDisclosure.defaultsKey)
@@ -85,7 +133,7 @@ final class ZegFrontendModel {
         verifiedCleanupModelURL = verifiedModelURL
         let startCuePlayer = DictationStartCuePlayer()
         self.startCuePlayer = startCuePlayer
-        let liveTranscriptOverlayController = LiveTranscriptOverlayController()
+        let liveTranscriptOverlayController = overlay
         liveTranscriptOverlayController.readLevel = { await audioCapture.inputLevel() }
         self.liveTranscriptOverlayController = liveTranscriptOverlayController
         let launchReason = LaunchPresentationPolicy.reason(
@@ -123,7 +171,7 @@ final class ZegFrontendModel {
                 settings: settings,
                 audioCapture: audioCapture,
                 hotkeyService: shortcut,
-                cleanupNormalizer: S1MiniNormalizer(),
+                cleanupNormalizer: (smartEditor?.client as (any TranscriptNormalizing)?) ?? S1MiniNormalizer(),
                 cleanupModelURL: verifiedModelURL,
                 cleanupDisclosureVersion: disclosureVersion
             )
@@ -142,11 +190,21 @@ final class ZegFrontendModel {
                 self.accessibilityPermission = .denied
             }
         }
+        if let smartEditor {
+            smartByDefault = self.controller.settings.liveTranscriptOverlayEnabled
+                && defaults.bool(forKey: "Zeg.smartByDefault")
+            smartDoubleTap = defaults.object(forKey: "Zeg.smartDoubleTap") as? Bool ?? true
+            wireSmartEditor(smartEditor)
+            self.controller.smartModeByDefault = smartByDefault
+        }
         self.controller.onStartCue = { [weak startCuePlayer] in
             await startCuePlayer?.play()
         }
         self.controller.onInputDeviceFallback = { [weak self] in
             self?.handleInputDeviceFallback()
+        }
+        liveTranscriptOverlayController.onStop = { [weak controller = self.controller] in
+            controller?.requestStop()
         }
         liveTranscriptOverlayController.onDismiss = { [weak controller = self.controller] in
             controller?.dismissOverlay()
@@ -154,10 +212,10 @@ final class ZegFrontendModel {
         liveTranscriptOverlayController.onHover = { [weak controller = self.controller] hovered in
             controller?.setOverlayHovered(hovered)
         }
-        liveTranscriptOverlayController.onCopy = { [weak controller = self.controller] in
+        liveTranscriptOverlayController.onCopy = { [weak controller = self.controller] original in
             guard let controller else { return false }
             do {
-                try controller.copyOverlayTranscript()
+                try controller.copyOverlayTranscript(original: original)
                 ApplicationPresentation.announceRecovery(.copied)
                 return true
             } catch {
@@ -192,13 +250,35 @@ final class ZegFrontendModel {
             )
         }
 
+        shortcutSetupReady = controller != nil
         refreshPermissionStatus()
-        if !self.settings.hotkey.isFn { retryShortcut() }
+        if shortcutSetupReady && !self.settings.hotkey.isFn { retryShortcut() }
         Task { await refreshMicrophones() }
         // A cold Core ML compilation can take seconds. Cleanup uses its
         // own serial queue and can prepare while speech is loading.
         Task { await self.controller.prepareEngine() }
         Task(priority: .utility) { await self.controller.prepareCleanupModelIfEffective() }
+    }
+
+    func applicationDidLaunch() {
+        // AppKit monitors registered before didFinishLaunching can be inert
+        // even though registration returned a non-nil token.
+        shortcutSetupReady = true
+        refreshPermissionStatus()
+        if !settings.hotkey.isFn { retryShortcut() }
+        if settings.hotkey.isFn && shortcutUnavailable { retryFnAfterLaunch() }
+    }
+
+    private func retryFnAfterLaunch() {
+        guard shortcutRetry == nil else { return }
+        shortcutRetry = Task { @MainActor [weak self] in
+            defer { self?.shortcutRetry = nil }
+            for delay in [250, 750, 2_000, 5_000, 10_000] {
+                do { try await Task.sleep(for: .milliseconds(delay)) } catch { return }
+                guard let self, self.settings.hotkey.isFn, self.shortcutUnavailable else { return }
+                self.refreshPermissionStatus()
+            }
+        }
     }
 
     var sessionState: SessionPresentationState {
@@ -368,6 +448,9 @@ final class ZegFrontendModel {
         cleanupTrialCaptureIsArmed = false
         cleanupTrialComparison = nil
         hasCompletedOnboarding = true
+        setEditingShortcut(false)
+        refreshPermissionStatus()
+        if settings.hotkey.isFn && shortcutUnavailable { retryFnAfterLaunch() }
         try? Self.persist(settings, to: defaults)
         defaults.set(true, forKey: DefaultsKey.completedOnboarding)
         defaults.set(currentBuildIdentity, forKey: DefaultsKey.completedOnboardingBuild)
@@ -550,9 +633,9 @@ final class ZegFrontendModel {
             if prior == .granted && accessibilityPermission != .granted {
                 controller.unregisterShortcuts()
             }
-            if prior != accessibilityPermission || accessibilityPermission != .granted {
-                retryShortcut()
-            }
+            // A trust transition is not guaranteed (in particular on an
+            // update). activate() is idempotent for a live registration.
+            retryShortcut()
         }
     }
 
@@ -569,6 +652,7 @@ final class ZegFrontendModel {
     }
 
     func retryShortcut() {
+        guard shortcutSetupReady else { return }
         if settings.hotkey.isFn {
             // Show the keyboard change and let a new user choose Option–
             // Space before claiming Globe, even if access is already granted.
@@ -589,6 +673,11 @@ final class ZegFrontendModel {
             shortcutFailure = (error as? GlobeKeyError)?.errorDescription
             // A fresh install can encounter an unavailable Globe action
             // or a launcher already registered on Option-Space.
+            if settings.hotkey.isFn, let failure = error as? GlobeKeyError,
+               failure == .accessibility || failure == .unavailable {
+                retryFnAfterLaunch()
+                return
+            }
             if onboardingLaunchReason == .firstInstall,
                defaults.data(forKey: DefaultsKey.appSettings) == nil {
                 var fallback = settings
@@ -637,14 +726,26 @@ final class ZegFrontendModel {
         apply(next)
     }
 
+    var stopInstruction: String {
+        if settings.hotkey.holdToTalk {
+            return "Release to insert."
+        }
+        return "Press again to insert."
+    }
+
+    var shortcutSummary: String {
+        if shortcutUnavailable { return shortcutInstructions }
+        let start = settings.hotkey.holdToTalk ? "Hold to speak." : "Press to start."
+        return "\(start) \(stopInstruction)"
+    }
+
     var shortcutInstructions: String {
         let shortcut = hotkeyDescriptor.displayName
         if shortcutUnavailable {
             return shortcutFailure ?? "\(shortcut) is unavailable. Quit the app using it and retry, or choose another shortcut."
         }
-        return settings.hotkey.holdToTalk
-            ? "Hold \(shortcut) while speaking. Release to insert."
-            : "Press \(shortcut) to start. Press it again to insert."
+        let start = settings.hotkey.holdToTalk ? "Hold \(shortcut) to speak." : "Press \(shortcut) to start."
+        return "\(start) \(stopInstruction)"
     }
 
     var sessionDetail: String {
@@ -711,11 +812,12 @@ final class ZegFrontendModel {
         var next = settings
         next.liveTranscriptOverlayEnabled = enabled
         apply(next)
+        if !settings.liveTranscriptOverlayEnabled && smartByDefault { setSmartByDefault(false) }
         // Progress itself doesn't change when visibility is switched off.
         // Drop the held line immediately, even during a long cleanup.
         if !settings.liveTranscriptOverlayEnabled, let overlay = controller.overlay {
             switch overlay {
-            case .progress, .inserting:
+            case .progress, .rewriting, .inserting:
                 liveTranscriptOverlayController.update(overlay, showsTranscript: false)
             default:
                 break

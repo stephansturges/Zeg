@@ -32,6 +32,7 @@ python3 scripts/verify-model.py \
 python3 scripts/verify-model.py \
   --manifest Models/s1-mini-gguf.json \
   --manifest-only
+python3 scripts/verify-model.py --manifest Models/SmartMode.json --manifest-only
 python3 scripts/verify-model-bundle.py --self-test
 python3 scripts/verify-metallib.py --self-test
 python3 scripts/check-attribution.py

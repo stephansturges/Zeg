@@ -42,7 +42,7 @@ public enum TranscriptionModel: String, CaseIterable, Codable, Identifiable, Sen
 }
 
 public struct AppSettings: Codable, Equatable, Sendable {
-    public static let copyDelayRange = 1...60
+    public static let copyDelayRange = 1...10
     public static let defaultCopyDelay = 5
     public var hotkey: HotkeyConfiguration
     /// An optional NSEvent button number (2 is middle click; 3+ are extra

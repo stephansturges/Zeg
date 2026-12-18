@@ -66,6 +66,7 @@ def main() -> int:
     manifests = {
         "multilingual": repo_root / "Models" / "TranscribePsy2-0.6B.json",
         "compact": repo_root / "Models" / "TranscribePsy2-250M-EU-sub.json",
+        "smart": repo_root / "Models" / "SmartMode.json",
         "s1": repo_root / "Models" / "s1-mini-gguf.json",
     }
     for manifest_path in manifests.values():
@@ -80,6 +81,7 @@ def main() -> int:
         )
     multilingual_manifest = json.loads(manifests["multilingual"].read_text(encoding="utf-8"))
     compact_manifest = json.loads(manifests["compact"].read_text(encoding="utf-8"))
+    smart_manifest = json.loads(manifests["smart"].read_text(encoding="utf-8"))
     s1_manifest = json.loads(manifests["s1"].read_text(encoding="utf-8"))
     if multilingual_manifest["revision"] != MULTILINGUAL_MODEL_REVISION:
         print("error: multilingual model revision changed unexpectedly", file=sys.stderr)
@@ -230,6 +232,19 @@ def main() -> int:
                 ],
             },
             {
+                "name": "Zeg Smart Mode LoRA for S1-mini by Superwhisper",
+                "SPDXID": "SPDXRef-Package-SmartMode",
+                "versionInfo": smart_manifest["revision"],
+                "downloadLocation": (
+                    f"https://huggingface.co/{smart_manifest['modelId']}/tree/{smart_manifest['revision']}"
+                ),
+                "filesAnalyzed": False,
+                "licenseConcluded": S1_LICENSE_EXPRESSION,
+                "licenseDeclared": S1_LICENSE_EXPRESSION,
+                "copyrightText": "NOASSERTION",
+                "checksums": [{"algorithm": "SHA256", "checksumValue": smart_manifest["files"][0]["sha256"]}],
+            },
+            {
                 "name": "Qwen3-0.6B",
                 "SPDXID": "SPDXRef-Package-Qwen3",
                 "versionInfo": QWEN_REVISION,
@@ -308,6 +323,16 @@ def main() -> int:
             {
                 "spdxElementId": "SPDXRef-Package-Zeg",
                 "relationshipType": "CONTAINS",
+                "relatedSpdxElement": "SPDXRef-Package-S1Mini",
+            },
+            {
+                "spdxElementId": "SPDXRef-Package-Zeg",
+                "relationshipType": "CONTAINS",
+                "relatedSpdxElement": "SPDXRef-Package-SmartMode",
+            },
+            {
+                "spdxElementId": "SPDXRef-Package-SmartMode",
+                "relationshipType": "DEPENDS_ON",
                 "relatedSpdxElement": "SPDXRef-Package-S1Mini",
             },
             {

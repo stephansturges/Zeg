@@ -74,6 +74,13 @@ public enum DictationProgress: Equatable, Sendable {
     case formattedTextReady(PendingInsertionReason)
 }
 
+/// Only the status crosses into the overlay. The controller owns the
+/// full transcripts until the result is dismissed or replaced.
+public enum SmartResultNotice: Equatable, Sendable {
+    case draft(warning: String?)
+    case originalOnly(String)
+}
+
 /// Display state only. The copyable value stays in the controller, even when
 /// the user has chosen to keep all transcript text off screen.
 public enum DictationOverlay: Equatable, Sendable {
@@ -82,7 +89,8 @@ public enum DictationOverlay: Equatable, Sendable {
     case preview(String)
     case progress(DictationProgress)
     case inserting
-    case finished(text: String?, issue: PendingInsertionReason?)
+    case rewriting
+    case finished(text: String?, issue: PendingInsertionReason?, smart: SmartResultNotice? = nil)
 }
 
 /// One monotonic clock drives both the visible countdown and removal of

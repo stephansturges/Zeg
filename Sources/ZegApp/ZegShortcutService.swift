@@ -6,6 +6,22 @@ import ZegCore
 /// modifier change, so listen only for flagsChanged while it is assigned.
 @MainActor
 final class ZegShortcutService: GlobalHotkeyRegistering {
+    var fnRecordingID: (() -> DictationSessionID?)?
+    var armSmart: (() -> Bool)?
+    private var fnStart: (session: DictationSessionID, time: TimeInterval)?
+
+    // The first Fn release starts the mic immediately. Only a second Fn
+    // release in the very same recording can upgrade it to Smart Mode.
+    func toggleFn(at time: TimeInterval, send: () -> Void) {
+        let before = fnRecordingID?()
+        let previous = fnStart
+        fnStart = nil
+        if let previous, before == previous.session, time > previous.time,
+           time - previous.time <= 0.38, armSmart?() == true { return }
+        send()
+        if before == nil, let started = fnRecordingID?() { fnStart = (started, time) }
+    }
+
     private let carbon = CarbonGlobalHotkeyService()
     private let globe: GlobeKeyAction
     private var globalMonitor: Any?
@@ -55,6 +71,7 @@ final class ZegShortcutService: GlobalHotkeyRegistering {
         resetGesture()
         holdToTalk = configuration.holdToTalk
         self.onEvent = onEvent
+        PrivacySafeLogger(category: "Shortcut").info(.fnShortcutReady)
     }
 
     func unregister() {
@@ -69,6 +86,7 @@ final class ZegShortcutService: GlobalHotkeyRegistering {
         globalMonitor = nil
         localMonitor = nil
         onEvent = nil
+        fnStart = nil
         globe.release()
     }
 
@@ -88,8 +106,11 @@ final class ZegShortcutService: GlobalHotkeyRegistering {
 
     private func flagsChanged(_ event: NSEvent) {
         guard !editingShortcut, onEvent != nil else { return }
-        let flags = event.modifierFlags
-        guard event.keyCode == HotkeyDescriptor.fn.keyCode else {
+        handleFlags(key: event.keyCode, flags: event.modifierFlags, time: event.timestamp)
+    }
+
+    func handleFlags(key: UInt16, flags: NSEvent.ModifierFlags, time: TimeInterval) {
+        guard key == HotkeyDescriptor.fn.keyCode else {
             keyCountAtPress = nil
             return
         }
@@ -110,10 +131,11 @@ final class ZegShortcutService: GlobalHotkeyRegistering {
                 }
             }
         } else {
-            let shouldToggle = !holdToTalk && alone && keyCountAtPress == keyCount
+            let tap = alone && keyCountAtPress == keyCount
+            let shouldToggle = !holdToTalk && tap
             let shouldRelease = holding
             resetGesture()
-            if shouldToggle { onEvent?(.toggle) }
+            if shouldToggle { toggleFn(at: time) { onEvent?(.toggle) } }
             if shouldRelease { onEvent?(.released) }
         }
     }

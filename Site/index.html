@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Zeg — Fast, offline dictation for Mac</title>
-  <meta name="description" content="You talk. Zeg types. Free, open-source dictation for Apple silicon Macs. One shortcut, up to 25 languages and optional English cleanup. Works offline.">
+  <meta name="description" content="You talk. Zeg types. Free, open-source dictation for Apple silicon Macs. Quick cleanup and Smart Mode edit your dictation locally in up to 25 languages. Works offline.">
   <meta name="theme-color" content="#f9f8f3">
   <meta name="color-scheme" content="light">
   <link rel="canonical" href="https://stephansturges.github.io/Zeg/">
   <meta property="og:url" content="https://stephansturges.github.io/Zeg/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Zeg — You talk. Zeg types.">
-  <meta property="og:description" content="Fast, local dictation for Apple silicon Macs. No accounts, no subscription, no Wi-Fi required.">
+  <meta property="og:description" content="Double-tap Fn to turn a ramble into a list or email. Dictation and Smart Mode run entirely on your Mac.">
   <meta property="og:image" content="https://stephansturges.github.io/Zeg/assets/social.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -20,8 +20,8 @@
   <link rel="icon" type="image/svg+xml" href="assets/zeg.svg">
   <link rel="preload" href="assets/fonts/inter-tight-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-tight-italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=8fd20c6b">
-  <script defer src="app.js?v=425b0b91"></script>
+  <link rel="stylesheet" href="style.css?v=70ee38e828">
+  <script defer src="app.js?v=1c19b584f1"></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to content</a>
@@ -36,7 +36,7 @@
 
   <header class="frame bar">
     <a class="brand" href="#top" aria-label="Zeg home"><img src="assets/zeg.svg" width="46" height="46" alt="">Zeg</a>
-    <nav aria-label="Main"><a href="#how">How it works</a><a href="#speed">Speed</a><a href="#install">Install</a></nav>
+    <nav aria-label="Main"><a href="#how">How it works</a><a href="#cleanup">Smart Mode</a><a href="#speed">Speed</a><a href="#install">Install</a></nav>
     <a class="github" href="https://github.com/stephansturges/Zeg">GitHub <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
   </header>
 
@@ -45,13 +45,13 @@
       <div class="pitch">
         <p class="label"><svg class="icon" aria-hidden="true"><use href="#volume"/></svg>Offline dictation for Mac</p>
         <h1 id="headline">You talk.<br>Zeg <em>types.</em></h1>
-        <p class="lead">Tap a key. Say what’s on your mind. Tap again.<br class="wide"> Zeg puts clean text at your cursor, all on your Mac.</p>
+        <p class="lead">Tap Fn to dictate. Double-tap for <a href="#cleanup">Smart Mode</a>.<br class="wide"> Turn a ramble into a list or email, all on your Mac.</p>
         <div class="actions">
-          <a class="button" href="https://github.com/stephansturges/Zeg/releases/download/v0.1.0/Zeg-0.1.0-arm64.dmg" aria-describedby="requirements"><svg class="icon" aria-hidden="true"><use href="#down"/></svg>Download for Mac</a>
+          <a class="button" href="https://github.com/stephansturges/Zeg/releases/download/v0.1.1/Zeg-0.1.1-arm64.dmg" aria-describedby="requirements"><svg class="icon" aria-hidden="true"><use href="#down"/></svg>Download for Mac</a>
           <a class="demo-link" href="assets/dictation.mp4"><span><svg class="icon" aria-hidden="true"><use href="#play"/></svg></span>Watch demo</a>
         </div>
-        <p class="requirements" id="requirements">Free · Apple silicon · macOS 14+ · 1.27 GB<br>
-          <a href="#speed">v0.1.0 · Build 14</a> · <a href="#install">Signed and notarized · Install guide</a></p>
+        <p class="requirements" id="requirements">Free · Apple silicon · macOS 14+ · 1.29 GB<br>
+          <a href="#cleanup">v0.1.1 · Build 23</a> · <a href="#install">Signed and notarized · Install guide</a></p>
       </div>
       <div class="hero-art">
         <svg class="sound" viewBox="0 0 850 320" aria-hidden="true"><use href="assets/sound.svg#sound"/></svg>
@@ -80,8 +80,8 @@
       <div class="walkthrough">
         <div class="desktop">
           <div class="screens">
-            <img id="menu-screen" src="assets/menu.png" width="700" height="1100" fetchpriority="low" alt="Zeg menu with Fn, microphone, Multilingual, Cleanup (English only), Show live words and a five-second Preview cooldown.">
-            <img id="setup-screen" src="assets/welcome.png" width="1080" height="1068" fetchpriority="low" alt="Zeg setup explaining the Fn shortcut, on-device speech recognition, privacy and where words go." hidden>
+            <img id="menu-screen" src="assets/menu.png?v=23" width="700" height="1104" fetchpriority="low" alt="Zeg menu with Fn, Compact speech recognition, Quick cleanup, Smart Mode, double-tap Fn, Show live words and a five-second preview slider.">
+            <img id="setup-screen" src="assets/welcome.png?v=23" width="1080" height="1068" fetchpriority="low" alt="Zeg setup explaining the Fn shortcut, on-device speech recognition, privacy and where words go." hidden>
           </div>
           <div class="switch screens-control" role="group" aria-label="View a Zeg screenshot" hidden>
             <button type="button" aria-controls="menu-screen" aria-pressed="true">Menu</button>
@@ -93,65 +93,84 @@
             <li><h3>Tap <kbd>fn</kbd> and talk.</h3>
               <p>Put the cursor where you want the words. Tap Fn, wait for the orange mic and speak. Turn on <strong>Show live words</strong> in the Z menu for a three-line preview. Revisions glow orange for a moment. It’s off by default to keep your words out of screen shares.</p></li>
             <li><h3>Tap again. Carry on.</h3>
-              <p>Zeg finishes the sentence and inserts it where you were typing. If you switched windows, hover over the bubble to keep it open and choose <strong>Copy transcription</strong>.</p></li>
+              <p>Tap Fn or click the orange mic to finish. Zeg inserts the result where you were typing. If you switched windows, hover over the bubble to keep it open and choose <strong>Copy transcription</strong>.</p></li>
             <li><h3>Lose the Wi-Fi.</h3>
-              <p>Both speech models and the English cleanup model come in the download. No login, no subscription and no saved dictation history. Even airplane mode is fair game.</p></li>
+              <p>Both speech models and the local editor come in the download. No login, no subscription and no saved dictation history. Even airplane mode is fair game.</p></li>
           </ol>
           <a class="under" href="https://github.com/stephansturges/Zeg/blob/main/Documentation/USING.md">Read the field guide <svg aria-hidden="true" class="icon"><use href="#out"/></svg></a>
         </div>
       </div>
     </section>
 
+    <section class="frame clean" id="cleanup" aria-labelledby="editor-heading">
+      <div class="label"><svg class="icon" aria-hidden="true"><use href="#volume"/></svg>New in 0.1.1 · Smart Mode</div>
+      <div class="intro">
+        <h2 id="editor-heading">You can change<br>your <em>mind.</em></h2>
+        <p>Correct a date mid-sentence. Dictate a packing list in one breath. Quick cleanup trims the hesitations. Smart Mode takes a little longer to edit the whole thought, right on your Mac.</p>
+      </div>
+      <div class="examples">
+        <div class="switch examples-control" role="group" aria-label="Compare a transcript in both modes" hidden>
+          <button type="button" aria-pressed="true" data-example="list">List</button>
+          <button type="button" aria-pressed="false" data-example="email">Email</button>
+          <button type="button" aria-pressed="false" data-example="french" lang="fr">Français</button>
+          <button type="button" aria-pressed="false" data-example="filler">Fillers</button>
+        </div>
+        <div class="comparison" aria-live="polite" aria-atomic="true">
+          <div class="raw"><p class="label">What Zeg heard</p><p id="raw">Make a list. One, pack the tent. Two, charge the torch. Three, find the map.</p></div>
+          <div class="sample">
+            <div class="quick"><p class="label"><kbd>fn</kbd> Quick cleanup</p><p id="quick">Make a list. One, pack the tent. Two, charge the torch. Three, find the map.</p></div>
+            <div class="result"><p class="label"><span><kbd>fn</kbd> <kbd>fn</kbd></span> Smart Mode</p><p id="edited">1. Pack the tent.
+2. Charge the torch.
+3. Find the map.</p></div>
+          </div>
+        </div>
+      </div>
+      <p class="fineprint">Same transcript, two real outputs from build 23. This demo uses saved examples and never opens your microphone.</p>
+      <div class="inside">
+        <div>
+          <h3>One tap or two?</h3>
+          <p>Tap Fn once for ordinary dictation. With Quick cleanup on, Zeg can trim “um” and repeated starts. It’s handy for short messages.</p>
+          <p>For a rewrite, enable <strong>Show live words</strong> in the Z menu. Double-tap Fn to start Smart Mode, or click the sparkles mid-ramble. You can make Smart Mode your default, too.</p>
+          <p>Tap Fn once to finish. Zeg inserts the result automatically. Check names and numbers. Right-click <strong>Copy transcription</strong> for the original.</p>
+        </div>
+        <div>
+          <h3>We trained the editor.</h3>
+          <p>We gave it <strong>168,960</strong> pairs of synthetic transcripts and edits in <strong>25 languages</strong>. The examples cover false starts, changed plans and rambling emails. We used zero user recordings.</p>
+          <p>We fine-tuned S1-mini by Superwhisper with a 20 MB adapter. Quick and Smart share one copy of the base model. Smart reads the original transcript and does its own edit. Everything ships in the DMG.</p>
+          <a class="under" href="https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA">See the model and results <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+        </div>
+      </div>
+    </section>
+
     <section class="speed" id="speed">
       <div class="frame">
-        <div class="label"><span class="dot"></span>Zeg 0.1.0 · Build 14 · M1</div>
+        <div class="label"><span class="dot"></span>Zeg 0.1.1 · Build 23 · M1</div>
         <h2>F<em>aaaaaa</em>st.</h2>
-        <p class="timing">Zeg starts transcribing as you speak. The wait after you stop includes final speech recognition and English cleanup. Your Wi‑Fi gets the day off.</p>
-        <table class="measure" aria-label="Build 14 median dictation times on an M1 MacBook Air">
+        <p class="timing">Zeg starts transcribing as you speak. The wait after you stop includes final speech recognition and Quick cleanup. Your Wi‑Fi gets the day off.</p>
+        <table class="measure" aria-label="Build 23 median dictation times on an M1 MacBook Air">
           <thead>
             <tr>
               <th scope="col">Speech model</th>
               <th scope="col">First live word <span>From audio start</span></th>
-              <th scope="col">Clean text <span>After you stop</span></th>
+              <th scope="col">Quick cleanup <span>After you stop</span></th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <th scope="row">Compact <span>8 languages</span></th>
-              <td><div class="ruler" aria-hidden="true" style="--ms: 278"></div>278 <small>ms</small></td>
-              <td><div class="ruler" aria-hidden="true" style="--ms: 158"></div>158 <small>ms</small></td>
+              <td><div class="ruler" aria-hidden="true" style="--ms: 280"></div>280 <small>ms</small></td>
+              <td><div class="ruler" aria-hidden="true" style="--ms: 195"></div>195 <small>ms</small></td>
             </tr>
             <tr>
               <th scope="row">Multilingual <span>25 languages</span></th>
-              <td><div class="ruler" aria-hidden="true" style="--ms: 320"></div>320 <small>ms</small></td>
-              <td><div class="ruler" aria-hidden="true" style="--ms: 177"></div>177 <small>ms</small></td>
+              <td><div class="ruler" aria-hidden="true" style="--ms: 323"></div>323 <small>ms</small></td>
+              <td><div class="ruler" aria-hidden="true" style="--ms: 261"></div>261 <small>ms</small></td>
             </tr>
           </tbody>
         </table>
-        <p class="method">Medians from eight real-time replays per model of the same 8.9-second English clip on a 16 GB M1 MacBook Air. The models were ready, with live words and English cleanup on. The timers exclude opening the mic, drawing the preview and pasting into another app. A fresh model load took up to 21.5 seconds. <a href="https://github.com/stephansturges/Zeg/blob/v0.1.0/Documentation/PERFORMANCE.md#build-14--all-16-runs">See all 16 runs&nbsp;↗</a></p>
-        <p class="timing cleanup-time"><strong>English cleanup alone</strong> took a third less time. In a separate test with the model warm, the median fell from 71.9&nbsp;ms per example in build&nbsp;13 to <a href="https://github.com/stephansturges/Zeg/blob/v0.1.0/Documentation/PERFORMANCE.md#what-changed-in-build-14">47.9&nbsp;ms in build&nbsp;14</a>.</p>
+        <p class="method">Medians from eight replays per speech model of the same 8.9-second English clip on a 16 GB M1 MacBook Air. Models were ready and live words were on. The timers exclude loading, opening the mic, drawing and pasting.</p>
+        <p class="timing cleanup-time"><strong>And Smart Mode?</strong> On the same clip, the median wait after stopping was 389&nbsp;ms with Compact and 408&nbsp;ms with Multilingual over four runs each. Longer rewrites take longer. <a href="https://github.com/stephansturges/Zeg/blob/v0.1.1/Documentation/PERFORMANCE.md#build-23">See all 24 runs&nbsp;↗</a></p>
       </div>
-    </section>
-
-    <section class="frame clean" id="cleanup">
-      <div class="label"><svg class="icon" aria-hidden="true"><use href="#volume"/></svg>Optional · English only</div>
-      <div class="intro">
-        <h2>Keep the thought.<br>Lose the <em>um.</em></h2>
-        <p>Local rules catch false starts and filler. S1-mini by Superwhisper helps with punctuation and phrasing. Start with “list” or “email” to give your words some structure.</p>
-      </div>
-      <div class="examples">
-        <div class="switch examples-control" role="group" aria-label="Cleanup example" hidden>
-          <button type="button" aria-pressed="true" data-example="filler">Fillers</button>
-          <button type="button" aria-pressed="false" data-example="list">List</button>
-          <button type="button" aria-pressed="false" data-example="email">Email</button>
-          <button type="button" aria-pressed="false" data-example="french" lang="fr">Français</button>
-        </div>
-        <div class="sample" aria-live="polite" aria-atomic="true">
-          <div class="raw"><p class="label">You say</p><p id="raw"><mark>Uhm,</mark> I think we should<mark>, er, ah, you know,</mark> switch back to Friday.</p></div>
-          <div class="result"><p class="label" id="output-label">Zeg types</p><p id="edited">I think we should switch back to Friday.</p></div>
-        </div>
-      </div>
-      <p class="fineprint">These are examples. Review important text before sending. Zeg skips cleanup and both spoken commands when it detects another language or is unsure. You can turn cleanup off in the Z menu.</p>
     </section>
 
     <section class="install" id="install">
@@ -159,20 +178,20 @@
         <div class="get">
           <img src="assets/zeg.svg" alt="" width="90" height="90" loading="lazy">
           <h2>Give your<br>fingers a <em>break.</em></h2>
-          <p>Apple silicon · macOS 14 or later<br>v0.1.0 · Build 14 · 1.27 GB with all three models</p>
-          <a class="button" href="https://github.com/stephansturges/Zeg/releases/download/v0.1.0/Zeg-0.1.0-arm64.dmg"><svg class="icon" aria-hidden="true"><use href="#down"/></svg>Download the DMG</a>
-          <a class="under" href="https://github.com/stephansturges/Zeg/releases/tag/v0.1.0">Release notes &amp; source <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+          <p>Apple silicon · macOS 14 or later<br>v0.1.1 · Build 23 · 1.29 GB with all models included</p>
+          <a class="button" href="https://github.com/stephansturges/Zeg/releases/download/v0.1.1/Zeg-0.1.1-arm64.dmg"><svg class="icon" aria-hidden="true"><use href="#down"/></svg>Download the DMG</a>
+          <a class="under" href="https://github.com/stephansturges/Zeg/releases/tag/v0.1.1">Release notes &amp; source <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
         </div>
         <div class="install-steps">
           <h3>Installing Zeg</h3>
           <p>Both Zeg and the disk image are signed by Stephan Sturges and notarized by Apple.</p>
           <ol>
-            <li><strong>Verify the download.</strong> In Terminal, run the command below and compare the SHA-256 with the checksum on the <a href="https://github.com/stephansturges/Zeg/releases/tag/v0.1.0">GitHub release</a>. Stop if the checksums differ or macOS reports a signature problem.
+            <li><strong>Verify the download.</strong> In Terminal, run the command below and compare the SHA-256 with the checksum on the <a href="https://github.com/stephansturges/Zeg/releases/tag/v0.1.1">GitHub release</a>. Stop if the checksums differ or macOS reports a signature problem.
               <details><summary>Show command and checksum</summary>
                 <p>Assuming the file is in Downloads, run</p>
-                <code>shasum -a 256 ~/Downloads/Zeg-0.1.0-arm64.dmg</code>
+                <code>shasum -a 256 ~/Downloads/Zeg-0.1.1-arm64.dmg</code>
                 <p>Expected SHA-256</p>
-                <code>2ac613f3957d7f1a2bc83e3916e827f38e378459086bc7d6324866438b5fce4c</code>
+                <code>c455762e7d92a710bf9d468e9a44a88e6a6a2f03754b97b3575dd414c3627fb2</code>
               </details></li>
             <li><strong>Open the DMG.</strong> Drag Zeg to Applications, eject the disk image, then open Zeg from Applications. If you’re updating, quit your old copy first.</li>
             <li><strong>Finish setup.</strong> Allow Microphone for recording and Accessibility for inserting text. Updating? Remove the old Zeg entry with <b>−</b> first, then use <b>+</b> to add Zeg from Applications and enable it. Try your shortcut in the setup field.</li>
@@ -189,18 +208,21 @@
         <details><summary>Which languages can I speak?</summary>
           <p>Pick a model from the Z menu and just start talking. <strong>Compact (250M)</strong> detects Dutch, English, French, German, Italian, Polish, Portuguese and Spanish.</p>
           <p><strong>Multilingual (0.6B)</strong> adds Bulgarian, Croatian, Czech, Danish, Estonian, Finnish, Greek, Hungarian, Latvian, Lithuanian, Maltese, Romanian, Russian, Slovak, Slovenian, Swedish and Ukrainian for 25 in total. Only one speech model loads at a time.</p>
-          <p>Both models transcribe. The extra cleanup, list and email features work in English only. Short or mixed phrases can be tricky to identify.</p>
+          <p>Quick cleanup can remove fillers in English, French, German and Dutch. English also gets AI help with punctuation and phrasing. Smart Mode was trained across all 25 languages. Quality varies, especially on short phrases and mixed languages.</p>
         </details>
         <details><summary>What about my emoji key?</summary>
           <p>Zeg uses Fn / Globe on a new install when available. It temporarily takes over the emoji action while it runs and restores it when you quit or switch shortcuts. Control–Command–Space still opens the emoji picker.</p>
           <p>If Fn is already busy, check the Z menu for your active shortcut. The fallback is Option–Space, then Control–Option–Space. You can also choose another shortcut or turn on hold-to-talk in Settings.</p>
         </details>
         <details><summary>Where do my words go?</summary>
-          <p>Audio and transcripts stay in memory while needed. Zeg has no cloud mode, telemetry, runtime downloads or saved history. Your destination app can store or share inserted text. Copy uses the system clipboard. Automatic clipboard fallback is off by default. <a href="https://github.com/stephansturges/Zeg/blob/main/Documentation/PRIVACY.md">Read the privacy notes</a>.</p>
+          <p>Audio and transcripts stay in memory while needed. Zeg has no cloud mode, telemetry, runtime downloads or saved history. Your destination app can store or share inserted text. Copy uses the system clipboard. Smart Mode uses one clipboard paste for multiline text in supported browsers and terminals, even when ordinary fallback is off. <a href="https://github.com/stephansturges/Zeg/blob/main/Documentation/PRIVACY.md">Read the privacy notes</a>.</p>
         </details>
         <details><summary>What if I click away?</summary>
-          <p>When the result is ready, you have five seconds to copy it, then the bubble fades over three seconds. Hover to bring it back and keep it open. Moving away starts a fresh fade. Choose 1–60 seconds in the Z menu under Preview cooldown, or in Settings → Dictation. Once the bubble closes, Zeg forgets the result.</p>
-          <p>Check the destination before pasting to avoid duplicates. Zeg takes extra care with <a href="https://github.com/stephansturges/Zeg/blob/main/Documentation/USING.md#if-you-click-away">multiline text in terminals</a>.</p>
+          <p>When the result is ready, you have five seconds to copy it, then the bubble fades over three seconds. Hover to bring it back and keep it open. Moving away starts a fresh fade. Choose 1–10 seconds in the Z menu under Preview cooldown, or in Settings → Dictation. Once the bubble closes, Zeg forgets the result.</p>
+          <p>Check the destination before pasting to avoid duplicates. Right-click <strong>Copy transcription</strong> after Smart Mode to copy the original words.</p>
+        </details>
+        <details><summary>Can I dictate into a terminal?</summary>
+          <p>Yes. Ordinary dictation joins paragraphs of prose into one line. <strong>Smart Mode pastes multiline text automatically when you stop. A shell may run those lines.</strong> Use a text editor first if you need to inspect them. <a href="https://github.com/stephansturges/Zeg/blob/main/Documentation/USING.md#dictating-in-a-terminal">Read about terminal insertion</a>.</p>
         </details>
         <details><summary>Is it actually free?</summary>
           <p>Yes. The cost is about 1.4 GB of disk space and the occasional strange look from someone who thinks you’re talking to them. The app is <a href="https://github.com/stephansturges/Zeg/blob/main/LICENSE">open source</a>. The <a href="https://github.com/stephansturges/Zeg/blob/main/THIRD_PARTY_NOTICES.md">models have their own licenses</a>.</p>

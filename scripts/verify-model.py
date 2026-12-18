@@ -40,6 +40,11 @@ APPROVED_MODELS = {
         "bundleRoot": "s1-mini-gguf",
         "allowedTopLevel": {"s1-mini-q4_k_m.gguf"},
     },
+    "MirilAI/Zeg-Smart-Mode-S1-mini-LoRA": {
+        "revision": "ff07f90afa6a51bd2536a5a839a8bafc6e59a0c0",
+        "bundleRoot": "SmartMode",
+        "allowedTopLevel": {"SmartEditor.gguf"},
+    },
 }
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 

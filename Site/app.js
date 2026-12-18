@@ -96,27 +96,34 @@ buttonGroup(".screens-control", button => {
   }
 })
 
+// Sample transcripts and the corresponding on-device outputs from Zeg 0.1.1.
 const raw = document.querySelector("#raw")
+const quick = document.querySelector("#quick")
 const edited = document.querySelector("#edited")
-const french = "Bonjour, je voudrais déplacer notre réunion à jeudi matin. Merci."
 const examples = {
-  french: [french, french],
-  filler: [raw.innerHTML, edited.textContent],
-  list: [
-    "<mark>List,</mark> buy fresh apples, make a phone call, pick up the dry cleaning, and book the train tickets.",
-    "- Buy fresh apples\n- Make a phone call\n- Pick up the dry cleaning\n- Book the train tickets"
-  ],
+  list: [raw.textContent, quick.textContent, edited.textContent],
   email: [
-    "<mark>Email.</mark> Hi Chris, can we move the meeting to Thursday morning? Thanks, Alex.",
-    "Hi Chris,\n\nCan we move the meeting to Thursday morning?\n\nThanks,\nAlex"
+    "Email. Hi Chris, can we move the meeting to Thursday morning? Thanks, Alex.",
+    "Hi Chris, can we move the meeting to Thursday morning? Thanks, Alex.",
+    "Hi Chris,\n\nCan we move the meeting to Thursday morning?\n\nThanks, Alex."
+  ],
+  french: [
+    "Bonjour Léa, on se retrouve jeudi, pardon, vendredi à la gare.",
+    "Bonjour Léa, on se retrouve jeudi, pardon, vendredi à la gare.",
+    "Bonjour Léa,\n\nOn se retrouve vendredi à la gare."
+  ],
+  filler: [
+    "Uhm, I think we should, er, ah, you know, switch back to Friday.",
+    "I think we should switch back to Friday.",
+    "I think we should switch back to Friday."
   ]
 }
 buttonGroup(".examples-control", button => {
-  const [before, after] = examples[button.dataset.example]
-  const keepFrench = button.dataset.example === "french"
-  document.querySelector("#output-label").textContent = keepFrench ? "Zeg keeps your wording" : "Zeg types"
-  raw.lang = edited.lang = keepFrench ? "fr" : "en"
-  raw.innerHTML = before
-  edited.textContent = after
-  if (!reducedMotion.matches) edited.animate([{ opacity: .25 }, { opacity: 1 }], 260)
+  const name = button.dataset.example
+  const lines = examples[name]
+  for (const [i, field] of [raw, quick, edited].entries()) {
+    field.lang = name === "french" ? "fr" : "en"
+    field.textContent = lines[i]
+    if (!reducedMotion.matches) field.animate([{ opacity: .25 }, { opacity: 1 }], 260)
+  }
 })

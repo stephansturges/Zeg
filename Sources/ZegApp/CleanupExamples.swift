@@ -15,31 +15,31 @@ enum CleanupExamples {
     static let all: [CleanupExample] = [
         CleanupExample(
             id: "ordinary",
-            title: "Ordinary semi-formal cleanup",
+            title: "Quick cleanup · English",
             original: "um I think we should probably send the report on Thursday",
-            cleaned: "I think we should send the report on Thursday.",
+            cleaned: "I think we should probably send the report on Thursday.",
             note: "Filler and punctuation are cleaned up without changing the meaning."
         ),
         CleanupExample(
             id: "list",
-            title: "A list command",
-            original: "list milk eggs and bread",
-            cleaned: "- Milk\n- Eggs\n- Bread",
-            note: "Only a new dictation whose first word is “list” selects list mode; the command is removed."
+            title: "Smart Mode · A list",
+            original: "Three things for tomorrow. First, call Zoe. Then check room 48. Finally, print the map.",
+            cleaned: "Tomorrow\n1. Call Zoe.\n2. Check room 48.\n3. Print the map.",
+            note: "Check each item and its deadline in the preview."
         ),
         CleanupExample(
             id: "email",
-            title: "An email command",
-            original: "email hi John I can meet next week all the best Stephen",
+            title: "Smart Mode · An email",
+            original: "Hi John, um, I can meet next week. All the best, Stephen.",
             cleaned: "Hi John,\n\nI can meet next week.\n\nAll the best,\nStephen",
-            note: "Only a new dictation whose first word is “email” selects email mode; the command is removed."
+            note: "Check the greeting and sign-off against Original."
         ),
         CleanupExample(
             id: "near-misses",
             title: "Later mentions stay ordinary",
             original: "In reference to the list Michael sent, my email is unchanged.",
             cleaned: "In reference to the list Michael sent, my email is unchanged.",
-            note: "“list” and “email” do nothing when they are not the first word."
+            note: "Quick cleanup keeps these words in the message."
         ),
     ]
 }
@@ -57,7 +57,7 @@ struct CleanupTrialComparison: Equatable, Sendable {
         case .email?:
             "Email mode selected. The “email” command is removed before insertion."
         case nil:
-            "Ordinary cleanup selected. No command word was removed."
+            selected == original ? "Zeg kept your original words." : "Compare the original with the inserted text."
         }
     }
 }

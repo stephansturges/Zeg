@@ -81,6 +81,14 @@ documentation, notices, provenance, and SBOM. The complete additional term is
 reproduced in the shipped license and as SPDX extracted licensing information;
 it is not represented as plain Apache-2.0.
 
+## Zeg Smart Mode adapter for S1-mini by Superwhisper
+
+Zeg contributors trained a separate rank-16 LoRA on synthetic dictations.
+It runs with the unmodified base GGUF. The [public adapter](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA/tree/ff07f90afa6a51bd2536a5a839a8bafc6e59a0c0)
+and [model lock](Models/SmartMode.json) identify the exact derivative.
+Retain the complete [S1-mini license and naming term](LICENSES/S1-mini-LICENSE.txt)
+and the Qwen attribution below.
+
 ## Qwen3-0.6B base model
 
 - Base model: `Qwen/Qwen3-0.6B`

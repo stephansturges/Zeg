@@ -39,7 +39,9 @@ manual and has no push or pull request trigger.
 
 ## Build the app
 
-Run these commands from a clone of the repository.
+Run these commands from the repository root or the unpacked source archive.
+Smart Mode is included. This path works without a Developer ID, Hugging Face
+login, model server or additional training.
 
 ```sh
 ./scripts/fetch-models.sh
@@ -48,8 +50,19 @@ Run these commands from a clone of the repository.
 open .build/distribution/Zeg.app
 ```
 
+The bundle script passes the selected macOS SDK to the linker and checks
+the version recorded in the executable. With Xcode 27.2, `xcrun vtool
+-show-build .build/distribution/Zeg.app/Contents/MacOS/Zeg` should report
+`minos 14.0` and `sdk 27.2`. These keep support for older Macs and let
+current macOS display its native controls.
+
 The fetch script obtains the pinned NeMo checkpoints, exports their
-verbatim speech graphs to Core ML and fetches the S1-mini GGUF. Allow
+verbatim speech graphs to Core ML and fetches both the S1-mini GGUF and
+the [Zeg Smart Mode LoRA](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA/tree/ff07f90afa6a51bd2536a5a839a8bafc6e59a0c0).
+[SmartMode.json](../Models/SmartMode.json) pins the adapter to an immutable
+revision, byte count and SHA-256. The helper uses the vendored runtime and
+loads the base GGUF once for Quick and Smart. The script signs both with local
+ad hoc signatures. Replacing the adapter changes what the editor does. Allow
 about 4.1 GB of downloads plus Python packages. Conversion uses an
 isolated Python 3.12 environment through `uv` and Apple's local Core ML
 compiler. Only the verified runtime assets go in the app. A complete
@@ -61,7 +74,7 @@ lists the compiler environment and expected sizes. The script rejects a
 changed checkpoint or output and leaves existing exports untouched.
 
 Existing verified inputs can be supplied with `MODEL_DIR`, `COMPACT_MODEL_DIR`,
-`S1_MODEL_DIR` and `S1_METALLIB`. The first three are directories and
+`S1_MODEL_DIR`, `SMART_MODEL_DIR` and `S1_METALLIB`. The first four are directories and
 the last is the full path to `ggml-llama.metallib`. They affect the build
 scripts only. `scripts/build-app-bundle.sh --help` lists the equivalent flags.
 For repeat builds use a fresh `--output` path or move the earlier app aside.
@@ -83,12 +96,19 @@ or choose another shortcut during setup.
 app=.build/distribution/Zeg.app
 codesign --verify --deep --strict --verbose=2 "$app"
 ./scripts/check-release-binary.sh "$app/Contents/MacOS/Zeg"
+./scripts/check-release-binary.sh "$app/Contents/Helpers/ZegSmart.app/Contents/MacOS/ZegSmart"
 ./scripts/verify-model-bundle.py "$app/Contents/Resources/Models"
 ./scripts/verify-metallib.py "$app/Contents/Resources/Metal"
 ./scripts/check-attribution.py --app "$app"
 ```
 
 ## Exercise the local models
+
+To check Smart Mode, enable live words, start dictation and click the
+sparkles in the bubble. Say “Meet at the south entrance. We’ll be here
+till six. Scratch the last sentence. We might leave early.” Stop and
+compare the draft with Original before deciding what to insert. See
+[Smart Mode](USING.md#smart-mode) for the controls.
 
 The speech checks use locally generated sample audio and deny network
 access to the test process. Run each with the corresponding model.

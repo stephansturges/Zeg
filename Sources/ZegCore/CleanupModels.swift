@@ -128,7 +128,6 @@ public enum S1MiniModelAsset {
 public enum CleanupIneffectiveReason: Equatable, Sendable {
     case disabled
     case disclosureRequired
-    case unsupportedLanguage
     case modelUnavailable
 }
 
@@ -149,18 +148,17 @@ public struct CleanupEnablement: Equatable, Sendable {
             reason = .disabled
         } else if disclosureVersion < CleanupDisclosure.requiredVersion {
             reason = .disclosureRequired
-        } else if settings.language != .automatic && settings.language != .english {
-            reason = .unsupportedLanguage
         } else if !modelAssetVerified {
             reason = .modelUnavailable
         } else {
             reason = nil
         }
         let effective = reason == nil
+        let commands = effective && settings.language.canUseEnglishEditor
         return CleanupEnablement(
             isEffective: effective,
-            listDirectiveEnabled: effective && settings.cleanup.listDirectiveEnabled,
-            emailDirectiveEnabled: effective && settings.cleanup.emailDirectiveEnabled,
+            listDirectiveEnabled: commands && settings.cleanup.listDirectiveEnabled,
+            emailDirectiveEnabled: commands && settings.cleanup.emailDirectiveEnabled,
             ineffectiveReason: reason
         )
     }

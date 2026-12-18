@@ -92,6 +92,8 @@ public extension LocalTranscriptionEngine {
 }
 
 public protocol TranscriptNormalizing: Sendable {
+    var sharesSmartModel: Bool { get }
+
     func prepare(
         modelURL: URL,
         selection: LlamaBackendSelection,
@@ -109,10 +111,25 @@ public protocol TranscriptNormalizing: Sendable {
     func unload() async
 }
 
+public extension TranscriptNormalizing {
+    var sharesSmartModel: Bool { false }
+}
+
 extension S1MiniNormalizer: TranscriptNormalizing {}
+
+public enum SmartDestination: Sendable {
+    case editor, terminal, browser
+
+    /// Stopping a Smart recording requests one formatted paste if needed.
+    /// This does not enable clipboard fallback for ordinary dictation or retries.
+    @MainActor public func needsFormattedPaste(_ text: String) -> Bool {
+        self != .editor && TextInsertionService.containsLineSeparator(text)
+    }
+}
 
 @MainActor
 public protocol TextInserting: AnyObject {
+    var smartDestination: SmartDestination { get }
     /// Called once when a recording is accepted. A pending result keeps
     /// its own destination even if another recording starts meanwhile.
     func capturingDestination() -> any TextInserting
@@ -130,6 +147,7 @@ public protocol TextInserting: AnyObject {
 }
 
 public extension TextInserting {
+    var smartDestination: SmartDestination { .editor }
     func capturingDestination() -> any TextInserting { self }
 
     func copyToClipboard(_ transcript: InsertableTranscript) throws {

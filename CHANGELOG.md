@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.1 · 18 December 2026
+
+[Download build 23 for Apple silicon](https://github.com/stephansturges/Zeg/releases/tag/v0.1.1).
+
+- Enable **Show live words** and double-tap Fn to start Smart Mode. You can also use the sparkles mid-recording or set Smart as your default.
+- Stop once to insert a finished rewrite. Hover to keep it around and right-click **Copy transcription** to recover the original. Check names, numbers, list entries and restarts.
+- Smart Mode uses a [20 MB adapter](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA) trained on synthetic dictation across 25 languages. It shares one local copy of S1-mini by Superwhisper with Quick cleanup.
+- Quick cleanup now trims common hesitations in French, German and Dutch as well as English. Use Smart Mode to format lists and emails.
+- Click the orange mic to stop, adjust the copy countdown from 1 to 10 seconds, and open the macOS Mic Mode picker from Settings.
+- Smart Mode pastes multiline text automatically in terminals and supported browsers. **A shell may execute pasted lines.**
+
 ## 0.1.0 · 17 December 2026
 
 [Download build 14 for Apple silicon](https://github.com/stephansturges/Zeg/releases/tag/v0.1.0).

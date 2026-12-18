@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "modelId": "MirilAI/Zeg-Smart-Mode-S1-mini-LoRA",
+  "revision": "ff07f90afa6a51bd2536a5a839a8bafc6e59a0c0",
+  "bundleRoot": "SmartMode",
+  "allowedTopLevel": [
+    "SmartEditor.gguf"
+  ],
+  "files": [
+    {
+      "path": "SmartEditor.gguf",
+      "size": 20212032,
+      "sha256": "aeda07fe8fb449a56d11ed9bd6ea902907675b493616a7cd791a54cb15df0a32"
+    }
+  ],
+  "totalSize": 20212032
+}

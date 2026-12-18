@@ -58,6 +58,9 @@ struct HotkeyRecorderView: View {
             }
         }
         .onDisappear(perform: stopRecording)
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in
+            if isRecording { stopRecording() }
+        }
         .onChange(of: hotkey) { _, _ in stopRecording() }
         .onChange(of: isRecording) { _, active in
             if !active { validationMessage = nil }

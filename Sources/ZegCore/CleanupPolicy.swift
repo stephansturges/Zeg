@@ -85,7 +85,7 @@ public struct CleanupPolicy: Sendable {
         // interactive budget. Plan local edits up front, never splice a
         // partially generated response into the original.
         guard inputTokens <= Limits.proseRequestCap else { return .localProse }
-        let sentences = EnglishProse.sentences(in: text)
+        let sentences = ProseLayout.sentences(in: text)
         guard !sentences.isEmpty else { return .fallback(.inputTooLong) }
 
         var chunks: [NormalizationChunk] = []

@@ -4,7 +4,7 @@ import ZegCore
 
 enum MenuBarLayoutPresentation {
     static let mainMenuMinimumHeight: CGFloat = 504
-    static let mainMenuIdealHeight: CGFloat = 550
+    static let mainMenuIdealHeight: CGFloat = 552
     static let mainMenuMaximumHeight: CGFloat = 670
 }
 
@@ -52,19 +52,6 @@ enum SessionPresentationState: Equatable, Sendable {
             "The selected text is being placed in the focused field."
         case let .error(message):
             message
-        }
-    }
-
-    var symbolName: String {
-        switch self {
-        case .idle:
-            "waveform"
-        case .listening:
-            "waveform.circle.fill"
-        case .starting, .finalizing, .cleaning, .inserting:
-            "ellipsis.circle.fill"
-        case .error:
-            "exclamationmark.triangle.fill"
         }
     }
 
@@ -153,20 +140,22 @@ extension ZegFrontendModel {
 }
 
 enum CleanupSettingsPresentation {
-    static let toggleTitle = "Cleanup (English only)"
-    static let languageDisclosure = "Cleanup and the “list” and “email” commands work only in English. Zeg skips them if it detects another language or is unsure."
+    static let toggleTitle = "Quick cleanup"
+    static let quickTitle = "Quick cleanup when Smart Mode is off"
+    static let quickDetail = "Removes fillers like “um” and “uh”"
+    static let smartDetail = "AI rewrites and organizes your text"
+    static let languageDisclosure = "Zeg removes common hesitations in English, French, German and Dutch. English also gets punctuation and style edits. Longer passages can get paragraph breaks in other languages."
+    static let smartDisclosure = "Smart Mode uses local AI to rewrite your words, even with Quick cleanup off. When you stop, Zeg inserts the finished text automatically."
 
     static func menuDetail(_ reason: CleanupIneffectiveReason?) -> String {
         switch reason {
         case .disclosureRequired: "Finish setup in Settings → Cleanup"
         case .modelUnavailable: "Cleanup model unavailable"
-        case .unsupportedLanguage: "Unavailable for this language"
-        case .disabled: "Keeps “list” and “email” as spoken"
-        case nil: "Required for “list” and “email”"
+        case .disabled, nil: quickDetail
         }
     }
 
-    static let lengthDisclosure = "Longer prose can still get paragraph breaks and simple filler removal when it exceeds the model’s limit. Long lists and emails skip formatting. If cleanup fails, the text is inserted unchanged, without any recognized command."
+    static let lengthDisclosure = "Long dictations can still get paragraph breaks and simple filler removal when they exceed the English model’s limit. If Zeg is unsure of the language, it keeps your words."
 
     static var modelPayloadSize: String {
         let bytes = Int64(S1MiniModelAsset.byteCount)
@@ -178,11 +167,9 @@ enum CleanupSettingsPresentation {
     static func ineffectiveReason(_ reason: CleanupIneffectiveReason?) -> String? {
         switch reason {
         case .disabled?:
-            "Cleanup is turned off."
+            "Quick cleanup is off. Ordinary dictation keeps your words as spoken."
         case .disclosureRequired?:
-            "Cleanup is off until the new model disclosure is completed."
-        case .unsupportedLanguage?:
-            "Cleanup currently runs only for English dictation."
+            "Finish setup to turn on Quick cleanup."
         case .modelUnavailable?:
             "The bundled S1-mini model is unavailable, so Zeg will use the original transcript."
         case nil:
@@ -192,7 +179,7 @@ enum CleanupSettingsPresentation {
 }
 
 enum PrivacySettingsPresentation {
-    static let localPreferences = "Shortcut and recording mode, selected microphone identifier, selected speech model, launch-at-login choice, live-preview choice, countdown duration, clipboard-fallback choice, cleanup choice/style, list/email prefix choices, and onboarding/disclosure completion."
+    static let localPreferences = "Shortcut and recording mode, selected microphone identifier, selected speech model, launch-at-login choice, live-preview choice, countdown duration, clipboard-fallback choice, cleanup choice/style, Smart Mode and double-tap preferences, saved list/email prefix choices from older builds, and onboarding/disclosure completion."
 }
 
 struct ThirdPartyLicensePresentation: Equatable {
@@ -204,7 +191,7 @@ struct ThirdPartyLicensePresentation: Equatable {
         ThirdPartyLicensePresentation(
             name: "S1-mini by Superwhisper",
             terms: "Apache-2.0 AND LicenseRef-S1-mini-Naming-Clause",
-            note: "Cleans up the final English transcript on your Mac."
+            note: "Edits English dictation and powers Smart Mode with a local adapter when installed."
         ),
         ThirdPartyLicensePresentation(
             name: "Qwen3-0.6B",
@@ -427,7 +414,7 @@ enum OnboardingStep: Int, CaseIterable {
     var title: String {
         switch self {
         case .privacy: "Dictate where you type"
-        case .cleanup: "English cleanup"
+        case .cleanup: "Quick cleanup"
         case .permissions: "Microphone and Accessibility"
         case .tryIt: "Try your shortcut"
         }

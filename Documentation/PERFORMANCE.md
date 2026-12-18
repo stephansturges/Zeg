@@ -1,5 +1,49 @@
 # How fast is Zeg?
 
+On an M1 MacBook Air, the median wait after stopping was **195 ms with Compact** and **261 ms with Multilingual** for Quick cleanup. The same recording took **389 ms** and **408 ms** respectively with Smart Mode. Longer rewrites take longer. These figures describe one recording on one Mac.
+
+## Build 23
+
+On 18 December 2026 we replayed an 8.898-second synthetic English picnic invitation at speaking speed on a 16 GB M1 MacBook Air. A release-mode harness used the 0.1.1 controller, both bundled speech models and the signed local editor. It checked the selected speech model, Metal backend and editing mode. Each session used four ordinary dictations with Quick cleanup on, then two Smart dictations. All 24 returned the same invitation. This clear example measures latency, not editing quality.
+
+| Speech model | First live word with Quick | Stop to Quick | Stop to Smart |
+| --- | ---: | ---: | ---: |
+| Compact | 280 ms | 195 ms | 389 ms |
+| Multilingual | 323 ms | 261 ms | 408 ms |
+
+Each figure is a rounded median. Live words were enabled. The first clock runs from opening replay capture to the first nonempty preview. The second runs from the simulated stop through final speech recognition and editing to idle with an in-memory destination. Neither measures opening a physical microphone, drawing the interface or pasting into another app. Model preparation took 0.84 to 28.58 seconds before timing started.
+
+The Mac also had other work running. We kept slow runs in the table. The older build 14 figures below used a different harness and workload on the Mac. The two sets cannot establish a speedup or a regression.
+
+| Model | Session | Run | Editor | First live word (ms) | Stop to text (ms) |
+| --- | ---: | ---: | --- | ---: | ---: |
+| Compact | 1 | 1 | Quick | 276.2 | 251.3 |
+| Compact | 1 | 2 | Quick | 281.6 | 138.8 |
+| Compact | 1 | 3 | Quick | 265.5 | 194.9 |
+| Compact | 1 | 4 | Quick | 281.6 | 229.8 |
+| Compact | 1 | 5 | Smart | 288.7 | 438.8 |
+| Compact | 1 | 6 | Smart | 284.3 | 326.0 |
+| Multilingual | 1 | 1 | Quick | 310.9 | 757.3 |
+| Multilingual | 1 | 2 | Quick | 387.0 | 371.6 |
+| Multilingual | 1 | 3 | Quick | 307.8 | 281.4 |
+| Multilingual | 1 | 4 | Quick | 311.1 | 240.3 |
+| Multilingual | 1 | 5 | Smart | 316.6 | 531.3 |
+| Multilingual | 1 | 6 | Smart | 318.8 | 282.3 |
+| Multilingual | 2 | 1 | Quick | 329.5 | 195.4 |
+| Multilingual | 2 | 2 | Quick | 324.3 | 193.4 |
+| Multilingual | 2 | 3 | Quick | 326.5 | 282.5 |
+| Multilingual | 2 | 4 | Quick | 320.8 | 240.6 |
+| Multilingual | 2 | 5 | Smart | 321.3 | 408.1 |
+| Multilingual | 2 | 6 | Smart | 321.8 | 408.6 |
+| Compact | 2 | 1 | Quick | 278.7 | 194.9 |
+| Compact | 2 | 2 | Quick | 287.9 | 220.5 |
+| Compact | 2 | 3 | Quick | 286.4 | 195.9 |
+| Compact | 2 | 4 | Quick | 274.0 | 175.8 |
+| Compact | 2 | 5 | Smart | 278.7 | 508.2 |
+| Compact | 2 | 6 | Smart | 286.0 | 340.0 |
+
+## Earlier measurements · 0.1.0
+
 On an M1 MacBook Air, the first live word arrived in about three tenths of a second. With the models ready, a short English recording took about two tenths of a second to finish after the stop gesture, including cleanup. These are replay measurements for **0.1.0 (build 14)**. They describe one clip on one machine.
 
 ## The clocks
@@ -33,7 +77,7 @@ On 17 December 2026 we replayed the same 8.898-second synthetic English recordin
 | Multilingual | 2 | 4 | 327.4 | 161.1 |
 | **Multilingual** | Both | **Median** | **319.70** | **177.25** |
 
-All 16 runs returned the same cleaned picnic invitation quoted below. The download page rounds medians to the nearest millisecond. Results on fresh processes varied, especially on Multilingual. [See the paired build comparisons](#how-much-faster-is-a-full-dictation).
+All 16 runs returned the same cleaned picnic invitation quoted below. Results on fresh processes varied, especially on Multilingual. [See the paired build comparisons](#how-much-faster-is-a-full-dictation).
 
 ## Preview 1 · build 9 for comparison
 

@@ -5,12 +5,13 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 app_name="Zeg"
 bundle_id="com.stephansturges.zeg"
-version="${VERSION:-0.1.0}"
-build_number="${BUILD_NUMBER:-1}"
+version="${VERSION:-0.1.1}"
+build_number="${BUILD_NUMBER:-23}"
 architecture="${ARCHITECTURE:-arm64}"
 model_dir="${MODEL_DIR:-$repo_root/.build/models/TranscribePsy2-0.6B}"
 compact_model_dir="${COMPACT_MODEL_DIR:-$repo_root/.build/models/TranscribePsy2-250M-EU-sub}"
 s1_model_dir="${S1_MODEL_DIR:-$repo_root/.build/models/s1-mini-gguf}"
+smart_model_dir="${SMART_MODEL_DIR:-$repo_root/.build/models/SmartMode}"
 metallib="${S1_METALLIB:-$repo_root/.build/s1-mini/Metal/ggml-llama.metallib}"
 output="${APP_OUTPUT:-$repo_root/.build/distribution/Zeg.app}"
 
@@ -19,11 +20,12 @@ usage() {
 Usage: scripts/build-app-bundle.sh [options]
 
 Options:
-  --version VERSION       Marketing version (default: VERSION or 0.1.0)
-  --build NUMBER          Integer build number (default: BUILD_NUMBER or 1)
+  --version VERSION       Marketing version (default: VERSION or 0.1.1)
+  --build NUMBER          Integer build number (default: BUILD_NUMBER or 23)
   --model-dir PATH        Verified model directory
   --compact-model-dir PATH  Verified Compact (250M) model directory
   --s1-model-dir PATH     Verified S1-mini GGUF directory
+  --smart-model-dir PATH  Verified Smart Mode LoRA directory
   --metallib PATH         Verified sealed llama.cpp Metal library
   --output PATH           New .app path; an existing path is never overwritten
   --architecture ARCH     Swift target architecture (default: arm64)
@@ -37,6 +39,7 @@ while [[ $# -gt 0 ]]; do
     --model-dir) model_dir="$2"; shift 2 ;;
     --compact-model-dir) compact_model_dir="$2"; shift 2 ;;
     --s1-model-dir) s1_model_dir="$2"; shift 2 ;;
+    --smart-model-dir) smart_model_dir="$2"; shift 2 ;;
     --metallib) metallib="$2"; shift 2 ;;
     --output) output="$2"; shift 2 ;;
     --architecture) architecture="$2"; shift 2 ;;
@@ -66,6 +69,7 @@ done
 "$repo_root/scripts/verify-model.py" \
   --manifest "$repo_root/Models/s1-mini-gguf.json" \
   "$s1_model_dir"
+"$repo_root/scripts/verify-model.py" --manifest "$repo_root/Models/SmartMode.json" "$smart_model_dir"
 "$repo_root/scripts/check-attribution.py"
 
 metallib_manifest="$repo_root/Vendor/LlamaLocal/METALLIB.json"
@@ -87,8 +91,14 @@ PY
 
 cd "$repo_root"
 swift package resolve
+# Swift Build can pass the macOS SDK as --sysroot alone. In that case
+# Clang may tag the executable with the deployment target as its SDK,
+# activating old AppKit visuals despite compiling SwiftUI with a new SDK.
+macos_sdk="$(xcrun --sdk macosx --show-sdk-path)"
+sdk_version="$(xcrun --sdk macosx --show-sdk-version)"
 # Keep this Mac's home directory out of the vendored C/C++ assertion strings.
 build_options=(--configuration release --arch "$architecture"
+  -Xswiftc -Xclang-linker -Xswiftc "-isysroot$macos_sdk"
   -Xcc "-ffile-prefix-map=$repo_root=." -Xcxx "-ffile-prefix-map=$repo_root=.")
 swift build "${build_options[@]}"
 bin_dir="$(swift build "${build_options[@]}" --show-bin-path)"
@@ -97,6 +107,11 @@ executable="$bin_dir/$app_name"
   printf 'error: release executable not found: %s\n' "$executable" >&2
   exit 1
 }
+linked_sdk="$(xcrun vtool -show-build "$executable" | awk '$1 == "sdk" {print $2}')"
+if [[ "${linked_sdk%.0}" != "${sdk_version%.0}" ]]; then
+  printf 'error: %s linked against SDK %s, expected %s\n' "$app_name" "$linked_sdk" "$sdk_version" >&2
+  exit 1
+fi
 
 output_parent="$(dirname "$output")"
 mkdir -p "$output_parent"
@@ -112,6 +127,7 @@ total = sum(
         "TranscribePsy2-0.6B.json",
         "TranscribePsy2-250M-EU-sub.json",
         "s1-mini-gguf.json",
+        "SmartMode.json",
     )
 )
 total += Path(sys.argv[2]).stat().st_size
@@ -173,6 +189,7 @@ file "$icon" | grep -Fq 'Mac OS X icon' || {
 }
 ditto "$icon" "$resources/Zeg.icns"
 /usr/libexec/PlistBuddy -c 'Add :CFBundleIconFile string Zeg' "$contents/Info.plist"
+chmod 644 "$contents/Info.plist" "$resources/Zeg.icns"
 
 ditto "$model_dir" "$resources/Models/TranscribePsy2-0.6B"
 compact_root="$resources/Models/TranscribePsy2-250M-EU-sub"
@@ -186,6 +203,8 @@ shared_vocabulary="$resources/Models/TranscribePsy2-0.6B/vocabulary.json"
 cmp "$shared_vocabulary" "$compact_model_dir/vocabulary.json"
 ln "$shared_vocabulary" "$compact_root/vocabulary.json"
 ditto "$s1_model_dir" "$resources/Models/s1-mini-gguf"
+ditto "$smart_model_dir" "$resources/Models/SmartMode"
+ditto "$repo_root/Models/SmartMode.json" "$resources/Models/Manifests/SmartMode.json"
 ditto "$repo_root/Models/TranscribePsy2-0.6B.json" \
   "$resources/Models/Manifests/TranscribePsy2-0.6B.json"
 ditto "$repo_root/Models/TranscribePsy2-250M-EU-sub.json" \
@@ -231,6 +250,8 @@ fi
 mv "$held_manifest" "$resources/Models/Manifests/s1-mini-gguf.json"
 "$repo_root/scripts/verify-model-bundle.py" "$resources/Models"
 "$repo_root/scripts/check-attribution.py" --app "$app"
+
+"$repo_root/scripts/build-smart-helper.sh" "$app" "$bin_dir/ZegSmart"
 
 # Seal the complete development bundle so LaunchServices can validate its
 # Info.plist and resources. This anonymous ad-hoc signature carries no trusted

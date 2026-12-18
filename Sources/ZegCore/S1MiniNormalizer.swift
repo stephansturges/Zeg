@@ -1,3 +1,4 @@
+import ZegSmartDecode
 import Dispatch
 import Foundation
 
@@ -63,7 +64,7 @@ final class S1MiniQueueState: @unchecked Sendable {
     private let policy: CleanupPolicy
     private let logger = PrivacySafeLogger(category: "Cleanup")
     private var outputCanonicalizer: (any CleanupOutputCanonicalizing)?
-    private var session: (any S1MiniRuntimeSession)?
+    fileprivate var session: (any S1MiniRuntimeSession)?
     private var modelURL: URL?
     private var sessionIsWarm = false
     private(set) var counters = CleanupResourceCounters()
@@ -144,6 +145,9 @@ final class S1MiniQueueState: @unchecked Sendable {
             )
         }
 
+        guard started < deadline else {
+            return .recover(policy.fallback(for: input, reason: .deadline), .deadline)
+        }
         do {
             return try execute(
                 input,
@@ -245,7 +249,7 @@ final class S1MiniQueueState: @unchecked Sendable {
         case .localProse:
             // A literal example shouldn't prevent a long dictation from
             // receiving the usual paragraph breaks.
-            let text = EnglishProse.paragraphs(repaired)
+            let text = ProseLayout.paragraphs(repaired)
             guard !cancellation.isCancelled else { return .cancelled(input.sessionID) }
             guard text != original, policy.outputTextIsSafe(text, source: original) else {
                 let reason: CleanupFallbackReason = preserveWording ? .invalidOutput : .inputTooLong
@@ -351,7 +355,7 @@ final class S1MiniQueueState: @unchecked Sendable {
             source: String(input.text)
         ).text ?? text
         let candidate = switch input.format {
-        case .proseGeneral: EnglishProse.paragraphs(numbered)
+        case .proseGeneral: ProseLayout.paragraphs(numbered)
         case .listGeneral: EnglishList.layout(numbered, source: input.text)
         case .proseEmail: numbered
         }
@@ -361,6 +365,15 @@ final class S1MiniQueueState: @unchecked Sendable {
             selected = candidate
         } else {
             selected = text
+        }
+        let original = String(input.text)
+        if TranscriptFidelity.missingFigure(in: selected, source: original) {
+            if let comparison = TranscriptFidelity.correctedComparison(original),
+               !TranscriptFidelity.missingFigure(in: comparison, source: original),
+               policy.outputTextIsSafe(comparison, source: original) {
+                return .insert(policy.cleaned(for: input, text: comparison))
+            }
+            return .recover(policy.fallback(for: input, reason: .invalidOutput), .invalidOutput)
         }
         return .insert(policy.cleaned(for: input, text: selected))
     }
@@ -591,5 +604,49 @@ public actor S1MiniNormalizer {
                 execute: deadlineItem
             )
         }
+    }
+}
+
+/// Confined to the helper's serial request loop. The adapter is attached only
+/// to the second context. The two contexts share one mapping of the base.
+package final class SharedEditorRuntime {
+    private let state = S1MiniQueueState(policy: CleanupPolicy()) { url, backend in
+        try LlamaModelSession(modelURL: url, backend: backend)
+    }
+    package let backend: LlamaBackend
+    private var smartContext: OpaquePointer? { (state.session as? LlamaModelSession)?.smartContext }
+    package var smartReady: Bool { smartContext != nil }
+
+    package init(modelURL: URL, adapter: URL) throws {
+        backend = try state.prepare(
+            modelURL: modelURL, requestedBackend: LlamaBackendSelection.production().selected,
+            warmUp: true, deadline: .now() + .seconds(30)
+        )
+        if backend == .metal, let session = state.session as? LlamaModelSession, let model = session.model {
+            let format = SmartMessage.Format.chatML
+            session.smartContext = zeg_smart_create(model, adapter.path, format.prefix, format.suffix)
+        }
+    }
+
+    package func unload() { state.unload() }
+
+    package func quick(_ text: String, format: CleanupFormat, style: CleanupStyling, deadline: UInt64) -> EditorReply {
+        let final = FinalTranscript(sessionID: DictationSessionID(), text: text)
+        let parse = DirectiveParse(source: final, directive: nil, format: format, payloadUTF8Offset: 0)
+        let result = state.normalize(
+            NormalizationInput(parse: parse), settings: CleanupSettings(styling: style),
+            cancellation: S1MiniCancellationToken(), started: .now(), deadline: DispatchTime(uptimeNanoseconds: deadline)
+        )
+        switch result {
+        case .insert(let value): return .insert(value.text)
+        case .recover(_, let reason): return .recover(reason)
+        case .cancelled: return .recover(.cancelled)
+        }
+    }
+
+    package func smart(_ text: String, emit: zeg_emit) -> Int32 {
+        guard let smartContext else { return 5 }
+        let prompt = SmartMessage(format: .chatML, transcript: text)
+        return text.withCString { zeg_smart_decode(smartContext, $0, text.utf8.count, prompt.limit, emit) }
     }
 }

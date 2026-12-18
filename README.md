@@ -1,14 +1,14 @@
 [![Zeg — You talk. Zeg types. Offline dictation for Mac.](Brand/Zeg.png)](https://stephansturges.github.io/Zeg/)
 
 <p align="center">
-  <strong><a href="https://github.com/stephansturges/Zeg/releases/download/v0.1.0/Zeg-0.1.0-arm64.dmg">↓ Download Zeg for Mac (.dmg)</a></strong>
+  <strong><a href="https://github.com/stephansturges/Zeg/releases/download/v0.1.1/Zeg-0.1.1-arm64.dmg">↓ Download Zeg for Mac (.dmg)</a></strong>
   &nbsp; · &nbsp; <a href="#install-zeg">Install guide</a>
   &nbsp; · &nbsp; <a href="https://stephansturges.github.io/Zeg/">Interactive demo</a>
-  &nbsp; · &nbsp; <a href="https://github.com/stephansturges/Zeg/releases/tag/v0.1.0">Release &amp; checksums</a>
+  &nbsp; · &nbsp; <a href="https://github.com/stephansturges/Zeg/releases/tag/v0.1.1">Release &amp; checksums</a>
 </p>
 <p align="center">
-  <strong>Free · Apple silicon · macOS 14+ · 1.27 GB</strong><br>
-  <sub>v0.1.0 · Build 14 · Signed with Developer ID and notarized by Apple.</sub>
+  <strong>Free · Apple silicon · macOS 14+ · 1.29 GB</strong><br>
+  <sub>v0.1.1 · Build 23 · Signed with Developer ID and notarized by Apple.</sub>
 </p>
 
 ## Yes, another dictation app.
@@ -23,32 +23,40 @@ There are roughly a thousand dictation apps for Mac. Three more launched while y
 
 **Clicked away?** Hover over the bubble to save it, even mid-fade. Choose **Copy transcription** to get the whole result, including paragraph breaks. The countdown defaults to five seconds, followed by a three-second fade. Once the bubble closes, Zeg forgets the text.
 
+**Prefer the mouse?** Choose **Start Dictation** in the Z menu. The orange microphone in the top-left of the bubble becomes **Stop dictation** when you hover. Click to finish. The small **×** discards your recording.
+
+**Want a rewrite?** Enable **Show live words** in the Z menu. Double-tap Fn to start [Smart Mode](Documentation/USING.md#smart-mode) or click the gray sparkles during a recording. The orange **Smart Mode on** label confirms the choice. Tap Fn to finish. Zeg rewrites locally and inserts the result automatically. You can also make **Smart Mode** your default. [Compare the two modes on real outputs](https://stephansturges.github.io/Zeg/#cleanup).
+
 ## Built to be faaaaaast.
 
-**Zeg 0.1.0 · Build 14.** In an English replay on our M1, the first word was ready for preview in about 0.3 seconds. The median wait for clean text after stopping was under 0.2 seconds with either model.
+**Zeg 0.1.1 · Build 23.** We replayed an English picnic invitation 24 times. We’re still waiting for the croissants.
 
-| Speech model | Audio starts → first preview | Stop → clean text |
-| --- | ---: | ---: |
-| Compact · 8 languages | **278 ms** | **158 ms** |
-| Multilingual · 25 languages | **320 ms** | **177 ms** |
+| Speech model | First live word with Quick | Stop → Quick cleanup | Stop → Smart Mode |
+| --- | ---: | ---: | ---: |
+| Compact · 8 languages | **280 ms** | **195 ms** | **389 ms** |
+| Multilingual · 25 languages | **323 ms** | **261 ms** | **408 ms** |
 
-Those are medians from eight real-time replays per model of the same 8.9-second English clip on a 16 GB M1 MacBook Air. Live words and English cleanup were on. The timers exclude model loading, opening the mic, drawing the preview and pasting into another app. A fresh model load took up to 21.5 seconds. [See all 16 runs](Documentation/PERFORMANCE.md#build-14--all-16-runs).
+These are medians on a 16 GB M1 MacBook Air with the models ready. We ran the same 8.9-second clip eight times per speech model with Quick cleanup and four with Smart Mode. The preview clock starts with the audio. The stop clock includes final speech recognition and editing. Both exclude model loading, microphone setup, drawing and pasting. [See the method and all 24 runs](Documentation/PERFORMANCE.md#build-23).
 
-**What got faster?** On that clip, the median wait after stopping fell from 172 to 158 ms for Compact and from 185 to 177 ms for Multilingual compared with build 13. In a separate benchmark, [English cleanup alone took a third less time, from 71.9 to 47.9 ms per example](Documentation/PERFORMANCE.md#what-changed-in-build-14). Same model, fewer trips to the GPU.
+Zeg converts incoming audio as you talk. On longer recordings, it can recognize completed sections early and check them against the final audio before reusing them. Core ML can use the Neural Engine for speech. Metal accelerates the local editor. Your internet connection gets the day off.
 
-Zeg converts incoming audio as you talk. On longer recordings, it can recognize completed sections early and check them against the final audio before reusing them. Core ML can use the Neural Engine for speech. Metal accelerates English cleanup. Your internet connection gets the day off.
-
-## A little less “um.”
+## A little less “um.” A lot more structure.
 
 > **You say** &nbsp; “Uhm, I think we should, er, ah, you know, switch back to Friday.”
 >
 > **Zeg types** &nbsp; “I think we should switch back to Friday.”
 
-Local rules catch repeated starts and hesitations. **S1-mini by Superwhisper** helps with phrasing and punctuation. The default writing style is `semi-formal`. A session-leading `list` turns errands into bullets. A session-leading `email` gives a message a greeting, body and sign-off. [Try the examples](https://stephansturges.github.io/Zeg/#cleanup).
+**Quick cleanup** runs only for ordinary dictation, then inserts the result directly. In English, local rules catch repeated starts and hesitations. **S1-mini by Superwhisper** helps with phrasing and punctuation. The default English style is `semi-formal`.
 
-**Cleanup and both spoken commands are English-only.** For French and other detected languages, or when unsure, Zeg keeps the original transcript. Disable all three with one switch in the menu. Always review important text.
+Quick cleanup can also remove common pauses and some repeated starts in French, German and Dutch. Other recognized languages can get paragraph breaks in long passages. In ordinary dictation, a session-leading `list` or session-leading `email` no longer switches formatting modes. Use Smart Mode for either format.
 
-[![Zeg’s menu with the model and English cleanup controls, next to its welcome screen.](Brand/Inside.png)](https://stephansturges.github.io/Zeg/#how)
+**Smart Mode** does its own multilingual cleanup, even with Quick cleanup off. It uses the same local S1-mini by Superwhisper weights with a [20 MB Zeg adapter](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA). We trained that adapter on **168,960 synthetic transcript and edit pairs across 25 languages**, with zero user recordings. Smart reads the original transcript once, including any spoken changes of plan. It can turn a breathless list into separate lines or give an email its greeting and sign-off. Check names, deadlines and corrections after insertion. Right-click **Copy transcription** for the original. Accuracy varies by language. Multiline Smart text uses one automatic clipboard paste in terminals and supported browsers. **A shell can run pasted lines.**
+
+<p align="center">
+  <a href="https://stephansturges.github.io/Zeg/#how"><img width="300" src="Site/assets/menu.png" alt="Zeg menu with Quick cleanup, Smart Mode and the preview slider."></a>
+  &nbsp;
+  <a href="https://stephansturges.github.io/Zeg/#how"><img width="468" src="Site/assets/welcome.png" alt="Zeg’s first-run guide to local dictation."></a>
+</p>
 
 - **Pick a model, then speak.** Compact (250M) detects Dutch, English, French, German, Italian, Polish, Portuguese and Spanish. Multilingual (0.6B) [covers 25 languages](https://stephansturges.github.io/Zeg/#faq). Both QVAC TranscribePsy2 models are bundled. Only the selected one loads.
 - **Your keyboard, your call.** Use Fn, choose a shortcut or turn on hold-to-talk. Enable **Show live words** to see the rolling preview. Earlier words briefly glow orange when Zeg revises them. It’s off by default for screen sharing.
@@ -56,11 +64,11 @@ Local rules catch repeated starts and hesitations. **S1-mini by Superwhisper** h
 
 ## Install Zeg
 
-1. **[Download the disk image](https://github.com/stephansturges/Zeg/releases/download/v0.1.0/Zeg-0.1.0-arm64.dmg)** for an Apple silicon Mac running macOS 14 or later. Zeg and its disk image are signed by Stephan Sturges and notarized by Apple.
-2. **Verify the file.** Run the command below in Terminal and compare the result with `SHA256SUMS` on the [release page](https://github.com/stephansturges/Zeg/releases/tag/v0.1.0). Stop if the checksums differ or macOS reports a problem with the signature. [More about verification](Documentation/VERIFY_RELEASE.md)
+1. **[Download the disk image](https://github.com/stephansturges/Zeg/releases/download/v0.1.1/Zeg-0.1.1-arm64.dmg)** for an Apple silicon Mac running macOS 14 or later. Zeg and its disk image are signed by Stephan Sturges and notarized by Apple.
+2. **Verify the file.** Run the command below in Terminal and compare the result with `SHA256SUMS` on the [release page](https://github.com/stephansturges/Zeg/releases/tag/v0.1.1). Stop if the checksums differ or macOS reports a problem with the signature. [More about verification](Documentation/VERIFY_RELEASE.md)
 
    ```sh
-   shasum -a 256 ~/Downloads/Zeg-0.1.0-arm64.dmg
+   shasum -a 256 ~/Downloads/Zeg-0.1.1-arm64.dmg
    ```
 
 3. **Open the DMG.** Quit any older Zeg first. Drag **Zeg** to **Applications**, eject the image and launch Zeg from Applications.
@@ -70,6 +78,10 @@ Local rules catch repeated starts and hesitations. **S1-mini by Superwhisper** h
 [Using Zeg](Documentation/USING.md) covers the Globe key and emoji picker, terminals, custom shortcuts, Copy and updating. Zeg has no automatic updater.
 
 ## Under the hood
+
+**Building it yourself?** The [build scripts](Documentation/BUILDING.md) fetch and verify the speech models, S1-mini by Superwhisper and the [Smart Mode fine-tune on Hugging Face](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA/tree/ff07f90afa6a51bd2536a5a839a8bafc6e59a0c0). No Hugging Face login or paid Apple account is needed for a local build. The model files stay on your Mac at runtime.
+
+**Got a different Mac?** We tuned and measured Zeg on a 16 GB M1 MacBook Air. Pull requests are welcome for [Smart Mode Metal kernels](Research/SmartMode/README.md#performance-work) and acceleration across other Apple silicon chips. Bring a before-and-after run on your hardware. We care about what happens to the words as much as the stopwatch.
 
 [Build from source](Documentation/BUILDING.md) · [Model provenance](Documentation/MODEL_PROVENANCE.md) · [Threat model](Documentation/THREAT_MODEL.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 

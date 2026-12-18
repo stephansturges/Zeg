@@ -54,6 +54,17 @@ enum OverlayPresentationPolicy {
 @Observable
 @MainActor
 private final class LiveTranscriptOverlayState {
+    var smartAvailable = false
+    var smartArmed = false
+    var smartResult: SmartResultNotice?
+    var hasOriginal: Bool {
+        if case .draft = smartResult { return true }
+        return false
+    }
+    var copyTitle: String {
+        if case .originalOnly = smartResult { return "Copy original" }
+        return "Copy transcription"
+    }
     var session = 0
     var text = ""
     var status = ""
@@ -84,8 +95,15 @@ final class LiveTranscriptOverlayController: NSObject {
     private var fadeTask: Task<Void, Never>?
     var readLevel: @MainActor () async -> Float? = { nil }
     var onDismiss: (() -> Void)?
-    var onCopy: (() -> Bool)?
+    var onStop: (() -> Void)?
+    var onCopy: ((_ original: Bool) -> Bool)?
     var onHover: ((Bool) -> Void)?
+
+    var onSmart: (() -> Void)? {
+        didSet { state.smartAvailable = onSmart != nil }
+    }
+
+    func setSmart(_ active: Bool) { state.smartArmed = active }
 
     override init() {
         panel = TranscriptPanel(size: LiveTranscriptOverlayPresentation.initialSize)
@@ -98,10 +116,15 @@ final class LiveTranscriptOverlayController: NSObject {
                 // Do not resize the window recursively in that pass.
                 Task { @MainActor [weak self] in self?.grow(to: count, session: session) }
             },
+            smart: { [weak self] in self?.onSmart?() },
+            stop: { [weak self] in
+                guard let self, self.state.isRecording else { return }
+                self.onStop?()
+            },
             dismiss: { [weak self] in self?.onDismiss?() },
-            copy: { [weak self] in
+            copy: { [weak self] original in
                 guard let self, self.state.canCopy else { return }
-                self.state.copySucceeded = self.onCopy?()
+                self.state.copySucceeded = self.onCopy?(original)
             }
         ))
         host.sizingOptions = []
@@ -144,6 +167,7 @@ final class LiveTranscriptOverlayController: NSObject {
         state.canCopy = false
         state.usesTranscriptLine = false
         state.issue = nil
+        state.smartResult = nil
         state.copySucceeded = nil
         guard let content else {
             setCountdown(nil)
@@ -198,13 +222,19 @@ final class LiveTranscriptOverlayController: NSObject {
             case .formattedTextReady:
                 displayText = "Text available in Zeg"
             }
+        case .rewriting:
+            state.isWorking = true
+            state.canCancel = true
+            state.usesTranscriptLine = holdPreview
+            displayText = "Smart cleanup…"
         case .inserting:
             state.isWorking = true
             state.usesTranscriptLine = holdPreview
             displayText = state.status.isEmpty ? "Finishing…" : state.status
-        case let .finished(text, issue):
+        case let .finished(text, issue, smart):
             state.canCopy = true
             state.issue = issue
+            state.smartResult = smart
             if issue == .insertionUncertain {
                 displayText = "Check before pasting"
                 state.statusDescription = "Check the destination before pasting to avoid a duplicate."
@@ -213,6 +243,12 @@ final class LiveTranscriptOverlayController: NSObject {
                 state.statusDescription = "Zeg couldn’t confirm the original field. Copy or retry in the Zeg menu."
             } else if issue != nil {
                 displayText = "Paste manually"
+            } else if case .originalOnly(let reason) = smart {
+                displayText = "No rewrite"
+                state.statusDescription = reason
+            } else if case .draft(let warning?) = smart {
+                displayText = warning.localizedCaseInsensitiveContains("number") ? "Check numbers" : "Check wording"
+                state.statusDescription = warning + " Right-click Copy transcription for the original."
             } else {
                 displayText = ""
             }
@@ -394,8 +430,9 @@ final class LiveTranscriptOverlayController: NSObject {
         let size = state.showsWords
             ? LiveTranscriptOverlayPresentation.initialSize
             : LiveTranscriptOverlayPresentation.compactSize
-        let height = targetHeight
-        let width = min(size.width, max(1, visibleFrame.width - 28))
+        let dimensions = CGSize(width: size.width, height: targetHeight)
+        let height = dimensions.height
+        let width = min(dimensions.width, max(1, visibleFrame.width - 28))
         panel.setFrame(NSRect(
             x: visibleFrame.maxX - width - 14,
             y: visibleFrame.maxY - height - 14,
@@ -465,7 +502,7 @@ private final class OverlayHost<Content: View>: NSHostingView<Content> {
     }
 }
 
-private struct OverlayCloseButton: View {
+struct OverlayCloseButton: View {
     let canCancel: Bool
     let dismiss: () -> Void
     @State private var hoveringClose = false
@@ -473,16 +510,137 @@ private struct OverlayCloseButton: View {
     var body: some View {
         Button(action: dismiss) {
             Image(systemName: "xmark")
-                .font(.system(size: 10, weight: .semibold))
-                .frame(width: 22, height: 22)
-                .background(.white.opacity(hoveringClose ? 0.16 : 0.07), in: Circle())
+                .font(.system(size: 9, weight: .bold))
+                .frame(width: 17, height: 17)
+                .background(Color.zegRecording.opacity(hoveringClose ? 0.25 : 0.08), in: Circle())
+                .frame(width: 23, height: 24)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .onHover { hoveringClose = $0 }
-        .foregroundStyle(.white.opacity(hoveringClose ? 1 : 0.9))
+        .foregroundStyle(Color.zegRecording)
         .accessibilityLabel(canCancel ? "Cancel dictation" : "Dismiss")
         .help(canCancel ? "Cancel without inserting" : "Dismiss")
+    }
+}
+
+/// The panel never becomes key. Keep the two expanding controls responsive
+/// while the insertion target owns focus, including during a width change.
+private struct RecordingHoverArea: NSViewRepresentable {
+    @Binding var hovered: Bool
+
+    final class Area: NSView {
+        var update: ((Bool) -> Void)?
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+        override func mouseEntered(with event: NSEvent) { update?(true) }
+        override func mouseExited(with event: NSEvent) { update?(false) }
+    }
+
+    func makeNSView(context: Context) -> Area {
+        let view = Area()
+        view.addTrackingArea(NSTrackingArea(
+            rect: .zero, options: [.activeAlways, .inVisibleRect, .mouseEnteredAndExited],
+            owner: view, userInfo: nil
+        ))
+        return view
+    }
+
+    func updateNSView(_ view: Area, context: Context) {
+        view.update = { hovered = $0 }
+    }
+}
+
+/// Run an opacity animation on the button label only. Redrawing the
+/// waveform or transcript on each tick would compete with recognition.
+private struct RecordingPulse: ViewModifier {
+    let active: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorSchemeContrast) private var contrast
+    @State private var dimmed = false
+
+    func body(content: Content) -> some View {
+        let animate = active && !reduceMotion && contrast != .increased
+        content
+            .opacity(dimmed ? 0.74 : 1)
+            .onChange(of: animate, initial: true) { _, enabled in
+                withAnimation(enabled
+                    ? .easeInOut(duration: 1.65).repeatForever(autoreverses: true)
+                    : .linear(duration: reduceMotion ? 0 : 0.12)) {
+                    dimmed = enabled
+                }
+            }
+    }
+}
+
+private struct MicrophoneStop: View {
+    let stop: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var hovered = false
+
+    var body: some View {
+        Button(action: stop) {
+            HStack(spacing: 5) {
+                Image(systemName: hovered ? "stop.fill" : "mic.fill")
+                    .font(.system(size: hovered ? 9 : 12, weight: .semibold))
+                    .frame(width: 12)
+                if hovered {
+                    Text("Stop dictation")
+                        .font(.system(size: 10.5, weight: .semibold))
+                        .transition(.opacity)
+                }
+            }
+            .padding(.horizontal, hovered ? 8 : 4.5)
+            .frame(height: 21)
+            .foregroundStyle(hovered ? Color.zegGraphite : Color.zegRecording)
+            .background(Color.zegRecording.opacity(hovered ? 1 : 0.10), in: Capsule())
+            .fixedSize()
+            .modifier(RecordingPulse(active: !hovered))
+            .frame(minWidth: 23, minHeight: 24)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .background(RecordingHoverArea(hovered: $hovered))
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.16), value: hovered)
+        .help("Stop dictation and transcribe")
+        .accessibilityLabel("Stop dictation")
+        .accessibilityHint("Finish recording and transcribe the audio")
+    }
+}
+
+private struct SmartSwitch: View {
+    let active: Bool
+    let toggle: () -> Void
+    @State private var hovered = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let expanded = active || hovered
+        Button(action: toggle) {
+            HStack(spacing: 4) {
+                if expanded {
+                    Text(active ? "Smart Mode on" : "Activate Smart Mode")
+                        .transition(.opacity)
+                }
+                Image(systemName: "sparkles")
+                    .frame(width: 13)
+            }
+            .font(.system(size: 10.5, weight: .semibold))
+            .padding(.horizontal, expanded ? 8 : 2)
+            .frame(height: expanded ? 21 : 17)
+            .foregroundStyle(active ? Color.zegGraphite : Color(white: hovered ? 0.97 : 0.80))
+            .background(active ? Color.zegRecording : Color.gray.opacity(hovered ? 0.37 : 0.24), in: Capsule())
+            .fixedSize()
+            .modifier(RecordingPulse(active: active && !hovered))
+            .frame(minWidth: 23, minHeight: 24)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .background(RecordingHoverArea(hovered: $hovered))
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.18), value: expanded)
+        .help(active ? "Turn off Smart Mode for this recording" : "Activate Smart Mode")
+        .accessibilityLabel("Smart Mode for this recording")
+        .accessibilityValue(active ? "On" : "Off")
+        .accessibilityHint(active ? "Return to ordinary dictation" : "Activate Smart Mode")
     }
 }
 
@@ -523,7 +681,7 @@ private struct ModelSwitchNotice: View {
         .padding(.leading, 14)
         .padding(.trailing, 10)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(ZegSurface(material: .hudWindow))
+        .background(ZegSurface())
         .padding(2)
     }
 
@@ -561,20 +719,19 @@ private struct LiveTranscriptOverlayView: View {
     let state: LiveTranscriptOverlayState
     let readLevel: @MainActor () async -> Float?
     let rowsChanged: (Int, Int) -> Void
+    let smart: () -> Void
+    let stop: () -> Void
     let dismiss: () -> Void
-    let copy: () -> Void
+    let copy: (Bool) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var hoveringCopy = false
 
     var body: some View {
         let session = state.session
-        HStack(spacing: 8) {
+        return HStack(spacing: 6) {
             if state.isRecording || state.hasFooter {
                 if state.isRecording {
-                    Image(systemName: "mic.fill")
-                        .foregroundStyle(Color.zegRecording)
-                        .accessibilityLabel("Microphone active")
-                        .frame(width: 15)
+                    MicrophoneStop(stop: stop)
                 } else {
                     Color.clear.frame(width: 15, height: 1)
                 }
@@ -582,6 +739,9 @@ private struct LiveTranscriptOverlayView: View {
                 InputTrace(readLevel: readLevel, reduceMotion: reduceMotion, recording: state.isRecording)
                     .frame(height: 13)
                     .opacity(state.isRecording ? 1 : 0.48)
+                if state.isRecording && state.showsWords && state.smartAvailable {
+                    SmartSwitch(active: state.smartArmed, toggle: smart)
+                }
             } else {
                 footer
             }
@@ -625,14 +785,14 @@ private struct LiveTranscriptOverlayView: View {
             }
         }
         .foregroundStyle(Color.white)
-        .background(ZegSurface(material: .hudWindow))
+        .background(ZegSurface())
         .padding(2)
     }
 
     private var footer: some View {
         HStack(spacing: 8) {
             if state.canCopy {
-                if state.issue != nil, state.copySucceeded != true {
+                if !state.status.isEmpty, state.copySucceeded != true {
                     Image(systemName: "exclamationmark.circle")
                         .foregroundStyle(Color.zegRecording)
                         .accessibilityLabel(state.statusDescription ?? state.status)
@@ -668,11 +828,11 @@ private struct LiveTranscriptOverlayView: View {
     }
 
     private var copyButton: some View {
-        Button(action: copy) {
+        Button(action: { copy(false) }) {
             HStack(spacing: 4) {
                 Image(systemName: state.copySucceeded == true ? "checkmark" : "doc.on.doc")
                 Text(state.copySucceeded == true ? "Copied" :
-                        state.copySucceeded == false ? "Retry copy" : "Copy transcription")
+                        state.copySucceeded == false ? "Retry copy" : state.copyTitle)
             }
             .font(.system(size: 10.5, weight: .semibold))
             .frame(width: 138, height: 24)
@@ -682,8 +842,13 @@ private struct LiveTranscriptOverlayView: View {
         }
         .buttonStyle(.plain)
         .onHover { hoveringCopy = $0 }
-        .accessibilityLabel("Copy transcription")
-        .help("Copy the full text, including line breaks")
+        .accessibilityLabel(state.copyTitle)
+        .help(state.hasOriginal ? "Copy the rewrite. Right-click for the original." : "Copy the full text, including line breaks")
+        .contextMenu {
+            if state.hasOriginal {
+                Button("Copy original") { copy(true) }
+            }
+        }
     }
 }
 
@@ -754,7 +919,7 @@ private struct PulsingStatus: View {
     }
 }
 
-private struct ResultRing: View {
+struct ResultRing: View {
     let timer: ResultCountdown?
     let reduceMotion: Bool
 
@@ -766,7 +931,7 @@ private struct ResultRing: View {
             ZStack {
                 Circle().stroke(.white.opacity(0.18), lineWidth: 1.4)
                 Circle().trim(from: 0, to: fill)
-                    .stroke(.white.opacity(0.80), style: StrokeStyle(lineWidth: 1.4, lineCap: .round))
+                    .stroke(Color.zegRecording, style: StrokeStyle(lineWidth: 1.4, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                 if timer == nil {
                     Image(systemName: "pause.fill").font(.system(size: 7))

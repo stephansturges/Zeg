@@ -47,6 +47,13 @@ grep -Fq '19600a485baa4998812e4654b70d2bab8f2c9949' \
   exit 1
 }
 
+for required in Models/SmartMode.json Research/SmartMode/AdapterWorker.cpp scripts/build-smart-helper.sh; do
+  git -C "$repo_root" cat-file -e "$source_revision:$required" || {
+    printf 'error: missing Smart Mode build input: %s\n' "$required" >&2
+    exit 1
+  }
+done
+
 mkdir -p "$(dirname "$output")"
 git -C "$repo_root" archive \
   --format=tar.gz \

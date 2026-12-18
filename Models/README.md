@@ -5,6 +5,7 @@
 | [TranscribePsy2-250M-EU-sub](TranscribePsy2-250M-EU-sub.json) | `c3f5ba66eac916473f9ca74b22cacfc292382200` | 267,192,817 |
 | [TranscribePsy2-0.6B](TranscribePsy2-0.6B.json) | `262713ce81f8284619a16847a53c98554b07ee4c` | 632,139,682 |
 | [S1-mini by Superwhisper](s1-mini-gguf.json) | `8eab4779866f477ae6e7f237ca45fc2c65153f50` | 484,219,808 |
+| [Zeg Smart Mode adapter](SmartMode.json) | [`ff07f90afa6a51bd2536a5a839a8bafc6e59a0c0`](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA/tree/ff07f90afa6a51bd2536a5a839a8bafc6e59a0c0) | 20,212,032 |
 
 The two speech manifests pin the original archive and every exported
 file. The build reads the verified config and tensor weights, converts
@@ -24,7 +25,7 @@ fails, use the matching toolchain or an existing verified export.
 Do not update a manifest to bypass a mismatch.
 
 Keep these build inputs under `.build/models` and out of Git. The following
-commands fetch and verify all three payloads.
+commands fetch and verify all four payloads.
 
 ```sh
 ./scripts/fetch-models.sh
@@ -33,6 +34,7 @@ commands fetch and verify all three payloads.
   --manifest Models/TranscribePsy2-250M-EU-sub.json \
   .build/models/TranscribePsy2-250M-EU-sub
 ./scripts/verify-model.py --manifest Models/s1-mini-gguf.json .build/models/s1-mini-gguf
+./scripts/verify-model.py --manifest Models/SmartMode.json .build/models/SmartMode
 ```
 
 See [MODEL_PROVENANCE.md](../Documentation/MODEL_PROVENANCE.md) for attribution

@@ -51,6 +51,20 @@ struct BrowserDestination: Sendable {
             return (value as! AXUIElement)
         }
 
+        // A terminal may expose a group instead of an editable text role.
+        // Only capture identity for the pending edit. Never request a
+        // terminal’s contents, title or scrollback.
+        static func terminalFocus(pid: pid_t) -> Self? {
+            guard AXIsProcessTrusted() else { return nil }
+            let app = AXUIElementCreateApplication(pid)
+            AXUIElementSetMessagingTimeout(app, 0.12)
+            guard let window = element(app, kAXFocusedWindowAttribute),
+                  let editor = element(app, kAXFocusedUIElementAttribute) else { return nil }
+            AXUIElementSetMessagingTimeout(editor, 0.12)
+            let field = Self(app: app, window: window, editor: editor)
+            return field.isCurrent() ? field : nil
+        }
+
         fileprivate static func capture(in app: AXUIElement) async throws -> Self {
             var firstWindow: AXUIElement?
             // A new Chromium tab can expose its window before the page's

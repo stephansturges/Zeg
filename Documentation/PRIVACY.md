@@ -1,7 +1,6 @@
 # Privacy
 
-Zeg turns microphone audio into text on the same Mac and can
-optionally clean the final English transcript with S1-mini by Superwhisper.
+Zeg turns microphone audio into text and does all editing on the same Mac.
 There is no online mode.
 
 ## Runtime data flow
@@ -18,15 +17,11 @@ selected TranscribePsy2 model through Accelerate and Core ML
    ▼
 memory-only transcript
    │
-   ├── cleanup disabled or unavailable ───────────────────────────────┐
-   │                                                                 │
-   ▼                                                                 │
-S1-mini by Superwhisper through sealed local llama.cpp/Metal          │
-   │                                                                 │
-   └──────────────── memory-only selected text ◀─────────────────────┘
    │
-   ▼
-focused application through Accessibility or Unicode events
+   ├── ordinary dictation → original or Quick cleanup → direct insertion
+   │                        (English S1-mini or local text rules)
+   │
+   └── Smart Mode → S1-mini with adapter → insert completed rewrite → Copy countdown
 ```
 
 Zeg does not send audio, transcripts, settings, diagnostics, or usage
@@ -43,25 +38,24 @@ operations are not present in the installed runtime application.
 | Data | Processing and lifetime |
 | --- | --- |
 | Microphone audio | Zeg keeps up to ten minutes of audio in process memory until transcription finishes, fails or is cancelled. It never creates a recording file. On longer recordings, the local speech model can process completed sections as you speak, even with live words off. Before reuse, Zeg checks each section against the full recording. The temporary tokens and audio fingerprints belong to that session only. |
-| Transcript | S1-mini receives text only after final English transcription. The bubble keeps the full selected result in memory until it closes or a new recording takes its place. While the bubble stays open, the menu can offer retries for up to three failed insertions for at most two minutes each. Copying a failed result resolves its retry. Closing the bubble clears outstanding retries. No transcript history is saved. |
-| Preferences | Shortcut and recording mode, selected microphone identifier, selected speech model, launch-at-login choice, live-preview choice, countdown duration, clipboard-fallback choice, cleanup choice/style, list/email prefix choices, and onboarding/disclosure completion. These preferences are stored in macOS UserDefaults for bundle ID `com.stephansturges.zeg`. Transcript content is never stored in preferences. |
+| Transcript | For ordinary cleanup, S1-mini receives text only after final English transcription. Smart Mode sends the final text in its original language to the same local helper. The bubble keeps the result and, for Smart Mode, the original in memory until it closes or a new recording takes its place. While the bubble stays open, the menu can offer retries for up to three failed insertions for at most two minutes each. Copying a failed result resolves its retry. Closing the bubble clears outstanding retries. No transcript history is saved. |
+| Preferences | Shortcut and recording mode, selected microphone identifier, selected speech model, launch-at-login choice, live-preview choice, countdown duration, clipboard-fallback choice, cleanup choice/style, Smart Mode and double-tap preferences, saved list/email prefix choices from older builds, and onboarding/disclosure completion. These preferences are stored in macOS UserDefaults for bundle ID `com.stephansturges.zeg`. Transcript content is never stored in preferences. |
 | Logs | Apple Unified Logging receives fixed operation identifiers and error type names. Log calls cannot accept audio, transcript text, clipboard contents, arbitrary paths, or free-form user text. |
-| Models | Zeg loads only the selected speech model for ASR. Three immutable model payloads and one sealed Metal library come from the signed application bundle. S1-mini can stay resident while enabled. Zeg releases it on disable, after 15 minutes without an active or recoverable session, under memory pressure, or during shutdown. After memory pressure, Zeg waits five minutes before preparing it again. The only prompt tokens reused across requests are fixed instructions and styling controls. Zeg has no runtime model download or on-disk prompt cache. |
+| Models | Zeg loads only the selected speech model for ASR. Both speech models, the cleanup model, an optional Smart adapter and the sealed Metal library come from the signed application bundle. S1-mini can stay resident while enabled. Zeg releases it when both editors are off, after 15 minutes without an active or recoverable session, under memory pressure, or during shutdown. After memory pressure, Zeg waits five minutes before preparing it again. The only prompt tokens reused across requests are fixed instructions and styling controls. Zeg has no runtime model download or on-disk prompt cache. |
 
 ## Optional transcript cleanup
 
-Both speech models recognize their supported languages automatically.
-When cleanup is enabled, Zeg uses Apple's Natural Language framework
-on this Mac to check the final text before running the English editor or
-interpreting spoken commands. Other languages and uncertain results skip
-these edits. Zeg does not save the detected language.
+Quick cleanup applies only to ordinary dictation. Zeg uses Apple’s
+Natural Language framework to check the final text locally. It does
+not save the detected language. Only English goes through the ordinary
+S1-mini by Superwhisper editor. French, German and Dutch can get local
+hesitation and restart repairs. Long passages in other recognized
+languages can get paragraph breaks. Zeg skips uncertain edits.
 
-Cleanup is checked by default only after its setup disclosure is shown. It is
-English-only, uses semi-formal style by default, and can be disabled at any
-time. Independent default-on settings recognize `list` or `email` only as the
-first complete word of a new dictation session. A recognized command is
-removed before cleanup and from automatic fallback text. Mentioning either
-word later in a dictation does not select a format.
+Quick cleanup is checked by default after the setup disclosure. You can
+disable it at any time. The English writing style defaults to semi-formal.
+Ordinary dictation keeps “list” and “email” as spoken. Choose Smart
+Mode for structured formatting, even with Quick cleanup off.
 
 With cleanup enabled and ready, English prose also gets local checks for
 hesitations, repeated starts and sentence boundaries. Very long passages may
@@ -129,6 +123,30 @@ and screen sharing may reveal the displayed words. Turning it off hides
 dictated words and leaves the controls available. Only a separate full
 transcription can supply insertion and Copy.
 
+## Smart Mode
+
+Smart Mode uses one local pass with S1-mini by Superwhisper and a Zeg
+adapter trained on synthetic dictations. It replaces Quick cleanup
+for that recording. The same instruction is used for every language.
+Quick and Smart share one local helper with network access disabled.
+It receives text through a private pipe. The helper keeps the base model,
+Smart adapter and fixed instructions ready between requests. Each request
+starts with a fresh transcript. Zeg releases the helper after 15 idle
+minutes, on memory pressure or when you quit. No recording, transcript
+or model output is uploaded.
+
+Stopping Smart Mode inserts the completed rewrite in the original
+destination, even if Zeg flags a possible change. The normal countdown
+starts after the insertion attempt. Hover to keep the result. Right-click
+**Copy transcription** to copy the original. If the editor cannot finish
+or validate a rewrite, the original is available to copy without insertion.
+
+In terminals and supported Chromium browsers, Smart Mode uses one
+temporary clipboard paste for multiline text, even when automatic fallback
+is off. This preserves internal line breaks and strips trailing ones.
+**A shell can execute pasted lines.** Some sites may send on a line break.
+Ordinary dictation and retries keep their existing clipboard preferences.
+
 ## Clipboard compatibility
 
 In recognized terminal apps the automatic insertion payload for ordinary
@@ -150,7 +168,7 @@ to verify an edit. Check the field before pasting a second copy.
 system clipboard even if automatic fallback is disabled. The copied text
 remains there until replaced and can be seen by clipboard managers and
 Universal Clipboard. The result remains visible for five seconds by default
-(adjustable from one to 60), then fades for three seconds. Hovering during
+(adjustable from one to ten), then fades for three seconds. Hovering during
 either phase restores the bubble and keeps it open, even after a menu retry
 expires. Moving away starts a new three-second fade.
 
@@ -163,8 +181,8 @@ pasteboard item, writes the transcript, posts Command-V, and restores the prior
 clipboard after a short delay if nothing else has changed it.
 
 Clipboard managers, Universal Clipboard, the destination app, or another local
-process can observe the temporary transcript before restoration. Leave this
-setting disabled if that is unacceptable. If another process changes the
+process can observe the temporary transcript before restoration. To avoid
+clipboard exposure, leave fallback off and avoid **Paste** and **Copy**. If another process changes the
 clipboard during insertion, Zeg preserves the newer value rather than
 overwriting it with the snapshot.
 

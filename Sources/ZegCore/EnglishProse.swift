@@ -1,85 +1,10 @@
 import Foundation
 import NaturalLanguage
 
-/// Speech recognition itself needs no language hint. Only the optional
-/// English editor and its spoken commands need a language decision.
-enum TranscriptLanguage {
-    private static let pause = try! NSRegularExpression(
-        pattern: #"(?i)\b(?:um+|uh+m*|erm+)\b"#
-    )
-
-    static func warmUp() {
-        _ = NLLanguageRecognizer.dominantLanguage(for: "This is a test of English punctuation.")
-    }
-
-    /// Runs off the UI actor on final text. Do not retain the recognizer
-    /// or its input across utterances.
-    static func allowsEnglishCleanup(_ text: String) async -> Bool {
-        // A chain of hesitations has too little language evidence. Keep
-        // single words like Portuguese "um" and spoken abbreviations safe.
-        if text.utf8.count < 80, text.range(of: #"\buh+m?\b"#, options: .regularExpression) != nil,
-           EnglishProse.repairingHesitations(text).isEmpty { return true }
-        // The two non-Latin alphabets supported by the larger model can
-        // appear in the middle of otherwise fluent English.
-        if text.unicodeScalars.contains(where: {
-            (0x0370...0x052F).contains($0.value) && $0.properties.isAlphabetic
-        }) { return false }
-
-        let recognizer = NLLanguageRecognizer()
-        recognizer.processString(text)
-        if recognizer.dominantLanguage != .english
-            || recognizer.languageHypotheses(withMaximum: 1)[.english, default: 0] < 0.60 {
-            // A few instances of "um" can outweigh an entire English
-            // sentence in favor of Portuguese. Retry only with evidence of
-            // a spoken pause. The input itself and mixed-language check
-            // below still use the original transcript.
-            guard text.utf8.count <= 512 else { return false }
-            let range = NSRange(text.startIndex..., in: text)
-            let matches = pause.matches(in: text, range: range)
-            guard !matches.isEmpty else { return false }
-            let literals = EnglishProse.protectedRanges(in: text)
-            var marked = false
-            for match in matches {
-                guard let span = Range(match.range, in: text) else { return false }
-                // Disregard a literal example for language scoring. Never
-                // strip an unmarked article from "um café" to get English.
-                if literals.contains(where: { $0.overlaps(span) }) { continue }
-                guard span.upperBound < text.endIndex, ",.?!—".contains(text[span.upperBound])
-                else { return false }
-                marked = true
-            }
-            guard marked else { return false }
-            let sample = pause.stringByReplacingMatches(in: text, range: range, withTemplate: "")
-            guard sample.split(whereSeparator: { !$0.isLetter }).count >= 4 else { return false }
-            recognizer.reset()
-            recognizer.processString(sample)
-            guard recognizer.dominantLanguage == .english,
-                  recognizer.languageHypotheses(withMaximum: 1)[.english, default: 0] >= 0.80 else { return false }
-        }
-
-        // A long English passage can drown out a second language in the
-        // overall score. Leave mixed dictations intact, including commands.
-        let sentences = EnglishProse.sentences(in: text)
-        guard sentences.count > 1 else { return true }
-        for range in sentences {
-            guard !Task.isCancelled else { return false }
-            let sentence = text[range]
-            guard sentence.split(maxSplits: 2, whereSeparator: \.isWhitespace).count >= 3 else { continue }
-            recognizer.reset()
-            recognizer.processString(String(sentence))
-            if let language = recognizer.dominantLanguage, language != .english,
-               recognizer.languageHypotheses(withMaximum: 1)[language, default: 0] >= 0.80 {
-                return false
-            }
-        }
-        return true
-    }
-}
-
 /// Runs on the cleanup queue, only for ordinary English prose. Work on
 /// ranges in the original text so untouched punctuation and spacing survive.
 enum EnglishProse {
-    // The controller only enables cleanup for English. Do not treat "mm",
+    // These rules only run on English. Do not treat "mm",
     // "mhm", "right", "okay" or "like" as disposable words.
     private static let sounds = #"(?:um+|uh+m*|erm*|[ae]hm+|[ae]h+|hm+|m{3,})"#
     private static let hesitation = try! NSRegularExpression(pattern: #"^\#(sounds)$"#)
@@ -193,7 +118,7 @@ enum EnglishProse {
         return quoted.isEmpty || payloads(output) == quoted
     }
 
-    fileprivate static func protectedRanges(in text: String) -> [Range<String.Index>] {
+    static func protectedRanges(in text: String) -> [Range<String.Index>] {
         let full = NSRange(text.startIndex..., in: text)
         return (literal.matches(in: text, range: full) + verbatim.matches(in: text, range: full))
             .compactMap { Range($0.range, in: text) }.sorted { $0.lowerBound < $1.lowerBound }
@@ -463,70 +388,5 @@ enum EnglishProse {
             i > 0 && words[i] == "of"
                 && ["one", "each", "either", "neither", "any"].contains(String(words[i - 1]))
         }
-    }
-
-    static func sentences(in text: String) -> [Range<String.Index>] {
-        let tokenizer = NLTokenizer(unit: .sentence)
-        tokenizer.setLanguage(.english)
-        tokenizer.string = text
-        return tokenizer.tokens(for: text.startIndex..<text.endIndex).compactMap { range in
-            var end = range.upperBound
-            while end > range.lowerBound, text[text.index(before: end)].isWhitespace {
-                end = text.index(before: end)
-            }
-            return end == range.lowerBound ? nil : range.lowerBound..<end
-        }
-    }
-
-    /// Keep hand-formatted text and short replies as-is. Prefer a change of
-    /// topic, otherwise split a sustained run at a complete sentence.
-    static func paragraphs(_ text: String) -> String {
-        guard text.utf8.count >= 220, !text.contains(where: \.isNewline), !text.contains("`") else { return text }
-        let sentences = sentences(in: text)
-        if sentences.count == 1 { return splitSpokenTopics(text) }
-        guard sentences.count >= 3 else { return text }
-        let transitions = ["next,", "next ", "finally,", "finally ", "meanwhile,", "separately,",
-                           "another thing", "the other thing", "on the other hand", "as for ", "moving on",
-                           "in terms of ", "one more thing", "on a separate note"]
-        var start = 0
-        var result = ""
-        for index in 2..<sentences.count where index - start >= 2 {
-            let previous = sentences[index - 1].upperBound
-            let current = sentences[index].lowerBound
-            guard ".!?".contains(text[text.index(before: previous)]),
-                  text[previous..<current].allSatisfy(\.isWhitespace) else { continue }
-            let run = text[sentences[start].lowerBound..<previous]
-            let lead = text[sentences[index]].prefix(24).lowercased()
-            let changesTopic = transitions.contains { lead.hasPrefix($0) }
-            let lastSentence = index == sentences.count - 1
-            if (changesTopic && run.utf8.count >= 90 && (!lastSentence || text[current...].utf8.count >= 70))
-                || (!lastSentence && index - start >= 3 && run.utf8.count >= 200) {
-                result += run + "\n\n"
-                start = index
-            }
-        }
-        guard start != 0 else { return text }
-        return result + text[sentences[start].lowerBound...]
-    }
-
-    // A long unpunctuated run has no sentence boundaries to work with.
-    // Split only at an explicit spoken transition with prose on both sides.
-    private static let topic = try! NSRegularExpression(
-        pattern: #"(?i)[, ]+(?=(?:and (?:the (?:other|next|second|final|last)|one more) thing (?:is|I (?:want|wanted) to)|on a separate note)\b)"#
-    )
-
-    private static func splitSpokenTopics(_ text: String) -> String {
-        guard text.utf8.count >= 350, !text.contains("://"), !text.contains("@"),
-              !text.contains(where: { "\"“”".contains($0) }) else { return text }
-        var result = ""
-        var start = text.startIndex
-        for match in topic.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
-            guard let gap = Range(match.range, in: text),
-                  text[start..<gap.lowerBound].utf8.count >= 150,
-                  text[gap.upperBound...].utf8.count >= 65 else { continue }
-            result += text[start..<gap.lowerBound] + ".\n\n" + text[gap.upperBound].uppercased()
-            start = text.index(after: gap.upperBound)
-        }
-        return result + text[start...]
     }
 }

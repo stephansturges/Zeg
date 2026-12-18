@@ -56,6 +56,8 @@ def main() -> int:
     compact_model_manifest = json.loads(
         compact_model_manifest_path.read_text(encoding="utf-8")
     )
+    smart_path = repo_root / "Models" / "SmartMode.json"
+    smart = json.loads(smart_path.read_text(encoding="utf-8"))
     s1_manifest_path = repo_root / "Models" / "s1-mini-gguf.json"
     s1_manifest = json.loads(s1_manifest_path.read_text(encoding="utf-8"))
     metallib_manifest_path = repo_root / "Vendor" / "LlamaLocal" / "METALLIB.json"
@@ -130,6 +132,13 @@ def main() -> int:
                     "sha256": "3b41ebe2502cbd03e811d5d16b022f5ab551eda58d62597d152f89535003c634"
                 },
                 "manifest": "Models/s1-mini-gguf.json",
+            },
+            {
+                "name": "Zeg Smart Mode LoRA for S1-mini by Superwhisper",
+                "uri": f"https://huggingface.co/{smart['modelId']}/tree/{smart['revision']}",
+                "digest": {"sha256": sha256(smart_path)},
+                "payloadDigest": {"sha256": smart["files"][0]["sha256"]},
+                "manifest": "Models/SmartMode.json",
             },
             {
                 "name": "S1-mini by Superwhisper model card",

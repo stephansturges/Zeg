@@ -43,9 +43,53 @@ public final class DictationController {
         }
     }
 
+    public enum SmartRewrite: Sendable {
+        case draft(String, warning: String? = nil)
+        case originalOnly(String)
+    }
+
+    /// The stop action requests insertion. Only finished, checked text may
+    /// take this route. A cancelled or failed rewrite never types anything.
+    @ObservationIgnored
+    public var onSmartRewrite: (@MainActor @Sendable (FinalTranscript) async -> SmartRewrite)?
+
+    @ObservationIgnored
+    public var onSmartModeChange: (@MainActor @Sendable (Bool) -> Void)?
+
+    public private(set) var smartModeRequested = false {
+        didSet {
+            if oldValue != smartModeRequested { onSmartModeChange?(smartModeRequested) }
+        }
+    }
+
+    /// Applies to the next microphone recording. An in-progress recording
+    /// keeps its own choice, even if the user changes the default in the menu.
+    public var smartModeByDefault = false {
+        didSet {
+            if oldValue != smartModeByDefault, currentSessionID == nil {
+                updateOrdinaryCleanupResidency()
+            }
+        }
+    }
+
+    public var smartRecordingID: DictationSessionID? {
+        guard settings.liveTranscriptOverlayEnabled, onSmartRewrite != nil,
+              state == .recording || (state == .preparing && overlay == .starting) else { return nil }
+        return currentSessionID
+    }
+
+    @discardableResult
+    public func setSmartMode(_ enabled: Bool) -> Bool {
+        guard smartRecordingID != nil else { return false }
+        guard smartModeRequested != enabled else { return true }
+        smartModeRequested = enabled
+        updateOrdinaryCleanupResidency()
+        return true
+    }
+
     public var liveTranscriptPreview: String? {
         switch overlay {
-        case .preview(let text), .finished(.some(let text), _): text
+        case .preview(let text), .finished(.some(let text), _, _): text
         case .listening where settings.liveTranscriptOverlayEnabled: ""
         default: nil
         }
@@ -88,7 +132,7 @@ public final class DictationController {
     @ObservationIgnored private let hotkeyService: any GlobalHotkeyRegistering
     @ObservationIgnored private let pointerButtonService: any GlobalPointerButtonRegistering
     @ObservationIgnored private var isActive = false
-    private typealias Recognition = (text: String, allowsEnglishCleanup: Bool)
+    private typealias Recognition = (text: String, cleanup: QuickCleanup)
     @ObservationIgnored private var transcriptionTasks: [DictationSessionID: Task<Recognition, Error>] = [:]
     @ObservationIgnored private var enginePreparationTask: Task<Void, Error>?
     @ObservationIgnored private var enginePreparationModel: TranscriptionModel?
@@ -101,6 +145,7 @@ public final class DictationController {
     @ObservationIgnored private var pendingPreviewJoin: Task<Void, Never>?
     @ObservationIgnored private var livePreviewDismissTask: Task<Void, Never>?
     @ObservationIgnored private var overlayTranscript: InsertableTranscript?
+    @ObservationIgnored private var smartOriginal: InsertableTranscript?
     @ObservationIgnored private var overlayIsHovered = false
     @ObservationIgnored private var microphoneStartTimeout: Task<Void, Never>?
     @ObservationIgnored private var modelMaintenanceTask: Task<Void, Never>?
@@ -108,7 +153,14 @@ public final class DictationController {
     @ObservationIgnored private var cleanupPressureRecoveryTask: Task<Void, Never>?
     @ObservationIgnored private var activationIsPressed = false
     @ObservationIgnored private var sessionEpoch = 0
-    @ObservationIgnored private var currentSessionID: DictationSessionID?
+    @ObservationIgnored private var currentSessionID: DictationSessionID? {
+        didSet {
+            guard currentSessionID != oldValue else { return }
+            let restoreDefault = currentSessionID == nil && smartModeRequested != smartModeByDefault
+            smartModeRequested = false
+            if restoreDefault { updateOrdinaryCleanupResidency() }
+        }
+    }
     @ObservationIgnored private var cleanupCancellationTokens: [DictationSessionID: S1MiniCancellationToken] = [:]
     @ObservationIgnored private var explicitlyCancelledSessions: Set<DictationSessionID> = []
     @ObservationIgnored private var automaticInsertionSessions: Set<DictationSessionID> = []
@@ -202,7 +254,7 @@ public final class DictationController {
         self.cleanupDeadlineMilliseconds = cleanupDeadlineMilliseconds
         self.cleanupIdleUnloadDelay = cleanupIdleUnloadDelay
         self.cleanupPressureCooldown = cleanupPressureCooldown
-        cleanupStatus = cleanupEnablement.isEffective ? .preparing : .disabled
+        cleanupStatus = cleanupEnablement.isEffective && ordinaryCleanupWanted ? .preparing : .disabled
         if cleanupNormalizer != nil, monitorCleanupMemoryPressure {
             cleanupMemoryPressureMonitor = CleanupMemoryPressureMonitor { [weak self] level in
                 Task { @MainActor [weak self] in
@@ -255,7 +307,7 @@ public final class DictationController {
     public func applySettings(_ settings: AppSettings) throws {
         let settings = settings.normalizedForSelectedModel()
         let previousSettings = self.settings
-        let wasCleanupEffective = cleanupEnablement.isEffective
+        let wasEditorEnabled = editorEnabled
         if isActive, settings.hotkey != previousSettings.hotkey {
             do {
                 try registerHotkey(settings.hotkey)
@@ -271,8 +323,7 @@ public final class DictationController {
         if settings.copyDelaySeconds != previousSettings.copyDelaySeconds, overlayTranscript != nil {
             scheduleResultDismissal()
         }
-        let enablement = cleanupEnablement
-        if !enablement.isEffective {
+        if !editorEnabled {
             cleanupEnablePending = false
             cleanupIdleUnloadTask?.cancel()
             cleanupPressureRecoveryTask?.cancel()
@@ -282,17 +333,28 @@ public final class DictationController {
             if !Self.isCleanupActive(cleanupStatus) {
                 cleanupStatus = .disabled
             }
-            if wasCleanupEffective, let cleanupNormalizer {
+            if wasEditorEnabled, let cleanupNormalizer {
                 unloadCleanup(cleanupNormalizer)
             }
-        } else if !wasCleanupEffective {
+        } else if !wasEditorEnabled {
             cleanupEnablePending = true
             prepareNewlyEnabledCleanup()
+        } else if settings.language.canUseEnglishEditor != previousSettings.language.canUseEnglishEditor {
+            updateOrdinaryCleanupResidency()
+        }
+        if editorEnabled, settings.cleanup.isEnabled != previousSettings.cleanup.isEnabled,
+           !Self.isCleanupActive(cleanupStatus) {
+            cleanupStatus = cleanupEnablement.isEffective ? (cleanupIsPrepared ? .ready : .preparing) : .disabled
         }
         if settings.transcriptionModel != previousSettings.transcriptionModel {
             enginePreparationModel = nil
         }
         if settings.liveTranscriptOverlayEnabled != previousSettings.liveTranscriptOverlayEnabled {
+            // Hiding the overlay cancels an active Smart rewrite, including its pending insertion.
+            if !settings.liveTranscriptOverlayEnabled && smartModeRequested {
+                requestCancel()
+                return
+            }
             if state == .recording {
                 if settings.liveTranscriptOverlayEnabled {
                     beginLiveTranscriptPreview()
@@ -300,9 +362,9 @@ public final class DictationController {
                     retainPreviewJoin(stopLiveTranscriptPreview())
                     overlay = .listening
                 }
-            } else if !settings.liveTranscriptOverlayEnabled, case .finished(_, let issue) = overlay {
+            } else if !settings.liveTranscriptOverlayEnabled, case .finished(_, let issue, let smart) = overlay {
                 // Hide words immediately without taking away manual recovery.
-                overlay = .finished(text: nil, issue: issue)
+                overlay = .finished(text: nil, issue: issue, smart: smart)
             }
         }
     }
@@ -357,13 +419,45 @@ public final class DictationController {
         }
     }
 
+    // Quick's preference gates ordinary edits only. While Smart is available
+    // both modes can reuse the same warmed base, including in other languages.
+    private var editorEnabled: Bool {
+        cleanupEnablement.isEffective || (cleanupNormalizer?.sharesSmartModel == true
+            && onSmartRewrite != nil && settings.liveTranscriptOverlayEnabled && cleanupModelURL != nil)
+    }
+
+    private var ordinaryCleanupWanted: Bool {
+        if cleanupNormalizer?.sharesSmartModel == true { return true }
+        return settings.language.canUseEnglishEditor && (currentSessionID == nil ? !smartModeByDefault : !smartModeRequested)
+    }
+
+    private func updateOrdinaryCleanupResidency() {
+        guard editorEnabled, let cleanupNormalizer else { return }
+        if ordinaryCleanupWanted {
+            cleanupEnablePending = true
+            prepareNewlyEnabledCleanup()
+            return
+        }
+        cleanupIdleUnloadTask?.cancel()
+        cleanupEnablePending = false
+        // An expedited start can overlap an earlier ordinary transcription.
+        // Let it select its result before releasing its editor.
+        guard !transcriptionTasks.keys.contains(where: { $0 != currentSessionID }) else { return }
+        cleanupPreparationEpoch &+= 1
+        let needsUnload = cleanupIsPrepared || cleanupPreparationInFlight
+        cleanupIsPrepared = false
+        cleanupStatus = .disabled
+        if needsUnload { unloadCleanup(cleanupNormalizer) }
+    }
+
     private var canStartCleanupPreparation: Bool {
+        guard ordinaryCleanupWanted else { return false }
         guard !cleanupIsPrepared, !cleanupPreparationInFlight, !cleanupUnloadPending else { return false }
         return cleanupPreparationSuppressedUntil.map { ContinuousClock.now >= $0 } ?? true
     }
 
     private func prepareCleanupModelIfEffective(allowDuringRecording: Bool) async {
-        guard cleanupEnablement.isEffective,
+        guard editorEnabled,
               let cleanupNormalizer,
               let cleanupModelURL else {
             cleanupStatus = .disabled
@@ -374,22 +468,22 @@ public final class DictationController {
         guard canStartCleanupPreparation else { return }
         guard state == .idle || state == .preparing
                 || Self.isFailureState(state)
-                || (allowDuringRecording && state == .recording) else { return }
+                || (allowDuringRecording && (state == .recording || state == .transcribing)) else { return }
         let preparationEpoch = cleanupPreparationEpoch
         cleanupPreparationInFlight = true
         defer {
             cleanupPreparationInFlight = false
             prepareNewlyEnabledCleanup()
         }
-        cleanupStatus = .preparing
+        cleanupStatus = cleanupEnablement.isEffective ? .preparing : .disabled
         do {
             // First-time Metal device discovery can initialize llama.cpp.
             // Keep it off the event loop used by the hotkey and panel.
             let selection = await Task.detached(priority: .utility) {
-                TranscriptLanguage.warmUp()
+                QuickCleanup.warmUp()
                 return LlamaBackendSelection.production()
             }.value
-            guard preparationEpoch == cleanupPreparationEpoch, cleanupEnablement.isEffective else { return }
+            guard preparationEpoch == cleanupPreparationEpoch, editorEnabled else { return }
             _ = try await cleanupNormalizer.prepare(
                 modelURL: cleanupModelURL,
                 selection: selection,
@@ -397,14 +491,14 @@ public final class DictationController {
                 deadlineMilliseconds: 30_000
             )
             guard preparationEpoch == cleanupPreparationEpoch,
-                  cleanupEnablement.isEffective else {
+                  editorEnabled else {
                 cleanupIsPrepared = false
-                if !cleanupEnablement.isEffective { cleanupStatus = .disabled }
+                if !editorEnabled { cleanupStatus = .disabled }
                 return
             }
             cleanupIsPrepared = true
             if !Self.isCleanupActive(cleanupStatus) {
-                cleanupStatus = .ready
+                cleanupStatus = cleanupEnablement.isEffective ? .ready : .disabled
             }
             scheduleCleanupIdleUnloadIfNeeded()
         } catch {
@@ -431,13 +525,13 @@ public final class DictationController {
             await self.prepareCleanupModelIfEffective()
         }
         let shouldUnload = !cleanupUnloadPending
-            && (cleanupIsPrepared
+            && (cleanupIsPrepared || cleanupPreparationInFlight
                 || cleanupStatus == .preparing
                 || Self.isCleanupActive(cleanupStatus))
         guard shouldUnload else { return }
         cleanupIsPrepared = false
         if !Self.isCleanupActive(cleanupStatus) {
-            cleanupStatus = cleanupEnablement.isEffective ? .preparing : .disabled
+            cleanupStatus = cleanupEnablement.isEffective && ordinaryCleanupWanted ? .preparing : .disabled
         }
         unloadCleanup(cleanupNormalizer)
     }
@@ -515,6 +609,7 @@ public final class DictationController {
     /// preparation work is queued. This is the hotkey/UI control-plane seam.
     @discardableResult
     public func requestStart() -> Bool {
+        guard !smartModeRequested else { return false }
         expirePendingInsertions()
         if Self.isFinalizingState(state) {
             guard activationIsPressed else { return false }
@@ -562,6 +657,7 @@ public final class DictationController {
         activityScope.beginAudioCritical()
         transition(to: .preparing)
         beginOverlay(.starting)
+        if smartModeByDefault { setSmartMode(true) }
         microphoneStartTimeout?.cancel()
         microphoneStartTimeout = Task { [weak self] in
             do { try await Task.sleep(for: .seconds(10)) } catch { return }
@@ -588,7 +684,7 @@ public final class DictationController {
     }
 
     private func requestExpeditedStart(requiresHold: Bool = true) {
-        guard deferredStartTask == nil else { return }
+        guard !smartModeRequested, deferredStartTask == nil else { return }
         logger.info(.cleanupExpediteRequested)
         if let currentSessionID {
             cleanupCancellationTokens[currentSessionID]?.cancel()
@@ -835,6 +931,9 @@ public final class DictationController {
         activityScope.beginUserInitiated()
         let destination = textInserter.capturingDestination()
         transition(to: .transcribing)
+        // Submitted audio uses the ordinary dictation path. It can still
+        // prewarm the ordinary editor while recognition is running.
+        if smartModeByDefault { updateOrdinaryCleanupResidency() }
         beginOverlay(.progress(.finalizing))
         let predecessor = pendingPreviewJoin
         pendingPreviewJoin = nil
@@ -1010,7 +1109,7 @@ public final class DictationController {
                 explicitlyCancelledSessions.remove(cancelledSessionID)
             }
             currentSessionID = nil
-            cleanupStatus = cleanupEnablement.isEffective
+            cleanupStatus = cleanupEnablement.isEffective && ordinaryCleanupWanted
                 ? (cleanupIsPrepared ? .ready : .preparing)
                 : .disabled
             transition(to: .idle)
@@ -1092,10 +1191,19 @@ public final class DictationController {
         destination: any TextInserting,
         prepared: PreparedSpeech? = nil
     ) async {
+        defer {
+            if currentSessionID != sessionID, !ordinaryCleanupWanted,
+               cleanupIsPrepared || cleanupPreparationInFlight {
+                updateOrdinaryCleanupResidency()
+            }
+        }
+        var smartNotice: SmartResultNotice?
+        var original: InsertableTranscript?
         var transcriptForRecovery: InsertableTranscript?
         do {
             let selectedLanguage = settings.language
             let selectedModel = settings.transcriptionModel
+            let rewrite = currentSessionID == sessionID && smartModeRequested ? onSmartRewrite : nil
             logger.info(.finalTranscriptionStarted)
             let task = Task<Recognition, Error>(priority: .userInitiated) {
                 let text: String
@@ -1112,15 +1220,15 @@ public final class DictationController {
                 // Keep the final language check inside the same cancellable
                 // task. Dismissing the bubble must also stop this step.
                 try Task.checkCancellation()
-                var useEnglish = selectedLanguage == .english
-                if selectedLanguage == .automatic, !text.isEmpty, cleanupEnablement.isEffective {
-                    useEnglish = await TranscriptLanguage.allowsEnglishCleanup(text)
-                    try Task.checkCancellation()
+                guard !text.isEmpty, rewrite == nil, cleanupEnablement.isEffective else {
+                    return (text, .unchanged)
                 }
-                return (text, useEnglish)
+                let cleanup = await QuickCleanup.prepare(text, language: selectedLanguage)
+                try Task.checkCancellation()
+                return (text, cleanup)
             }
             transcriptionTasks[sessionID] = task
-            let (transcript, allowsEnglishCleanup) = try await task.value
+            let (transcript, cleanup) = try await task.value
             transcriptionTasks[sessionID] = nil
 
             guard recoveryReservations.contains(sessionID), !explicitlyCancelledSessions.contains(sessionID) else {
@@ -1137,11 +1245,56 @@ public final class DictationController {
             let enablement = cleanupEnablement
             let insertableTranscript: InsertableTranscript
             let recognizedDirective: RecognizedDirective?
-            if enablement.isEffective && allowsEnglishCleanup {
+            if let rewrite {
+                guard currentSessionID == sessionID, overlay != nil, settings.liveTranscriptOverlayEnabled else {
+                    finishSessionReturningToIdle(sessionID: sessionID)
+                    return
+                }
+                transition(to: .cleaning(.proseGeneral), for: sessionID)
+                overlay = .rewriting
+                let result = await rewrite(finalTranscript)
+                guard !Task.isCancelled, currentSessionID == sessionID,
+                      !explicitlyCancelledSessions.contains(sessionID), overlay != nil,
+                      settings.liveTranscriptOverlayEnabled else {
+                    finishSessionReturningToIdle(sessionID: sessionID)
+                    return
+                }
+                recognizedDirective = nil
+                let raw = policy.passthrough(finalTranscript)
+                switch result {
+                case .originalOnly(let reason):
+                    presentResult(raw, issue: nil, smart: .originalOnly(reason))
+                    finishSessionReturningToIdle(sessionID: sessionID)
+                    return
+                case .draft(let text, let warning):
+                    guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                        presentResult(raw, issue: nil, smart: .originalOnly("No rewrite was produced."))
+                        finishSessionReturningToIdle(sessionID: sessionID)
+                        return
+                    }
+                    original = raw
+                    smartNotice = .draft(warning: warning)
+                    let list = text.range(of: #"(?m)^\s*(?:1[.)]|[-•])\s+.+\n\s*(?:2[.)]|[-•])\s+"#,
+                                          options: .regularExpression) != nil
+                    insertableTranscript = InsertableTranscript(
+                        sessionID: sessionID, text: text, origin: .cleaned,
+                        format: list ? .listGeneral : .proseGeneral
+                    )
+                }
+            } else if enablement.isEffective, case .edited(let text) = cleanup {
+                insertableTranscript = InsertableTranscript(
+                    sessionID: sessionID, text: text, origin: .cleaned, format: .proseGeneral
+                )
+                recognizedDirective = nil
+            } else if enablement.isEffective, case .english = cleanup {
+                // Keep the original commands for builds without the adapter.
+                // With Smart Mode installed, ordinary dictation keeps the words
+                // “list” and “email”. Only Smart Mode infers formatting.
+                let legacyCommands = onSmartRewrite == nil
                 let parse = CleanupDirectiveParser().parse(
                     finalTranscript,
-                    listEnabled: enablement.listDirectiveEnabled,
-                    emailEnabled: enablement.emailDirectiveEnabled
+                    listEnabled: legacyCommands && enablement.listDirectiveEnabled,
+                    emailEnabled: legacyCommands && enablement.emailDirectiveEnabled
                 )
                 let input = NormalizationInput(parse: parse)
                 if cleanupIsPrepared, let cleanupNormalizer {
@@ -1202,12 +1355,16 @@ public final class DictationController {
             transition(to: .inserting, for: sessionID)
             if currentSessionID == sessionID, overlay != nil { overlay = .inserting }
             logger.info(.textInsertionStarted)
-            _ = try await destination.insert(
-                insertableTranscript,
-                clipboardFallbackEnabled: settings.clipboardCompatibilityEnabled
-            )
+            if rewrite != nil && destination.smartDestination.needsFormattedPaste(insertableTranscript.text) {
+                _ = try await destination.insertConfirmedMultiline(insertableTranscript)
+            } else {
+                _ = try await destination.insert(
+                    insertableTranscript,
+                    clipboardFallbackEnabled: settings.clipboardCompatibilityEnabled
+                )
+            }
             removePendingInsertion(sessionID: sessionID)
-            presentResult(insertableTranscript, issue: nil)
+            presentResult(insertableTranscript, issue: nil, smart: smartNotice, original: original)
             finishSessionReturningToIdle(sessionID: sessionID)
         } catch is CancellationError {
             transcriptionTasks[sessionID] = nil
@@ -1222,7 +1379,7 @@ public final class DictationController {
                     reason: reason
                 )
                 publishProgress(.formattedTextReady(reason), for: sessionID)
-                presentResult(transcriptForRecovery, issue: reason)
+                presentResult(transcriptForRecovery, issue: reason, smart: smartNotice, original: original)
             } else {
                 recoveryReservations.remove(sessionID)
             }
@@ -1312,6 +1469,7 @@ public final class DictationController {
         livePreviewDismissTask?.cancel()
         livePreviewDismissTask = nil
         overlayTranscript = nil
+        smartOriginal = nil
         overlayIsHovered = false
     }
 
@@ -1335,17 +1493,24 @@ public final class DictationController {
         if hadResult, Self.isFailureState(state) { transition(to: .idle) }
     }
 
-    private func presentResult(_ transcript: InsertableTranscript, issue: PendingInsertionReason?) {
+    private func presentResult(
+        _ transcript: InsertableTranscript, issue: PendingInsertionReason?,
+        smart: SmartResultNotice? = nil, original: InsertableTranscript? = nil
+    ) {
         guard currentSessionID == transcript.sessionID, overlay != nil,
               !explicitlyCancelledSessions.contains(transcript.sessionID) else { return }
-        showResult(transcript, issue: issue)
+        showResult(transcript, issue: issue, smart: smart, original: original)
     }
 
-    private func showResult(_ transcript: InsertableTranscript, issue: PendingInsertionReason?) {
+    private func showResult(
+        _ transcript: InsertableTranscript, issue: PendingInsertionReason?,
+        smart: SmartResultNotice? = nil, original: InsertableTranscript? = nil
+    ) {
+        smartOriginal = original
         overlayTranscript = transcript
         overlay = .finished(
             text: settings.liveTranscriptOverlayEnabled ? transcript.text : nil,
-            issue: issue
+            issue: issue, smart: smart
         )
         scheduleResultDismissal()
     }
@@ -1374,9 +1539,16 @@ public final class DictationController {
         }
     }
 
-    public func copyOverlayTranscript() throws {
+    public func copyOverlayTranscript(original: Bool = false) throws {
         expirePendingInsertions()
         guard let transcript = overlayTranscript else { throw TextInsertionError.insertionFailed }
+        if original {
+            guard let smartOriginal, smartOriginal.sessionID == transcript.sessionID else {
+                throw TextInsertionError.insertionFailed
+            }
+            try textInserter.copyToClipboard(smartOriginal)
+            return
+        }
         try textInserter.copyToClipboard(transcript)
         if pendingInsertions.entries.contains(where: { $0.id == transcript.sessionID }) {
             removePendingInsertion(sessionID: transcript.sessionID, dismissResult: false)
@@ -1549,7 +1721,7 @@ public final class DictationController {
         explicitlyCancelledSessions.remove(sessionID)
         guard currentSessionID == sessionID else { return }
         currentSessionID = nil
-        cleanupStatus = cleanupEnablement.isEffective
+        cleanupStatus = cleanupEnablement.isEffective && ordinaryCleanupWanted
             ? (cleanupIsPrepared ? .ready : .preparing)
             : .disabled
         transition(to: .idle)
@@ -1646,7 +1818,7 @@ public final class DictationController {
     }
 
     private func scheduleCleanupPreparationIfNeeded() {
-        guard cleanupEnablement.isEffective, canStartCleanupPreparation else { return }
+        guard editorEnabled, canStartCleanupPreparation else { return }
         Task(priority: .utility) { [weak self] in
             await Task.yield()
             guard let self, self.state == .idle else { return }
@@ -1655,7 +1827,7 @@ public final class DictationController {
     }
 
     private func scheduleCleanupPreparationForActiveCaptureIfNeeded() {
-        guard cleanupEnablement.isEffective, canStartCleanupPreparation else { return }
+        guard editorEnabled, canStartCleanupPreparation else { return }
         Task(priority: .utility) { [weak self] in
             await Task.yield()
             guard let self, self.state == .recording else { return }
@@ -1666,7 +1838,7 @@ public final class DictationController {
     private func scheduleCleanupIdleUnloadIfNeeded() {
         cleanupIdleUnloadTask?.cancel()
         cleanupIdleUnloadTask = nil
-        guard cleanupEnablement.isEffective,
+        guard editorEnabled,
               cleanupIsPrepared,
               pendingInsertions.entries.isEmpty,
               let cleanupNormalizer else { return }
@@ -1677,10 +1849,10 @@ public final class DictationController {
                   let self,
                   self.state == .idle,
                   self.pendingInsertions.entries.isEmpty,
-                  self.cleanupEnablement.isEffective,
+                  self.editorEnabled,
                   self.cleanupIsPrepared else { return }
             self.cleanupIsPrepared = false
-            self.cleanupStatus = .preparing
+            self.cleanupStatus = self.cleanupEnablement.isEffective ? .preparing : .disabled
             await cleanupNormalizer.unload()
             self.cleanupIdleUnloadTask = nil
         }

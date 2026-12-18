@@ -71,6 +71,14 @@ request:
 GitHub Actions must also use full 40-character commit pins. Keep the readable
 release/version comment beside each pin.
 
+## Apple silicon performance
+
+Pull requests for [Smart Mode Metal kernels](Research/SmartMode/README.md#performance-work)
+and acceleration on other Apple silicon Macs are welcome. We tuned on a 16 GB
+M1 MacBook Air. Please include the device, a matched baseline and measurements
+for timing and output fidelity. Use synthetic inputs for public examples.
+Check memory and energy per dictation if you can.
+
 ## Pull requests
 
 - Start from `main` and keep one coherent concern per pull request.

@@ -16,6 +16,7 @@ APPROVED_MANIFESTS = (
     "TranscribePsy2-0.6B.json",
     "TranscribePsy2-250M-EU-sub.json",
     "s1-mini-gguf.json",
+    "SmartMode.json",
 )
 
 # Both QVAC checkpoints use the same token IDs. Keep this exception tied

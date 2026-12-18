@@ -96,9 +96,7 @@ struct OnboardingView: View {
                 HStack(spacing: 7) {
                     Text(model.settings.hotkey.holdToTalk ? "Hold" : "Press")
                     ShortcutKeys(descriptor: model.hotkeyDescriptor)
-                    Text(model.settings.hotkey.holdToTalk
-                         ? "to speak. Release to insert."
-                         : "to speak. Press again to insert.")
+                    Text("to speak. \(model.stopInstruction)")
                 }
                 .foregroundStyle(.secondary)
                 .accessibilityElement(children: .ignore)
@@ -121,13 +119,13 @@ struct OnboardingView: View {
             .fixedSize(horizontal: false, vertical: true)
 
         VStack(alignment: .leading, spacing: 12) {
-            Toggle(CleanupSettingsPresentation.toggleTitle, isOn: model.cleanupBinding)
+            Toggle(model.smartEditor == nil ? CleanupSettingsPresentation.toggleTitle : CleanupSettingsPresentation.quickTitle, isOn: model.cleanupBinding)
                 .fontWeight(.medium)
                 .toggleStyle(ZegSwitchStyle())
                 .controlSize(.small)
             Divider()
             Group {
-                Picker("Writing style", selection: Binding(
+                Picker("English writing style", selection: Binding(
                     get: { model.settings.cleanup.styling },
                     set: model.setCleanupStyling
                 )) {
@@ -135,17 +133,19 @@ struct OnboardingView: View {
                         Text(style.displayName).tag(style)
                     }
                 }
-                Toggle("Start with “list” to format three or more items", isOn: Binding(
-                    get: { model.settings.cleanup.listDirectiveEnabled },
-                    set: model.setListDirectiveEnabled
-                ))
-                Toggle("Start with “email” to format a greeting, body and sign-off", isOn: Binding(
-                    get: { model.settings.cleanup.emailDirectiveEnabled },
-                    set: model.setEmailDirectiveEnabled
-                ))
+                if model.smartEditor == nil {
+                    Toggle("Start with “list” to format three or more items", isOn: Binding(
+                        get: { model.settings.cleanup.listDirectiveEnabled },
+                        set: model.setListDirectiveEnabled
+                    ))
+                    Toggle("Start with “email” to format a greeting, body and sign-off", isOn: Binding(
+                        get: { model.settings.cleanup.emailDirectiveEnabled },
+                        set: model.setEmailDirectiveEnabled
+                    ))
+                }
             }
             .disabled(!model.settings.cleanup.isEnabled)
-            Text("With cleanup on, Zeg removes only the opening command.")
+            Text(model.smartEditor == nil ? "With Quick cleanup on, English commands remove the opening word." : CleanupSettingsPresentation.smartDisclosure)
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -154,7 +154,7 @@ struct OnboardingView: View {
         .background(Color.zegInk.opacity(0.055), in: RoundedRectangle(cornerRadius: 13))
 
         VStack(alignment: .leading, spacing: 9) {
-            Text("S1-mini by Superwhisper can remove hesitations and improve punctuation. The model is \(CleanupSettingsPresentation.modelPayloadSize) before packaging. If enabled, it loads after you continue, uses extra memory and processing, and adds a short delay.")
+            Text("For English, Zeg uses S1-mini by Superwhisper. It is \(CleanupSettingsPresentation.modelPayloadSize) before packaging. If enabled, it loads after you continue, uses extra memory and processing, and adds a short delay.")
             Text(CleanupSettingsPresentation.lengthDisclosure)
         }
         .font(.callout)
@@ -196,8 +196,7 @@ struct OnboardingView: View {
         Divider()
         HStack {
             ShortcutKeys(descriptor: model.hotkeyDescriptor)
-            Text(model.shortcutUnavailable ? model.shortcutInstructions
-                 : model.settings.hotkey.holdToTalk ? "Hold to speak" : "Press to start, again to insert")
+            Text(model.shortcutSummary)
                 .font(.callout)
                 .foregroundStyle(.secondary)
             Spacer()
@@ -207,6 +206,15 @@ struct OnboardingView: View {
             .font(.callout)
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
+        if model.smartEditor != nil, model.onboardingCanAdvance {
+            Divider()
+            infoRow("Try multilingual Smart Mode",
+                    (model.smartDoubleTapAvailable && model.smartDoubleTap
+                     ? "Double-tap Fn or click the gray sparkles while recording. "
+                     : "With live words on, click the gray sparkles while recording. ")
+                    + "Stop to insert the rewrite automatically. In terminals, pasted lines can run commands.",
+                    icon: "sparkles")
+        }
         if let message = model.interfaceError {
             Text(message).font(.callout).foregroundStyle(.secondary)
         }
@@ -309,7 +317,7 @@ struct OnboardingView: View {
                 }
 
             HStack {
-                Label(model.sessionState.title, systemImage: model.sessionState.symbolName)
+                Label { Text(model.sessionState.title) } icon: { Image(nsImage: WaveformMark.menuIcon) }
                     .foregroundStyle(model.sessionState.tint)
                 Spacer()
                 Button("Clear") {
@@ -354,7 +362,7 @@ struct OnboardingView: View {
                     Text("These examples are illustrative. They don’t run the model.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                    ForEach(CleanupExamples.all) { example in
+                    ForEach(CleanupExamples.all.filter { model.smartEditor != nil || $0.id == "ordinary" }) { example in
                         VStack(alignment: .leading, spacing: 6) {
                             Text(example.title).fontWeight(.medium)
                             Text(example.original).foregroundStyle(.secondary)

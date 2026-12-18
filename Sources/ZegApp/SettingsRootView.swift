@@ -8,7 +8,7 @@ struct SettingsRootView: View {
     var body: some View {
         TabView(selection: $model.selectedSettingsSection) {
             DictationSettingsView(model: model)
-                .tabItem { Label("Dictation", systemImage: "waveform") }
+                .tabItem { Label { Text("Dictation") } icon: { Image(nsImage: WaveformMark.toolbarIcon) } }
                 .tag(SettingsSection.dictation)
             CleanupSettingsView(model: model)
                 .tabItem { Label("Cleanup", systemImage: "text.alignleft") }
@@ -79,6 +79,7 @@ private struct DictationSettingsView: View {
                 .disabled(model.controller.state.isBusy)
 
                 MicrophonePicker(model: model)
+                MicrophoneModeControl(recording: model.sessionState == .listening)
                 if let notice = model.microphoneFallbackNotice {
                     Label(notice, systemImage: "arrow.triangle.2.circlepath")
                         .font(.callout)
@@ -102,7 +103,7 @@ private struct DictationSettingsView: View {
                     set: model.setLiveTranscriptOverlay
                 ))
                 LabeledContent("Preview cooldown") {
-                    PreviewCooldownStepper(model: model)
+                    PreviewCooldownSlider(model: model).frame(width: 216)
                 }
                 Text("Live words use extra processing and are visible during screen sharing. The cooldown gives you time to copy a finished transcription before the three-second fade. Hover to keep it open.")
                     .font(.callout)
@@ -129,26 +130,37 @@ private struct DictationSettingsView: View {
                 Label(message, systemImage: "exclamationmark.circle")
             }
         }
-        .scrollContentBackground(.hidden)
     }
 }
 
-struct PreviewCooldownStepper: View {
+struct PreviewCooldownSlider: View {
     let model: ZegFrontendModel
 
     var body: some View {
         let seconds = model.settings.copyDelaySeconds
-        let duration = seconds == 1 ? "1 second" : "\(seconds) seconds"
-        Stepper(value: Binding(
-            get: { model.settings.copyDelaySeconds },
-            set: model.setCopyDelay
-        ), in: AppSettings.copyDelayRange) {
-            Text(duration).monospacedDigit()
+        let range = AppSettings.copyDelayRange
+        HStack(spacing: 9) {
+            Slider(value: Binding(
+                get: { Double(model.settings.copyDelaySeconds) },
+                set: { value in
+                    let next = Int(value.rounded())
+                    if next != model.settings.copyDelaySeconds { model.setCopyDelay(next) }
+                }
+            ), in: Double(range.lowerBound)...Double(range.upperBound), step: 1) {
+                Text("Preview cooldown")
+            }
+            .labelsHidden()
+            .tint(Color.zegRecording)
+            .accessibilityLabel("Preview cooldown")
+            .accessibilityValue(Text(seconds == 1 ? "1 second" : "\(seconds) seconds"))
+            Text("\(seconds) s")
+                .monospacedDigit()
+                .font(.callout.weight(.medium))
+                .foregroundStyle(Color.zegRecording)
+                .frame(width: 29, alignment: .trailing)
+                .accessibilityHidden(true)
         }
-        .fixedSize()
-        .accessibilityLabel("Preview cooldown")
-        .accessibilityValue(Text(duration))
-        .help("Time to copy your transcription before the bubble fades. Hover to keep it open.")
+        .help("One to ten seconds before fading. Hover to keep the result open.")
     }
 }
 
@@ -198,12 +210,13 @@ private struct CleanupSettingsView: View {
 
     var body: some View {
         Form {
-            Section("On this Mac") {
-                Toggle(CleanupSettingsPresentation.toggleTitle, isOn: model.cleanupBinding)
+            Section("Ordinary dictation") {
+                Toggle(model.smartEditor == nil ? CleanupSettingsPresentation.toggleTitle : CleanupSettingsPresentation.quickTitle,
+                       isOn: model.cleanupBinding)
                     .disabled(model.sessionState.isBusy)
-                Text(CleanupSettingsPresentation.languageDisclosure)
+                Text(CleanupSettingsPresentation.quickDetail)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("S1-mini by Superwhisper removes hesitations and improves punctuation and layout. This second model is \(CleanupSettingsPresentation.modelPayloadSize) before packaging. It uses extra memory and processing, and adds a short delay after you stop.")
+                Text(CleanupSettingsPresentation.languageDisclosure)
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -221,7 +234,7 @@ private struct CleanupSettingsView: View {
                         ApplicationPresentation.presentOnboardingAfterOpening()
                     }
                 }
-                Picker("Writing style", selection: Binding(
+                Picker("English writing style", selection: Binding(
                     get: { model.settings.cleanup.styling },
                     set: model.setCleanupStyling
                 )) {
@@ -232,29 +245,59 @@ private struct CleanupSettingsView: View {
                 .disabled(!model.cleanupEnablement.isEffective)
             }
 
-            Section("Spoken commands (English only)") {
-                Toggle("Start with “list” to format three or more items", isOn: Binding(
-                    get: { model.settings.cleanup.listDirectiveEnabled },
-                    set: model.setListDirectiveEnabled
-                ))
-                Toggle("Start with “email” to format a greeting, body and sign-off", isOn: Binding(
-                    get: { model.settings.cleanup.emailDirectiveEnabled },
-                    set: model.setEmailDirectiveEnabled
-                ))
-                Text("Zeg removes only the opening command. Turn cleanup off to keep that word too.")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
+            if model.smartEditor != nil {
+                Section("Smart Mode · Multilingual preview") {
+                    Toggle("Smart Mode by default", isOn: model.smartDefaultBinding)
+                        .disabled(!model.settings.liveTranscriptOverlayEnabled || model.controller.state.isBusy)
+                    Text(CleanupSettingsPresentation.smartDisclosure)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text("Click the sparkles while recording to switch modes. Orange means Smart Mode is on.")
+                        .fixedSize(horizontal: false, vertical: true)
+                    Toggle("Double-tap Fn for Smart Mode", isOn: Binding(
+                        get: { model.smartDoubleTap }, set: { model.smartDoubleTap = $0 }
+                    ))
+                    .disabled(!model.smartDoubleTapAvailable || model.sessionState.isBusy)
+                    if !model.smartDoubleTapAvailable {
+                        Text("For double-tap, use Fn in toggle mode and enable Show live words. With other shortcuts, click the sparkles in the preview.")
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Text("Results vary by language. Zeg runs one local pass with S1-mini by Superwhisper and a 20 MB adapter. Check names and numbers after insertion. Right-click Copy transcription for the original.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
-            .disabled(!model.cleanupEnablement.isEffective)
 
-            Section("Longer text") {
+            if model.smartEditor == nil {
+                Section("English voice commands") {
+                    Toggle("Start with “list” to format three or more items", isOn: Binding(
+                        get: { model.settings.cleanup.listDirectiveEnabled },
+                        set: model.setListDirectiveEnabled
+                    ))
+                    Toggle("Start with “email” to format a greeting, body and sign-off", isOn: Binding(
+                        get: { model.settings.cleanup.emailDirectiveEnabled },
+                        set: model.setEmailDirectiveEnabled
+                    ))
+                    Text("These commands need Quick cleanup. Turn a command off to keep its opening word.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
+                .disabled(!model.cleanupEnablement.isEffective)
+
+            }
+
+            Section("How it works") {
+                Text("For English, S1-mini by Superwhisper (\(CleanupSettingsPresentation.modelPayloadSize) before packaging) runs on your Mac. It uses extra memory and adds a short delay after you stop.")
                 Text(CleanupSettingsPresentation.lengthDisclosure)
-                Text("In recognized terminals, Zeg joins prose into one line to avoid pressing Return. Copy keeps the paragraphs. Multiline lists and emails wait for your confirmation.")
+                Text("Ordinary dictation joins paragraphs in terminals. Copy keeps the original formatting.")
+                if model.smartEditor != nil {
+                    Text("Smart Mode keeps line breaks. In terminals and supported browsers, stopping dictation pastes multiline text automatically. A shell may run pasted lines.")
+                }
             }
             .font(.callout)
             .foregroundStyle(.secondary)
         }
-        .scrollContentBackground(.hidden)
     }
 }
 
@@ -298,10 +341,15 @@ private struct PrivacySettingsView: View {
                     get: { model.settings.clipboardCompatibilityEnabled },
                     set: model.setClipboardCompatibility
                 ))
-                Text("In Chrome, Brave and similar browsers, turn this on to paste paragraphs, lists and emails. With it off, Zeg joins prose into one line and leaves formatted lists and emails for you to copy.")
+                Text("For ordinary dictation in Chrome, Brave and similar browsers, turn this on to paste paragraphs. With it off, Zeg joins prose into one line.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+                if model.smartEditor != nil {
+                    Text("Smart Mode automatically pastes multiline text in terminals and supported browsers using the clipboard once, even with fallback off. A shell can run pasted lines.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
                 Text("Automatic fallback is off by default. Clipboard managers and Universal Clipboard can see temporary text before restoration. Copy transcription replaces the clipboard until you copy something else.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
@@ -321,14 +369,13 @@ private struct PrivacySettingsView: View {
                 }
             }
         }
-        .scrollContentBackground(.hidden)
     }
 }
 
 private struct AboutView: View {
     var body: some View {
         VStack(spacing: 12) {
-            Image(nsImage: NSApplication.shared.applicationIconImage)
+            Image(nsImage: Bundle.main.url(forResource: "Zeg", withExtension: "icns").flatMap(NSImage.init(contentsOf:)) ?? NSApplication.shared.applicationIconImage)
                 .resizable()
                 .frame(width: 100, height: 100)
                 .accessibilityHidden(true)
@@ -386,13 +433,18 @@ private struct LicensesView: View {
                 )
             }
 
-            Section("English cleanup") {
+            if SmartEditor.bundled() != nil {
+                Section("Smart Mode") {
+                    license("S1-mini by Superwhisper", terms: "Apache-2.0 and S1-mini naming clause", note: "Smart Mode uses the same local model with a Zeg adapter trained on synthetic dictations.")
+                    license("llama.cpp", terms: "MIT License", note: "Runs the local rewrite on Metal.")
+                }
+            }
+            Section("Text cleanup") {
                 ForEach(ThirdPartyLicensePresentation.cleanupDependencies, id: \.name) { entry in
                     license(entry.name, terms: entry.terms, note: entry.note)
                 }
             }
         }
-        .scrollContentBackground(.hidden)
         .scrollIndicators(.visible)
     }
 

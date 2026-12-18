@@ -1,6 +1,7 @@
 import Darwin
 import Foundation
 import LlamaLocal
+import ZegSmartDecode
 
 private func discardLlamaLog(
     _ level: ggml_log_level,
@@ -129,6 +130,7 @@ final class LlamaModelSession: @unchecked Sendable {
     private(set) var model: OpaquePointer?
     private(set) var context: OpaquePointer?
     private(set) var vocabulary: OpaquePointer?
+    var smartContext: OpaquePointer?
     private var weightFile: MetalWeightFile?
     private let abortState = LlamaAbortState()
     // Only the fixed system message and control line may survive a call.
@@ -216,6 +218,10 @@ final class LlamaModelSession: @unchecked Sendable {
     }
 
     func unload() {
+        if let smartContext {
+            zeg_smart_free(smartContext)
+            self.smartContext = nil
+        }
         residentPrefix = []
         staticTokens.removeAll()
         if let context {

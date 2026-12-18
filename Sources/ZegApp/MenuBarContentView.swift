@@ -14,7 +14,7 @@ struct MenuBarContentView: View {
             if model.hasCompletedOnboarding {
                 mainMenu
                     .frame(width: 350)
-                    .background(ZegSurface())
+                    .zegMenuBackground()
             } else {
                 VStack(alignment: .leading, spacing: 15) {
                     HStack {
@@ -36,7 +36,7 @@ struct MenuBarContentView: View {
                 }
                 .padding(20)
                 .frame(width: 310)
-                .background(ZegSurface())
+                .zegMenuBackground()
             }
         }
         .font(.system(.body))
@@ -55,7 +55,7 @@ struct MenuBarContentView: View {
             .padding(.bottom, 8)
 
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 11) {
                     ForEach(model.pendingInsertionPresentations) { pending in
                         recoveryActions(pending)
                     }
@@ -77,30 +77,43 @@ struct MenuBarContentView: View {
                     }
                     speechModelControls
                     menuSwitch(
-                        CleanupSettingsPresentation.toggleTitle,
+                        model.smartEditor == nil ? CleanupSettingsPresentation.toggleTitle : CleanupSettingsPresentation.quickTitle,
                         icon: "text.alignleft",
                         detail: CleanupSettingsPresentation.menuDetail(model.cleanupEnablement.ineffectiveReason),
                         isOn: model.cleanupBinding
                     )
                     .disabled(model.sessionState.isBusy)
                     .help(CleanupSettingsPresentation.languageDisclosure)
+                    if model.smartEditor != nil {
+                        menuSwitch(
+                            "Smart Mode by default", icon: "sparkles",
+                            detail: model.settings.liveTranscriptOverlayEnabled
+                                ? CleanupSettingsPresentation.smartDetail : "Turn on Show live words first",
+                            isOn: model.smartDefaultBinding
+                        )
+                        .disabled(!model.settings.liveTranscriptOverlayEnabled || model.controller.state.isBusy)
+                        .help(CleanupSettingsPresentation.smartDisclosure)
+                    }
+                    if model.smartEditor != nil && model.settings.hotkey.isFn && !model.settings.hotkey.holdToTalk {
+                        menuSwitch(
+                            "Double-tap Fn for Smart Mode", icon: "keyboard",
+                            detail: model.settings.liveTranscriptOverlayEnabled
+                                ? "Lists, emails and longer notes" : "Turn on Show live words first",
+                            isOn: Binding(get: { model.smartDoubleTap }, set: { model.smartDoubleTap = $0 })
+                        )
+                        .disabled(!model.smartDoubleTapAvailable || model.sessionState.isBusy)
+                    }
                     menuSwitch(
                         "Show live words", icon: "captions.bubble",
-                        detail: "Visible when sharing your screen", isOn: liveTranscriptOverlayBinding
+                        detail: model.smartByDefault ? "Turning off also disables Smart Mode" : "Visible when sharing your screen", isOn: liveTranscriptOverlayBinding
                     )
                     .help("Show a live preview in the corner of the screen")
                     HStack(spacing: 10) {
                         Image(systemName: "timer")
                             .frame(width: 19)
                             .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Preview cooldown")
-                            Text("Time to copy before fading")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer(minLength: 0)
-                        PreviewCooldownStepper(model: model)
+                        Text("Preview cooldown").fixedSize()
+                        PreviewCooldownSlider(model: model)
                     }
                 }
                 .padding(.horizontal, 20)
@@ -163,6 +176,8 @@ struct MenuBarContentView: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.9)
                     Text(detail)
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -179,7 +194,7 @@ struct MenuBarContentView: View {
         var height: CGFloat = 0
         if showsModelLanguages { height += 142 }
         if model.hasPendingTranscript { height += 160 }
-        if model.shortcutUnavailable { height += 65 }
+        if model.shortcutUnavailable { height += 44 }
         if model.microphoneFallbackNotice != nil || model.recoveryNotice != nil { height += 45 }
         if case .error = model.sessionState, !model.hasPendingTranscript { height += 50 }
         return min(height, MenuBarLayoutPresentation.mainMenuMaximumHeight - MenuBarLayoutPresentation.mainMenuIdealHeight)
@@ -248,7 +263,7 @@ struct MenuBarContentView: View {
     }
 
     private var dictationControls: some View {
-        VStack(spacing: 17) {
+        VStack(spacing: 13) {
             if case .error(let message) = model.sessionState, !model.hasPendingTranscript {
                 Label(message, systemImage: "exclamationmark.circle")
                     .font(.callout)
@@ -296,8 +311,8 @@ struct MenuBarContentView: View {
                 }
             }
         }
-        .padding(.top, 15)
-        .padding(.bottom, 7)
+        .padding(.top, 3)
+        .padding(.bottom, 2)
         .frame(maxWidth: .infinity)
     }
 
@@ -305,9 +320,7 @@ struct MenuBarContentView: View {
         if model.shortcutUnavailable { return model.shortcutInstructions }
         switch model.sessionState {
         case .idle, .error:
-            return model.settings.hotkey.holdToTalk
-                ? "Hold to speak. Release to insert."
-                : "Press to start. Press again to insert."
+            return model.shortcutSummary
         case .listening:
             return model.settings.hotkey.holdToTalk
                 ? "Release or use Stop & Transcribe."

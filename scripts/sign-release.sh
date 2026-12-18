@@ -31,6 +31,9 @@ fi
 
 case "$artifact" in
   *.app)
+    helper="$artifact/Contents/Helpers/ZegSmart.app"
+    codesign "${codesign_args[@]}" --options runtime "$helper"
+    codesign --verify --strict --verbose=2 "-R=$publisher" "$helper"
     if [[ -d "$artifact/Contents/Frameworks" ]]; then
       while IFS= read -r -d '' nested_file; do
         codesign "${codesign_args[@]}" --options runtime "$nested_file"

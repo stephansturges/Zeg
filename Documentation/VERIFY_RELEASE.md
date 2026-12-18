@@ -1,20 +1,20 @@
-# Verifying Zeg 0.1.0
+# Verifying Zeg 0.1.1
 
-[Download build 14 and its checksums](https://github.com/stephansturges/Zeg/releases/tag/v0.1.0).
+[Download build 23 and its checksums](https://github.com/stephansturges/Zeg/releases/tag/v0.1.1).
 Both the disk image and the app have Developer ID Application signatures
 for Stephan Sturges (team `5DDG26VB24`) and stapled Apple notarization tickets.
 
 Assuming you downloaded the disk image to Downloads, run
 
 ```sh
-DMG="$HOME/Downloads/Zeg-0.1.0-arm64.dmg"
+DMG="$HOME/Downloads/Zeg-0.1.1-arm64.dmg"
 shasum -a 256 "$DMG"
 ```
 
 The expected SHA-256 is
 
 ```text
-2ac613f3957d7f1a2bc83e3916e827f38e378459086bc7d6324866438b5fce4c
+c455762e7d92a710bf9d468e9a44a88e6a6a2f03754b97b3575dd414c3627fb2
 ```
 
 A matching hash confirms that the bytes match this release. Check the
@@ -30,7 +30,7 @@ xcrun stapler validate "$DMG"
 
 Run these commands from the tagged source on a Mac with Xcode installed.
 The release verifier mounts the disk image read-only and checks both
-signatures, Gatekeeper, stapled tickets, app metadata, entitlements, bundled
+signatures, the nested editor, Gatekeeper, stapled tickets, metadata, entitlements, bundled
 models, Metal library, legal notices and the executable’s dependencies.
 
 ```sh
@@ -51,7 +51,7 @@ the tag without rebuilding the app. Use GitHub CLI to check both signatures.
 verify_zeg() {
   gh attestation verify "$DMG" --repo stephansturges/Zeg \
     --signer-workflow stephansturges/Zeg/.github/workflows/attest.yml \
-    --source-ref refs/tags/v0.1.0 --deny-self-hosted-runners "$@"
+    --source-ref refs/tags/v0.1.1 --deny-self-hosted-runners "$@"
 }
 verify_zeg
 verify_zeg --predicate-type https://spdx.dev/Document

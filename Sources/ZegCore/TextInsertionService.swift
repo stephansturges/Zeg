@@ -33,7 +33,7 @@ public extension MultilineDestinationSafety {
 
 @MainActor
 private struct FixedTerminalDestinationSafety: MultilineDestinationSafety {
-    private static let blockedBundleIdentifiers: Set<String> = [
+    static let blockedBundleIdentifiers: Set<String> = [
         "co.zeit.hyper",
         "com.apple.Terminal",
         "com.googlecode.iterm2",
@@ -67,6 +67,12 @@ public final class TextInsertionService: TextInserting {
     }
 
     private let target: Target
+    private let terminalFocus: Task<BrowserDestination.Field?, Never>?
+    public var smartDestination: SmartDestination {
+        if terminalFocus != nil { return .terminal }
+        if case .recording(_, .some) = target { return .browser }
+        return .editor
+    }
     private let logger = PrivacySafeLogger(category: "TextInsertion")
     private let signposter = PrivacySafeSignposter(category: "TextInsertion")
 
@@ -87,8 +93,14 @@ public final class TextInsertionService: TextInserting {
         if capture {
             let app = NSWorkspace.shared.frontmostApplication
             target = .recording(app, BrowserDestination(app))
+            if let app, let id = app.bundleIdentifier,
+               FixedTerminalDestinationSafety.blockedBundleIdentifiers.contains(id) {
+                let pid = app.processIdentifier
+                terminalFocus = Task.detached { BrowserDestination.Field.terminalFocus(pid: pid) }
+            } else { terminalFocus = nil }
         } else {
             target = .current
+            terminalFocus = nil
         }
     }
 
@@ -126,6 +138,10 @@ public final class TextInsertionService: TextInserting {
         let text: String
         if destinationSafety.dispositionForFocusedDestination() == .blockedTerminal {
             text = try singleLinePayload(for: transcript, terminal: true)
+            if let pid = destination, let mac = backend as? MacTextInsertionBackend,
+               NSRunningApplication(processIdentifier: pid)?.bundleIdentifier == "com.apple.Terminal" {
+                return try await insertInAppleTerminal(text, pid: pid, mac: mac)
+            }
         } else {
             text = transcript.text
         }
@@ -194,6 +210,47 @@ public final class TextInsertionService: TextInserting {
         logger.info(.clipboardInsertionCompleted)
         logger.info(.textInsertionCompleted)
         return .clipboard
+    }
+
+    // Terminal presents its scrollback as a read-only text area. One
+    // process-directed event avoids sending a paragraph as many separate
+    // keystrokes, potentially to different panes. Only an explicit retry
+    // can capture a new destination. Never read or replace the scrollback.
+    private func insertInAppleTerminal(
+        _ text: String, pid: pid_t, mac: MacTextInsertionBackend
+    ) async throws -> TextInsertionMethod {
+        let captured: Task<BrowserDestination.Field?, Never>
+        switch target {
+        case .current:
+            captured = Task.detached(priority: .userInitiated) { BrowserDestination.Field.terminalFocus(pid: pid) }
+        case .recording:
+            guard let terminalFocus else { throw TextInsertionError.destinationChanged }
+            captured = terminalFocus
+        }
+        do {
+            guard let field = await captured.value else {
+                let trusted = await Task.detached { mac.isAccessibilityTrusted }.value
+                throw trusted ? TextInsertionError.destinationChanged : TextInsertionError.accessibilityPermissionRequired
+            }
+            try Task.checkCancellation()
+            guard destinationSafety.focusedProcessIdentifier == pid else { throw TextInsertionError.destinationChanged }
+            logger.info(.unicodeInsertionStarted)
+            let interval = signposter.begin(.unicodeInsertionStarted)
+            defer { signposter.end(.unicodeInsertionDispatched, interval) }
+            let delivery = Task.detached(priority: .userInitiated) {
+                try mac.postUnicodeText(text, to: pid, checking: field.isCurrent)
+            }
+            try await withTaskCancellationHandler {
+                try await delivery.value
+            } onCancel: { delivery.cancel() }
+            // No receiver acknowledgement. Never automatically retry this edit.
+            logger.info(.unicodeInsertionDispatched)
+            logger.info(.textInsertionCompleted)
+            return .unicodeEvents
+        } catch TextInsertionError.destinationChanged {
+            logger.info(.insertionDestinationChanged)
+            throw TextInsertionError.destinationChanged
+        }
     }
 
     private func insertInBrowser(
@@ -273,7 +330,29 @@ public final class TextInsertionService: TextInserting {
         }
         logger.info(.multilineRecoveryOverride)
         let payload = Self.removingTrailingLineSeparators(transcript.text)
-        guard !payload.isEmpty else { throw TextInsertionError.insertionFailed }
+        guard !payload.isEmpty, payload.unicodeScalars.allSatisfy({
+            $0.properties.generalCategory != .control || $0 == "\n" || $0 == "\r" || $0 == "\t"
+        }) else { throw TextInsertionError.insertionFailed }
+        // Smart insertion retains the recording target, unlike a later manual
+        // recovery action. Recheck that exact window and field after rewriting.
+        if case .recording(let app, let browser) = target {
+            guard let app, !app.isTerminated,
+                  destinationSafety.focusedProcessIdentifier == app.processIdentifier,
+                  let mac = backend as? MacTextInsertionBackend else {
+                throw TextInsertionError.destinationChanged
+            }
+            if let browser {
+                return try await insertInBrowser(transcript, browser: browser, mac: mac,
+                                                 paste: true, confirmedPayload: payload)
+            }
+            guard let field = await terminalFocus?.value, !app.isTerminated else {
+                throw TextInsertionError.destinationChanged
+            }
+            try Task.checkCancellation()
+            guard try await mac.pasteWithSafeClipboardRestore(payload, browser: nil, terminal: (app, field))
+            else { throw TextInsertionError.insertionFailed }
+            return .clipboard
+        }
         if let mac = backend as? MacTextInsertionBackend,
            let browser = BrowserDestination(NSWorkspace.shared.frontmostApplication) {
             return try await insertInBrowser(transcript, browser: browser, mac: mac,
@@ -505,9 +584,12 @@ final class MacTextInsertionBackend: TextInsertionBackend, @unchecked Sendable {
         guard let source = CGEventSource(stateID: pid == nil ? .combinedSessionState : .privateState) else {
             throw TextInsertionError.unicodeEventCreationFailed
         }
-        // A web page can move focus in its first input handler. Even an AX
-        // check between chunks can race the renderer. Send one edit to the
-        // original browser and keep the conservative chunks for native apps.
+        // A web page can move focus in its first input handler. Apple
+        // Terminal can redirect later frames to a different pane. Give
+        // these verified targets one edit, scoped to the original process.
+        guard pid == nil || text.utf16.count <= Int(UInt16.max) else {
+            throw TextInsertionError.unicodeEventCreationFailed
+        }
         let chunks = pid == nil ? Self.unicodeChunks(text, maximumUTF16Units: Self.unicodeChunkSize) : [text]
         for (index, chunk) in chunks.enumerated() {
             let utf16 = Array(chunk.utf16)
@@ -545,6 +627,7 @@ final class MacTextInsertionBackend: TextInsertionBackend, @unchecked Sendable {
                 keyDown.keyboardGetUnicodeString(maxStringLength: 0, actualStringLength: &encoded, unicodeString: nil)
                 guard encoded == utf16.count else { throw TextInsertionError.unicodeEventCreationFailed }
                 guard isCurrent() else { throw TextInsertionError.destinationChanged }
+                try Task.checkCancellation()
                 keyDown.postToPid(pid)
                 keyUp.postToPid(pid)
             } else {
@@ -567,7 +650,10 @@ final class MacTextInsertionBackend: TextInsertionBackend, @unchecked Sendable {
     }
 
     @MainActor
-    func pasteWithSafeClipboardRestore(_ text: String, browser: BrowserDestination?) async throws -> Bool {
+    func pasteWithSafeClipboardRestore(
+        _ text: String, browser: BrowserDestination?,
+        terminal: (app: NSRunningApplication, field: BrowserDestination.Field)? = nil
+    ) async throws -> Bool {
         let pasteboard = NSPasteboard.general
         let previousCount = pasteboard.changeCount
         let snapshot = try PasteboardSnapshot(pasteboard: pasteboard)
@@ -577,6 +663,14 @@ final class MacTextInsertionBackend: TextInsertionBackend, @unchecked Sendable {
                 throw TextInsertionError.destinationChanged
             }
         }
+        // A clipboard provider can take time to materialize the snapshot.
+        // Revalidate the exact terminal pane after that work, before writing.
+        if let (app, field) = terminal {
+            guard await Task.detached(priority: .userInitiated, operation: { field.isCurrent() }).value,
+                  !app.isTerminated, NSWorkspace.shared.frontmostApplication?.processIdentifier == app.processIdentifier
+            else { throw TextInsertionError.destinationChanged }
+        }
+        try Task.checkCancellation()
         guard pasteboard.changeCount == previousCount else { throw TextInsertionError.clipboardSnapshotFailed }
 
         pasteboard.clearContents()
@@ -586,7 +680,7 @@ final class MacTextInsertionBackend: TextInsertionBackend, @unchecked Sendable {
         }
         let ownedChangeCount = pasteboard.changeCount
 
-        guard Self.postCommandV(to: browser?.pid) else {
+        guard Self.postCommandV(to: browser?.pid ?? terminal?.app.processIdentifier) else {
             if pasteboard.changeCount == ownedChangeCount {
                 _ = snapshot.restore(to: pasteboard)
             }

@@ -20,8 +20,7 @@ The app includes [the license text](../LICENSES/CC-BY-4.0.txt).
 Neither publisher endorses Zeg.
 
 Zeg contributors converted the verbatim branch of each checkpoint.
-The larger checkpoint's optional clean mode is omitted. S1-mini remains
-the separate English cleanup step. The exporter folds batch normalization
+The larger checkpoint's optional clean mode is omitted. The separate S1-mini editor serves ordinary English cleanup and multilingual Smart Mode. The exporter folds batch normalization
 into depthwise convolution, precomputes relative position projections,
 uses per-channel signed 8-bit encoder weights and keeps the token graphs
 at half precision. The predictor projects each new token once. The joint
@@ -71,8 +70,9 @@ as extracted licensing information.
 `Models/s1-mini-gguf.json` is the authoritative payload allowlist. Packaging
 accepts exactly one regular GGUF file under `Resources/Models/s1-mini-gguf`,
 rejects symlinks and siblings, and stores a byte-identical manifest under
-`Resources/Models/Manifests`. S1-mini receives only the final English text; it
-never receives microphone samples or live-preview snapshots.
+`Resources/Models/Manifests`. Quick cleanup sends only final English text to S1-mini.
+Smart Mode passes the final transcript in its original language to the adapted
+editor instead. Neither path passes microphone samples or live-preview snapshots.
 
 The model is run through the committed, statically linked llama.cpp subset at
 revision `9ee9fc04c136ef2ae729bfc60d18961b23c13ddf` (tag `b10524`). The packaged
@@ -106,8 +106,8 @@ cleanup is unavailable, times out, is cancelled, or yields unsafe output. It
 may still make semantically plausible mistakes, so users should review text
 before relying on it in consequential contexts.
 
-Lists and emails use one pass of up to 42 input tokens. Longer commands
-keep their payload and skip formatting. Ordinary English prose first gets
+Ordinary dictation leaves “list” and “email” as spoken. Smart Mode can format
+lists and emails. Ordinary English prose first gets
 a conservative local pass for hesitations and false starts. The normalizer
 groups complete sentences into chunks of up to 42 input tokens. An isolated
 sentence may take up to 80 input tokens. The entire prose request is limited
@@ -120,3 +120,22 @@ decision precedes generation. A failed, incomplete or invalid generation
 still returns the full original wording, with any recognized command
 removed. The app never inserts a mixture of completed and unfinished
 chunks. The cleanup weights are unchanged.
+
+## Zeg Smart Mode LoRA for S1-mini by Superwhisper
+
+[Model card and adapter](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA/tree/ff07f90afa6a51bd2536a5a839a8bafc6e59a0c0) · [Manifest](../Models/SmartMode.json) · [Inference](../Research/SmartMode/README.md)
+
+Zeg contributors trained a rank-16, alpha-32 adapter on 168,960 synthetic
+dictations across 25 languages. The training run reconstructed its weights
+from the same Q4_K_M base used during inference. The selected adapter
+is `SmartEditor.gguf` at revision `ff07f90afa6a51bd2536a5a839a8bafc6e59a0c0`.
+It is 20,212,032 bytes with SHA-256
+`aeda07fe8fb449a56d11ed9bd6ea902907675b493616a7cd791a54cb15df0a32`. The build verifies it independently
+and packages it alongside the unchanged S1-mini by Superwhisper file.
+
+The [complete upstream license](../LICENSES/S1-mini-LICENSE.txt) includes
+the naming term. The adapter uses the same license expression as S1-mini.
+The [Qwen attribution](../LICENSES/Qwen3-0.6B-Apache-2.0.txt) also ships
+in the bundle. This is a text editor. It can change facts, remove literal
+examples or misread corrections. Compare its draft with Original before
+using it.

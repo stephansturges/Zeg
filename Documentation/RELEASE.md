@@ -1,48 +1,31 @@
 # Distribution
 
-Zeg 0.1.0 (build 14) is a local Apple silicon build. The app and disk image
+Zeg 0.1.1 (build 23) is a local Apple silicon build. The app and disk image
 are signed with Developer ID and notarized by Apple. The published hashes
 and [verification guide](VERIFY_RELEASE.md) refer to those exact files.
 [Building Zeg](BUILDING.md) covers the toolchain and model preparation.
 
-The security policy and threat model bundled with Zeg refer to the
-original source-only release. Their signed distribution requirements
-apply to this release. Keep those files identical to the ones in the
-signed app when preparing the tag.
+## Signing build 23 locally
 
-## Signing the SwiftPM app through Xcode
-
-The build Mac needs Xcode, a signed-in Apple Developer account on the
-chosen team, an Apple Development identity in Keychain and permission to use
-the team's cloud-managed Developer ID Application certificate. This route
-keeps the distribution key with Apple. You can also use a local Developer
-ID Application identity with `scripts/sign-release.sh`.
-
-Start from a clean checkout. Use a new directory for each release. Choose
-the development signing identity by its hash from
-`security find-identity -v -p codesigning`. Set `APPLE_DEVELOPMENT_IDENTITY`
-and `APPLE_TEAM_ID` in your local shell. The archive preparation script
-only prepares the app. The export step submits it to Apple's notary service.
+Build 23 uses a local Developer ID Application identity for both the app
+and the disk image. Finish [the model and Metal build](BUILDING.md) first.
+Use a Mac with a local Developer ID Application private key and a Keychain
+profile for `notarytool`. Set `MACOS_SIGNING_IDENTITY` to the signing
+identity's hash, `APPLE_TEAM_ID` to the corresponding team ID and
+`NOTARY_KEYCHAIN_PROFILE` to the profile name. The signing script signs
+the nested editor before the main app. Run from a clean checkout.
 
 ```sh
-out="$PWD/.build/distribution/0.1.0"
+out="$PWD/.build/distribution/0.1.1"
 mkdir -p "$out/disk"
-./scripts/build-app-bundle.sh --version 0.1.0 --build 14 --output "$out/Zeg.app"
-archive="$out/Zeg.xcarchive"
-./scripts/prepare-developer-id-archive.sh "$out/Zeg.app" "$archive"
-xcodebuild -exportArchive -archivePath "$archive" -exportPath "$out/upload" \
-  -exportOptionsPlist "$archive.export.plist" -allowProvisioningUpdates
-```
-
-Wait for Apple to accept the submission. While it's processing, repeat
-only the export of the notarized app. Retain the archive for the receipt.
-
-```sh
-xcodebuild -exportNotarizedApp -archivePath "$archive" -exportPath "$out/notarized"
-ditto "$out/notarized/Zeg.app" "$out/disk/Zeg.app"
-xcrun stapler validate "$out/disk/Zeg.app"
+./scripts/build-app-bundle.sh --version 0.1.1 --build 23 --output "$out/disk/Zeg.app"
+./scripts/sign-release.sh "$out/disk/Zeg.app"
+ditto -c -k --keepParent --sequesterRsrc "$out/disk/Zeg.app" "$out/Zeg.zip"
+./scripts/notarize-release.sh "$out/Zeg.zip" "$out/disk/Zeg.app"
 spctl --assess --type execute --verbose=2 "$out/disk/Zeg.app"
 ```
+
+Keep the approved app intact. Use it as the input to the disk image step.
 
 ## Building and signing the disk image
 
@@ -55,7 +38,7 @@ use an App Store Connect key supplied via `ASC_KEY_ID`, `ASC_PRIVATE_KEY_PATH`
 and, for team keys only, `ASC_ISSUER_ID`. Keep credentials outside the repository.
 
 ```sh
-dmg="$out/Zeg-0.1.0-arm64.dmg"
+dmg="$out/Zeg-0.1.1-arm64.dmg"
 uvx --from dmgbuild==1.6.7 --with ds-store==1.3.4 --with mac-alias==2.2.4 \
   dmgbuild -s Documentation/Distribution/preview-dmg.py \
   -D app="$out/disk/Zeg.app" Zeg "$dmg"
@@ -119,7 +102,7 @@ in `assets`, run the following from the tagged checkout.
 
 ```sh
 repo=stephansturges/Zeg
-tag=v0.1.0
+tag=v0.1.1
 gh api "repos/$repo/releases/$release_id" > "$out/draft.json"
 python3 scripts/attest-release.py prepare "$out/draft.json" "$assets" > "$out/dispatch.json"
 gh workflow run attest.yml --repo "$repo" --ref "$tag" --json < "$out/dispatch.json"
@@ -140,7 +123,8 @@ The separate manual build workflow performs checks only.
 The [product page](https://stephansturges.github.io/Zeg/) is a static
 copy of [Site](../Site). Run `python3 -m http.server --bind 127.0.0.1 --directory Site`
 from the repository root to preview it. The Fn key plays a scripted
-example. The video shows the actual overlay, and the menu and setup
+example. The Quick and Smart comparison uses captured outputs from the
+release editor on synthetic transcripts. The video shows the actual overlay, and the menu and setup
 screens use sample settings. The fonts are served locally with their
 [Inter Tight](../Site/assets/fonts/Inter-Tight-OFL.txt) and
 [IBM Plex Mono](../Site/assets/fonts/IBM-Plex-Mono-OFL.txt) licenses.

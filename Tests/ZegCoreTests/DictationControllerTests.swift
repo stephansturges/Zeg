@@ -580,6 +580,7 @@ private actor NonCooperativePreviewEngine: LocalTranscriptionEngine {
 
 @MainActor
 private final class MockTextInserter: TextInserting {
+    var smartDestination = SmartDestination.editor
     private(set) var insertedTexts: [String] = []
     private(set) var attemptedSessionIDs: [DictationSessionID] = []
     private(set) var clipboardFlags: [Bool] = []
@@ -1637,6 +1638,59 @@ private final class LivePreviewRecorder: @unchecked Sendable {
     #expect(controller.state == .idle)
 }
 
+@Test @MainActor func smartModeOnlyWarmsOrdinaryCleanupForOrdinaryRecordings() async {
+    let normalizer = MockCleanupNormalizer(behavior: .cleaned("ordinary edit"))
+    let inserter = MockTextInserter()
+    let controller = DictationController(
+        transcriptionEngine: MockTranscriptionEngine(),
+        settings: AppSettings(language: .english, liveTranscriptOverlayEnabled: true),
+        audioCapture: MockAudioCapture(),
+        textInserter: inserter,
+        hotkeyService: MockHotkeyService(),
+        cleanupNormalizer: normalizer,
+        cleanupModelURL: URL(fileURLWithPath: "/tmp/s1-mini-test.gguf"),
+        cleanupDisclosureVersion: CleanupDisclosure.requiredVersion,
+        monitorCleanupMemoryPressure: false
+    )
+    let draft = "1. Send the map.\n2. Call Pat."
+    inserter.smartDestination = .terminal
+    controller.onSmartRewrite = { _ in .draft(draft, warning: "Check the names.") }
+    controller.smartModeByDefault = true
+    await controller.prepareCleanupModelIfEffective()
+    await controller.startDictation()
+    await controller.stopDictation()
+    #expect(await normalizer.prepareCount == 0)
+    #expect(inserter.insertedTexts == [draft])
+    #expect(controller.overlay == .finished(text: draft, issue: nil, smart: .draft(warning: "Check the names.")))
+    try? controller.copyOverlayTranscript()
+    #expect(inserter.copiedText == draft)
+    try? controller.copyOverlayTranscript(original: true)
+    #expect(inserter.copiedText != nil && inserter.copiedText != draft)
+    controller.dismissOverlay()
+    #expect(throws: TextInsertionError.self) { try controller.copyOverlayTranscript(original: true) }
+
+    await controller.startDictation()
+    #expect(controller.setSmartMode(false))
+    await waitUntil(timeout: .seconds(1)) { controller.cleanupStatus == .ready }
+    await controller.stopDictation()
+    await waitUntil(timeout: .seconds(1)) { await normalizer.unloadCount == 1 }
+    #expect(await normalizer.unloadCount == 1)
+
+    controller.smartModeByDefault = false
+    await waitUntil(timeout: .seconds(1)) { controller.cleanupStatus == .ready }
+    await controller.startDictation()
+    #expect(controller.setSmartMode(true))
+    await waitUntil(timeout: .seconds(1)) { await normalizer.unloadCount == 2 }
+    #expect(await normalizer.unloadCount == 2)
+    await controller.stopDictation()
+    #expect(await normalizer.inputs.count == 1)
+    #expect(inserter.insertedTexts == [draft, "ordinary edit", draft])
+    // The default test sink forwards a confirmed paste with the flag set.
+    // The formatted paste applies only to the Smart recordings.
+    #expect(inserter.clipboardFlags == [true, false, true])
+    #expect(!controller.settings.clipboardCompatibilityEnabled)
+}
+
 @Test @MainActor func unpreparedCleanupFallsBackImmediatelyWithoutQueueingNormalization() async {
     let engine = MockTranscriptionEngine()
     await engine.setTranscript("list milk eggs bread")
@@ -1795,14 +1849,20 @@ private final class LivePreviewRecorder: @unchecked Sendable {
 }
 
 @Test(arguments: [
-    (DictationLanguage.french, "list lait oeufs pain"),
-    (.automatic, "List un, deux et trois."),
-    (.automatic, "Email bonjour Marie comment allez-vous ?"),
-    (.automatic, "I have a meeting on Thursday. Dit is mijn eerste zin in het Nederlands."),
-    (.automatic, "Um")
+    (DictationLanguage.french, "list lait oeufs pain", nil as String?),
+    (.automatic, "List un, deux et trois.", nil),
+    (.automatic, "Email bonjour Marie comment allez-vous ?", nil),
+    (.automatic, "I have a meeting on Thursday. Dit is mijn eerste zin in het Nederlands.", nil),
+    (.automatic, "Um", nil),
+    (.automatic, "Le mot « euh » est une hésitation.", nil),
+    (.automatic, "Pour samedi, euh, je vais préparer des tartes aux fruits.",
+                 "Pour samedi, je vais préparer des tartes aux fruits."),
+    (.automatic, "Ähm, wir kommen um zwölf und nicht um zwei.", "Wir kommen um zwölf und nicht um zwei."),
+    (.dutch, "Ik wil, eh, het voorstel morgen naar Amsterdam sturen.",
+             "Ik wil het voorstel morgen naar Amsterdam sturen.")
 ])
-@MainActor func nonEnglishSessionMakesZeroCleanupCallsAndInsertsUnchangedText(
-    language: DictationLanguage, transcript: String
+@MainActor func nonEnglishSessionSkipsEnglishModelAndCommands(
+    language: DictationLanguage, transcript: String, expected: String?
 ) async {
     let engine = MockTranscriptionEngine()
     await engine.setTranscript(transcript)
@@ -1827,7 +1887,7 @@ private final class LivePreviewRecorder: @unchecked Sendable {
 
     #expect(await normalizer.inputs.isEmpty)
     #expect(await engine.languages == [language])
-    #expect(inserter.insertedTexts == [transcript])
+    #expect(inserter.insertedTexts == [expected ?? transcript])
 }
 
 @Test @MainActor func directiveFallbackNeverReinsertsTheCommand() async {

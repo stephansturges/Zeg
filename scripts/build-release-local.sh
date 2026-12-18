@@ -3,8 +3,8 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-version="${VERSION:-0.1.0}"
-build_number="${BUILD_NUMBER:-1}"
+version="${VERSION:-0.1.1}"
+build_number="${BUILD_NUMBER:-23}"
 distribution="$repo_root/.build/distribution"
 app="$distribution/Zeg.app"
 dmg="$distribution/Zeg-v$version-unsigned.dmg"

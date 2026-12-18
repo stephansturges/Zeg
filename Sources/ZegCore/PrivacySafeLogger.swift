@@ -22,6 +22,7 @@ enum PrivacyLogSubsystem {
 }
 
 public enum PrivacyLogEvent: String, CaseIterable, Sendable {
+    case fnShortcutReady = "fn_shortcut_ready"
     case hotkeyDispatchDelayed = "hotkey_dispatch_delayed"
     case hotkeyDispatchStalled = "hotkey_dispatch_stalled"
     case hotkeyPressed = "hotkey_pressed"

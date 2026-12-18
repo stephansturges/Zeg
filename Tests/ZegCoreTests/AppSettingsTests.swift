@@ -100,11 +100,13 @@ import Testing
 
     var nonEnglish = AppSettings.default
     nonEnglish.language = .french
-    #expect(CleanupEnablement.resolve(
+    let localEdits = CleanupEnablement.resolve(
         settings: nonEnglish,
         disclosureVersion: 1,
         modelAssetVerified: true
-    ).ineffectiveReason == .unsupportedLanguage)
+    )
+    #expect(localEdits.isEffective)
+    #expect(!localEdits.listDirectiveEnabled && !localEdits.emailDirectiveEnabled)
 
     #expect(CleanupEnablement.resolve(
         settings: .default,

@@ -102,6 +102,7 @@ let package = Package(
         .library(name: "FluidAudioLocal", targets: ["FluidAudioLocal"]),
         .library(name: "LlamaLocal", targets: ["LlamaLocal"]),
         .executable(name: "Zeg", targets: ["ZegApp"]),
+        .executable(name: "ZegSmart", targets: ["ZegSmart"]),
         .executable(name: "ZegS1MiniEval", targets: ["ZegS1MiniEval"]),
     ],
     targets: [
@@ -143,8 +144,15 @@ let package = Package(
             linkerSettings: [.linkedFramework("AVFAudio"), .linkedFramework("AudioToolbox")]
         ),
         .target(
+            name: "ZegSmartDecode",
+            dependencies: ["LlamaLocal"],
+            path: "Research/SmartMode",
+            sources: ["AdapterWorker.cpp"]
+        ),
+        .executableTarget(name: "ZegSmart", dependencies: ["ZegCore"]),
+        .target(
             name: "ZegCore",
-            dependencies: ["FluidAudioLocal", "LlamaLocal", "ZegAudioBridge"]
+            dependencies: ["FluidAudioLocal", "LlamaLocal", "ZegAudioBridge", "ZegSmartDecode"]
         ),
         .executableTarget(
             name: "ZegApp",

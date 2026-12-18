@@ -56,13 +56,14 @@ img, svg { display: block }
 .icon { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0 }
 .frame { width: min(86%, 1240px); margin-inline: auto }
 .skip { position: fixed; top: -80px; left: 20px; z-index: 20; background: white; padding: .6em 1em }
+.skip:not(:focus) { clip-path: inset(50%) }
 .skip:focus { top: 20px }
 .bar, footer .frame, nav, .brand, .github, .actions, .demo-link, .button, .label, .under { display: flex; align-items: center }
 .bar { justify-content: space-between; min-height: 94px; border-bottom: 1px solid var(--rule) }
 .bar a, nav a, .brand, .button, .demo-link { text-decoration: none }
 .brand { font-size: 32px; font-weight: 755; letter-spacing: -.033em; gap: 7px; margin-left: -4px }
 nav, .github { font-size: 16px; font-weight: 585 }
-nav { gap: clamp(22px, 3.1vw, 48px) }
+nav { gap: clamp(16px, 2.4vw, 38px) }
 nav a { padding-block: 10px }
 nav a:hover, .under:hover, .requirements a:hover, .demo-link:hover { color: #b43300 }
 .github { gap: 8px; border: 1px solid #a6a69e; border-radius: 100px; padding: 8px 18px; transition: background .2s, color .2s }
@@ -209,20 +210,27 @@ kbd { font: 550 .85em/1 "Inter Tight", sans-serif; display: inline-block; letter
 .method { color: #b4b4aa }
 .method a { color: white; white-space: nowrap }
 
-.clean { padding-block: var(--gap) }
+.clean { padding-block: var(--gap); border-top: 1px solid var(--rule) }
 .clean .intro { margin-block: 25px clamp(36px, 4.3vw, 62px) }
 .clean .intro > p { font-size: clamp(20px, 1.68vw, 25px); max-width: 23em; line-height: 1.42 }
 .examples { border: 1px solid var(--rule); padding: 28px clamp(24px, 4vw, 60px) 0; border-radius: 28px; background: #fffefa }
 .examples-control { margin: 0 auto 28px }
+.comparison .label { font-size: 13px; letter-spacing: .075em; margin-bottom: 15px }
+.raw { font-size: clamp(20px, 1.8vw, 26px); line-height: 1.35; padding: 0 0 30px; text-align: center; max-width: 32em; margin-inline: auto }
+.raw .label { justify-content: center; color: var(--grey) }
 .sample { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--rule) }
-.sample > div { padding: clamp(26px, 3vw, 52px) 0; min-height: 11.6em; font-size: clamp(21px, 1.95vw, 29px); line-height: 1.27; font-weight: 550; letter-spacing: -.016em }
-.sample .label { font-size: 13px; letter-spacing: .09em; margin-bottom: 20px }
-.sample .raw { padding-right: 9%; color: var(--grey) }
+.sample > div { padding: clamp(26px, 3vw, 52px) 0; min-height: 12.2em; font-size: clamp(21px, 1.95vw, 29px); line-height: 1.3; font-weight: 550; letter-spacing: -.016em }
+.sample kbd { font-size: 16px; text-transform: none; transform: none }
+.sample .quick { padding-right: 9%; color: var(--grey) }
 .sample .result { border-left: 1px solid var(--rule); padding-left: 10% }
 .result .label { color: #b03300 }
-#edited { white-space: pre-line }
+.result kbd { background: #ff6a2e; border-color: #bf3904; color: var(--black) }
+#edited, #quick { white-space: pre-line }
 #edited::after { content: ""; display: inline-block; height: 1.1em; width: 2px; margin-left: .13em; vertical-align: -.16em; background: var(--orange) }
-mark { background: #ffdfcc; color: #893105; text-decoration: line-through; text-decoration-thickness: .055em }
+.inside { display: grid; grid-template-columns: 1fr 1fr; gap: min(7vw, 112px); margin-top: clamp(42px, 5vw, 76px) }
+.inside p { margin-top: .8em; color: var(--grey); font-size: clamp(18px, 1.39vw, 21px); text-wrap: pretty }
+.inside strong { color: var(--black); font-weight: 645 }
+.inside .under { margin-top: 1.15em }
 .fineprint { margin-top: 22px }
 
 .install { background: #ff6a2e; padding-block: var(--gap); color: #20150e }
@@ -351,7 +359,11 @@ dialog p { color: #deddd6; font-size: 16px; margin-top: 18px }
   .switch:not(.examples-control) button { padding: 11px 18px }
   .sample { display: block }
   .sample > div { min-height: 0; font-size: 21px; padding-block: 24px }
-  .sample .raw { padding-right: 0 }
+  .sample .quick { padding-right: 0 }
+  .inside { grid-template-columns: 1fr; gap: 36px }
+  .raw { padding-bottom: 22px; text-align: left }
+  .raw .label { justify-content: start }
+  .sample .quick { min-height: 7em }
   .sample .result { border-top: 1px solid var(--rule); border-left: none; padding-left: 0 }
   .sample .label { margin-bottom: 13px }
   .get img { width: 72px; height: 72px; margin: -6px 0 15px -6px }
@@ -364,7 +376,7 @@ dialog p { color: #deddd6; font-size: 16px; margin-top: 18px }
   dialog { padding: 16px }
 }
 @media (max-width: 550px) {
-  .bar nav a:not(:last-child) { display: none }
+  .bar nav a:not(:nth-child(2)) { display: none }
   .hero { padding-block: 33px 30px }
   .actions { gap: 18px }
   .demo-link, .button { font-size: 15px }

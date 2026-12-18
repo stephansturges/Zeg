@@ -14,6 +14,9 @@ import urllib.request
 
 
 S1_MODEL_CARD_REVISION = "65f84bcda1d13df582c4a8443c1c5aa53c0c66db"
+SMART_REVISION = "ff07f90afa6a51bd2536a5a839a8bafc6e59a0c0"
+SMART_SHA256 = "aeda07fe8fb449a56d11ed9bd6ea902907675b493616a7cd791a54cb15df0a32"
+SMART_NAME = "Zeg Smart Mode LoRA for S1-mini by Superwhisper"
 S1_GGUF_REVISION = "8eab4779866f477ae6e7f237ca45fc2c65153f50"
 S1_LICENSE_BYTES = 11878
 S1_LICENSE_SHA256 = "d956d2d305a0639211c9cbde71501accb0e1474cc9ddf79a47820a522aff6f98"
@@ -130,6 +133,11 @@ def verify_repo(root: Path) -> None:
     if "MIT License" not in llama_license.read_text(encoding="utf-8"):
         raise AttributionError("llama.cpp MIT license resource is invalid")
 
+    smart = load_json(root / "Models" / "SmartMode.json")
+    if smart.get("revision") != SMART_REVISION or smart.get("files") != [
+        {"path": "SmartEditor.gguf", "size": 20_212_032, "sha256": SMART_SHA256}
+    ]:
+        raise AttributionError("Smart Mode revision or adapter changed")
     s1_manifest = load_json(root / "Models" / "s1-mini-gguf.json")
     if s1_manifest.get("revision") != S1_GGUF_REVISION:
         raise AttributionError("S1-mini GGUF manifest revision changed")
@@ -173,6 +181,11 @@ def package_by_id(document: dict, package_id: str) -> dict:
 def verify_sbom(path: Path) -> None:
     document = load_json(path)
     s1 = package_by_id(document, "SPDXRef-Package-S1Mini")
+    smart = package_by_id(document, "SPDXRef-Package-SmartMode")
+    if (smart.get("name") != SMART_NAME or smart.get("versionInfo") != SMART_REVISION
+            or smart.get("licenseDeclared") != S1_LICENSE_EXPRESSION
+            or smart.get("checksums") != [{"algorithm": "SHA256", "checksumValue": SMART_SHA256}]):
+        raise AttributionError("SBOM Smart Mode package mismatch")
     qwen = package_by_id(document, "SPDXRef-Package-Qwen3")
     llama = package_by_id(document, "SPDXRef-Package-LlamaCpp")
     if s1.get("name") != S1_NAME or s1.get("versionInfo") != S1_GGUF_REVISION:
@@ -195,6 +208,8 @@ def verify_sbom(path: Path) -> None:
     }
     required = {
         ("SPDXRef-Package-Zeg", "CONTAINS", "SPDXRef-Package-S1Mini"),
+        ("SPDXRef-Package-Zeg", "CONTAINS", "SPDXRef-Package-SmartMode"),
+        ("SPDXRef-Package-SmartMode", "DEPENDS_ON", "SPDXRef-Package-S1Mini"),
         ("SPDXRef-Package-S1Mini", "DESCENDANT_OF", "SPDXRef-Package-Qwen3"),
         ("SPDXRef-Package-Zeg", "DEPENDS_ON", "SPDXRef-Package-LlamaCpp"),
     }
@@ -206,6 +221,7 @@ def verify_provenance(path: Path) -> None:
     document = load_json(path)
     materials = {item.get("name"): item for item in document.get("materials", [])}
     required = {
+        SMART_NAME: SMART_REVISION,
         "S1-mini by Superwhisper GGUF": S1_GGUF_REVISION,
         "S1-mini by Superwhisper model card": S1_MODEL_CARD_REVISION,
         "Qwen3-0.6B base model": QWEN_REVISION,
@@ -215,6 +231,8 @@ def verify_provenance(path: Path) -> None:
         item = materials.get(name)
         if item is None or revision not in json.dumps(item, sort_keys=True):
             raise AttributionError(f"release provenance material is missing or unpinned: {name}")
+    if materials[SMART_NAME].get("payloadDigest", {}).get("sha256") != SMART_SHA256:
+        raise AttributionError("release provenance does not pin the Smart Mode adapter")
     license_material = materials.get("S1-mini by Superwhisper license")
     if license_material is None or license_material.get("digest", {}).get("sha256") != S1_LICENSE_SHA256:
         raise AttributionError("release provenance does not pin the S1-mini license")
@@ -265,6 +283,7 @@ def self_test(root: Path) -> None:
             "LICENSES/S1-mini-LICENSE.txt",
             "LICENSES/Qwen3-0.6B-Apache-2.0.txt",
             "LICENSES/llama.cpp-MIT.txt",
+            "Models/SmartMode.json",
             "Models/s1-mini-gguf.json",
             "Vendor/LlamaLocal/UPSTREAM.md",
         ):
@@ -328,6 +347,13 @@ def self_test(root: Path) -> None:
                     "licenseDeclared": S1_LICENSE_EXPRESSION,
                 },
                 {
+                    "SPDXID": "SPDXRef-Package-SmartMode",
+                    "name": SMART_NAME,
+                    "versionInfo": SMART_REVISION,
+                    "licenseDeclared": S1_LICENSE_EXPRESSION,
+                    "checksums": [{"algorithm": "SHA256", "checksumValue": SMART_SHA256}],
+                },
+                {
                     "SPDXID": "SPDXRef-Package-Qwen3",
                     "versionInfo": QWEN_REVISION,
                     "licenseDeclared": "Apache-2.0",
@@ -348,6 +374,16 @@ def self_test(root: Path) -> None:
                 {
                     "spdxElementId": "SPDXRef-Package-Zeg",
                     "relationshipType": "CONTAINS",
+                    "relatedSpdxElement": "SPDXRef-Package-S1Mini",
+                },
+                {
+                    "spdxElementId": "SPDXRef-Package-Zeg",
+                    "relationshipType": "CONTAINS",
+                    "relatedSpdxElement": "SPDXRef-Package-SmartMode",
+                },
+                {
+                    "spdxElementId": "SPDXRef-Package-SmartMode",
+                    "relationshipType": "DEPENDS_ON",
                     "relatedSpdxElement": "SPDXRef-Package-S1Mini",
                 },
                 {
@@ -376,6 +412,7 @@ def self_test(root: Path) -> None:
         provenance = Path(temporary) / "fixture-provenance.json"
         provenance_document = {
             "materials": [
+                {"name": SMART_NAME, "revision": SMART_REVISION, "payloadDigest": {"sha256": SMART_SHA256}},
                 {"name": "S1-mini by Superwhisper GGUF", "revision": S1_GGUF_REVISION},
                 {"name": "S1-mini by Superwhisper model card", "revision": S1_MODEL_CARD_REVISION},
                 {"name": "Qwen3-0.6B base model", "revision": QWEN_REVISION},

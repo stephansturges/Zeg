@@ -9,6 +9,47 @@ current shortcut. Check the Z in the menu bar to see which key is active.
 
 ![Zeg showing microphone levels, a growing three-line preview, cleanup and Copy](../Brand/Dictation.gif)
 
+## Use the mouse
+
+Choose **Start Dictation** in the Z menu. In the top-left of the bubble,
+hover over the orange microphone to reveal **Stop dictation**. Click it
+to finish, even if you started from the keyboard or hid live words.
+**×** cancels the recording without inserting anything.
+
+## Smart Mode
+
+Smart Mode rewrites the final transcript in its original language on
+this Mac. It uses S1-mini by Superwhisper with a 20 MB Zeg adapter.
+It takes longer than ordinary dictation, especially on long recordings.
+The editor uses one instruction across the 25 Multilingual languages.
+Compact still has eight speech recognition languages. Accuracy varies.
+Check names, numbers, negation, deadlines and corrections before sending.
+Zeg inserts the finished rewrite automatically, even if a warning appears.
+
+Smart Mode does its own cleanup and can turn a ramble into a list or
+email. It always starts with the original transcript. **Quick cleanup**
+only affects ordinary dictation, so you can leave both switches on.
+
+1. Enable **Show live words**. Double-tap **Fn** in toggle mode, or hover
+   over the gray sparkles beside the orange × and click **Activate Smart Mode**.
+   The orange **Smart Mode on** button stays visible while you record.
+   Click it to return to ordinary dictation for this recording. Set
+   **Smart Mode by default** in the Z menu or **Settings → Cleanup**.
+2. Tap **Fn** once or click the orange microphone to finish. If you hold
+   the shortcut to talk, release it. Zeg shows **Smart cleanup…** and inserts
+   the finished rewrite in the original destination. Click **×** during
+   cleanup to cancel. A partial draft is never inserted.
+3. Hover to keep the result. Click **Copy transcription** for the rewrite
+   or right-click it and choose **Copy original** for the unedited words.
+   If a rewrite fails, only **Copy original** is available. If you changed
+   fields, check the destination before pasting to avoid a duplicate.
+4. The preview countdown pauses on hover. Moving away starts a three-second
+   fade. Closing the bubble clears both copies.
+
+Try “Remove everything I just said and start again. Make a list. One,
+print the route. Two, call Leon.” Turn off **Show live words** to disable
+Smart Mode as well.
+
 ## If you click away
 
 Press Fn again to finish. The words stay still while Zeg cleans up the
@@ -19,7 +60,7 @@ look at the destination first to avoid a duplicate.
 The ring counts down five seconds, then the bubble fades over three
 seconds. Hover at any point to bring it back to full brightness and keep
 it open. Moving away starts a fresh three-second fade. Set **Preview
-cooldown** in the Z menu or **Settings → Dictation** to choose 1–60
+cooldown** in the Z menu or **Settings → Dictation** to slide from 1 to 10
 seconds. Both controls change the same countdown, even with live words off.
 
 Use **×** to cancel while recording or processing. Once insertion has begun,
@@ -43,12 +84,22 @@ formatting. To paste formatted text automatically, enable **Settings →
 Privacy → Allow clipboard compatibility fallback**. Clipboard managers
 and Universal Clipboard may see temporary text.
 
+Smart Mode uses one automatic clipboard paste to preserve line breaks in
+supported browsers, even with fallback off. Check whether a site treats
+line breaks as Send before starting Smart Mode.
+
 ### Dictating in a terminal
 
-In recognized terminals, Zeg joins paragraphs of ordinary prose into one
-line. It never sends Return to submit the line. **Copy transcription** keeps the paragraph
-breaks. Multiline lists and emails wait for you to review them in the menu.
-Check the destination before pasting multiple lines into a shell.
+For **ordinary dictation**, Zeg joins paragraphs of prose into one line
+in recognized terminals. It never sends Return to submit that line.
+**Copy transcription** keeps paragraph breaks. If ordinary text contains
+other line breaks that Zeg cannot safely join, copy it from the bubble.
+
+**Smart Mode automatically pastes multiline text when you stop.**
+Zeg checks the original terminal window and field, uses the clipboard once
+and removes trailing line breaks. A shell can run earlier lines immediately.
+Use ordinary dictation or dictate into a text editor if you need to inspect
+the lines first.
 
 ## Make it yours
 
@@ -87,6 +138,15 @@ activity, even with live words off. A flat trace means little or no input.
 - If the selected microphone cannot open, Zeg tries the macOS default.
   Recordings are limited to ten minutes.
 
+### Mic Mode
+
+In **Settings → Dictation**, click **Choose in macOS** next to **Mic Mode**.
+For background noise, choose **Voice Isolation**. Choose **Standard** to
+compare. If needed, open the picker while recording or use the microphone
+menu in the macOS menu bar. Apple controls which choices are available.
+Zeg shows the selected mode and the mode actually in use while recording.
+Simply opening Settings does not start the microphone.
+
 ### The Globe key
 
 On a new Mac setup, Zeg selects Fn if the key opens Emoji & Symbols or
@@ -100,42 +160,36 @@ required controls, setup uses Option–Space and tries Control–Option–Space
 if needed. Some external keyboards handle Fn entirely in hardware. Choose
 another shortcut if your Mac never receives that key.
 
-### English cleanup
+### Quick cleanup
 
-Cleanup and the spoken **list** and **email** commands work only in
-English. With either speech model, Zeg checks the final transcript on
-your Mac. When it detects French, another non-English language or an
-uncertain result, Zeg keeps the original transcription. Short phrases
-and mixed languages can be harder to identify.
+Use **Quick cleanup when Smart Mode is off** in the Z menu or **Settings → Cleanup** for
+ordinary dictation. It inserts the result directly. Turn it off to
+insert the speech model’s own text. Smart Mode still rewrites and
+inserts the finished text when you stop.
 
-Use **Cleanup (English only)** in the Z menu or **Settings → Cleanup**
-to turn all three off or on. Turning cleanup off keeps even an opening
-“list” or “email” in the text. Your individual command preferences stay
-saved for when you switch cleanup back on.
+- **English** gets local repairs for hesitations and repeated starts.
+  **S1-mini by Superwhisper** helps with phrasing and punctuation.
+  Change **English writing style** in Settings. The default is semi-formal.
+- **French, German and Dutch** get light edits for common pauses and
+  some repeated starts. For example, “Pour samedi, euh, je vais préparer
+  des tartes aux fruits” becomes “Pour samedi, je vais préparer des tartes
+  aux fruits.” These edits run locally without the English model.
+- **Longer dictations** can get paragraph breaks at sentence boundaries
+  in other recognized languages. When Zeg detects mixed languages or is
+  unsure, it leaves the words alone.
 
-After the setup disclosure, English cleanup is on by default in the
-`semi-formal` style. Change the style or manage each command in
-**Settings → Cleanup**. Local rules remove obvious hesitations, repeated
-starts and abandoned phrases. **S1-mini by Superwhisper** handles punctuation
-and phrasing. For example, “Uhm, I think we should, er, ah,
-you know, switch back to Friday” becomes “I think we should switch back to
-Friday.”
+Ordinary dictation keeps “list” and “email” as spoken.
+Use Smart Mode for a formatted list or email.
 
 If you say “change um to uh,” both words belong in the transcription.
 Zeg checks that cleanup preserves fillers you name and words you quote.
 It can remove pauses around an example without asking the model to
 rewrite the example itself.
 
-Long passages get paragraph breaks at sentence and topic changes. When the
-text is too long to generate within the two-second cleanup budget, Zeg uses
+When English text is too long to generate within the two-second cleanup budget, Zeg uses
 the fast local edits alone. If the model is unavailable, times out or returns
 an invalid result, Zeg keeps the original wording. Review important text
 before sending it.
-
-A session-leading `list` asks for a list. A session-leading `email` asks for
-a greeting, body and sign-off. Both commands have their own switches.
-Recognized commands are removed even if formatting fails. Later mentions
-stay in the text.
 
 ## Updating an installed copy
 
@@ -155,7 +209,8 @@ Zeg has no account, cloud transcription, telemetry, runtime downloads or
 automatic updater. Audio and transcripts stay in memory while needed.
 There’s no saved dictation history. The destination app can store or share
 inserted text. Manual Copy uses the system clipboard. Automatic clipboard
-fallback is a separate option and is off by default. Zeg never simulates
+fallback is a separate option and is off by default. Approving a Smart
+selection marked **Paste** uses the clipboard once. Zeg never presses
 Return to insert multiple lines.
 
 Read about [privacy](PRIVACY.md), the [threat model](THREAT_MODEL.md),
