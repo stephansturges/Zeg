@@ -134,6 +134,18 @@ h1 em { color: var(--hot); font-weight: 715; letter-spacing: -.026em }
 @keyframes level { from { transform: scaleY(.5) } to { transform: scaleY(1.05) } }
 @keyframes swell { to { transform: scaleY(.79) } }
 
+.training { background: #1b1b18; color: var(--paper); padding-block: clamp(54px, 6vw, 88px) }
+.training .frame { display: grid; grid-template-columns: 1fr 1fr; gap: min(7vw, 112px); align-items: center }
+.training .label { color: #ff9166 }
+.pairs { font-size: min(10.3vw, 149px); font-weight: 690; letter-spacing: -.052em; line-height: 1; margin: .14em 0 .09em -.035em; color: #ff723d }
+.caption { font-size: clamp(21px, 2.12vw, 31px); font-weight: 550; line-height: 1.15; letter-spacing: -.025em }
+.training h2 { font-size: clamp(32px, 3.18vw, 46px); line-height: 1.06; text-wrap: balance }
+.training h2 ~ p { color: #d7d6cf; font-size: clamp(17px, 1.42vw, 21px); margin-top: .8em; text-wrap: pretty; line-height: 1.42 }
+.training strong { color: var(--paper) }
+.training-links { display: flex; flex-wrap: wrap; gap: 12px 26px; margin-top: 1.3em; font-weight: 595; font-size: clamp(16px, 1.3vw, 20px) }
+.training-links a:hover { color: #ff9166 }
+.training a:focus-visible { outline-color: #ff9166 }
+
 .how { border-top: 1px solid var(--rule); padding: var(--gap) 0 }
 .intro, .walkthrough, .install-grid { display: grid; grid-template-columns: 1fr 1fr; gap: min(7vw, 112px); align-items: center }
 .intro { margin-bottom: clamp(42px, 5vw, 74px) }
@@ -304,6 +316,10 @@ dialog p { color: #deddd6; font-size: 16px; margin-top: 18px }
   footer p { display: none }
 }
 @media (max-width: 760px) {
+  .training .frame { grid-template-columns: 1fr; gap: 40px }
+  .pairs { font-size: min(21vw, 134px) }
+  .training-links { gap: 12px 20px }
+
   .frame { width: min(88%, 580px) }
   .bar { min-height: 73px; gap: 20px }
   .brand { font-size: 27px; gap: 5px }

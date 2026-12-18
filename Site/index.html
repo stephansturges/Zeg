@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Zeg — Fast, offline dictation for Mac</title>
-  <meta name="description" content="You talk. Zeg types. Free, open-source dictation for Apple silicon Macs. Quick cleanup and Smart Mode edit your dictation locally in up to 25 languages. Works offline.">
+  <meta name="description" content="You talk. Zeg types. Free, open-source dictation for Apple silicon Macs. We trained Smart Mode on 168,960 examples across 25 languages. Dictate and edit locally. Works offline.">
   <meta name="theme-color" content="#f9f8f3">
   <meta name="color-scheme" content="light">
   <link rel="canonical" href="https://stephansturges.github.io/Zeg/">
   <meta property="og:url" content="https://stephansturges.github.io/Zeg/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Zeg — You talk. Zeg types.">
-  <meta property="og:description" content="Double-tap Fn to turn a ramble into a list or email. Dictation and Smart Mode run entirely on your Mac.">
+  <meta property="og:description" content="We trained a tiny local editor on 168,960 examples in 25 languages. Double-tap Fn to turn a ramble into a list or email.">
   <meta property="og:image" content="https://stephansturges.github.io/Zeg/assets/social.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -20,7 +20,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/zeg.svg">
   <link rel="preload" href="assets/fonts/inter-tight-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-tight-italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=70ee38e828">
+  <link rel="stylesheet" href="style.css?v=e4ddcf56fb">
   <script defer src="app.js?v=1c19b584f1"></script>
 </head>
 <body id="top">
@@ -51,7 +51,7 @@
           <a class="demo-link" href="assets/dictation.mp4"><span><svg class="icon" aria-hidden="true"><use href="#play"/></svg></span>Watch demo</a>
         </div>
         <p class="requirements" id="requirements">Free · Apple silicon · macOS 14+ · 1.29 GB<br>
-          <a href="#cleanup">v0.1.1 · Build 23</a> · <a href="#install">Signed and notarized · Install guide</a></p>
+          <a href="#training">v0.1.1 · Build 23</a> · <a href="#install">Signed and notarized · Install guide</a></p>
       </div>
       <div class="hero-art">
         <svg class="sound" viewBox="0 0 850 320" aria-hidden="true"><use href="assets/sound.svg#sound"/></svg>
@@ -69,6 +69,25 @@
           <div class="words">Let’s meet by the old apple tree on Saturday morning. I’ll bring the coffee and a picnic blanket.</div>
         </div>
         <button type="button" class="dismiss" hidden aria-label="Dismiss simulated dictation"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+      </div>
+    </section>
+
+    <section class="training" id="training" aria-labelledby="trained">
+      <div class="frame">
+        <div>
+          <p class="label"><svg class="icon" aria-hidden="true"><use href="#volume"/></svg>New · Smart Mode</p>
+          <p class="pairs">168,960</p>
+          <p class="caption">practice edits. Zero user recordings.</p>
+        </div>
+        <div>
+          <h2 id="trained">We trained a tiny editor.</h2>
+          <p>We paired synthetic dictations with careful rewrites in <strong>25 languages</strong>. Think half-finished sentences, last-minute changes of plan and a perfectly good email hiding in a ramble.</p>
+          <p>We fine-tuned S1-mini by Superwhisper. What Zeg learned fits in a <strong>20 MB adapter</strong> that runs alongside the base model on your Mac. Your own words stay out of training.</p>
+          <div class="training-links">
+            <a href="#cleanup">Compare real edits ↓</a>
+            <a href="https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA">Model &amp; results ↗</a>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -95,7 +114,7 @@
             <li><h3>Tap again. Carry on.</h3>
               <p>Tap Fn or click the orange mic to finish. Zeg inserts the result where you were typing. If you switched windows, hover over the bubble to keep it open and choose <strong>Copy transcription</strong>.</p></li>
             <li><h3>Lose the Wi-Fi.</h3>
-              <p>Both speech models and the local editor come in the download. No login, no subscription and no saved dictation history. Even airplane mode is fair game.</p></li>
+              <p>The speech models and editor come in the download. No login, no subscription and no saved dictation history. Even airplane mode is fair game.</p></li>
           </ol>
           <a class="under" href="https://github.com/stephansturges/Zeg/blob/main/Documentation/USING.md">Read the field guide <svg aria-hidden="true" class="icon"><use href="#out"/></svg></a>
         </div>
@@ -134,10 +153,10 @@
           <p>Tap Fn once to finish. Zeg inserts the result automatically. Check names and numbers. Right-click <strong>Copy transcription</strong> for the original.</p>
         </div>
         <div>
-          <h3>We trained the editor.</h3>
-          <p>We gave it <strong>168,960</strong> pairs of synthetic transcripts and edits in <strong>25 languages</strong>. The examples cover false starts, changed plans and rambling emails. We used zero user recordings.</p>
-          <p>We fine-tuned S1-mini by Superwhisper with a 20 MB adapter. Quick and Smart share one copy of the base model. Smart reads the original transcript and does its own edit. Everything ships in the DMG.</p>
-          <a class="under" href="https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA">See the model and results <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+          <h3>What runs on your Mac?</h3>
+          <p>One QVAC TranscribePsy2 speech model listens at a time. Pick Compact (250M) for eight languages or Multilingual (0.6B) for 25. Both detect the language as you speak.</p>
+          <p>Quick and Smart share one copy of S1-mini, based on Qwen3-0.6B. Smart reads the original transcript and applies the <a href="#training">adapter we trained</a>. It skips the Quick pass. Both modes work offline.</p>
+          <p>Spoken restarts and skipped list numbers can still trip it up. Check the result before you send it.</p>
         </div>
       </div>
     </section>
