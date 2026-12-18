@@ -20,7 +20,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/zeg.svg">
   <link rel="preload" href="assets/fonts/inter-tight-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-tight-italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=e4ddcf56fb">
+  <link rel="stylesheet" href="style.css?v=afebdfc291">
   <script defer src="app.js?v=1c19b584f1"></script>
 </head>
 <body id="top">
@@ -29,6 +29,7 @@
     <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
     <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
     <symbol id="mic" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="13" rx="4" fill="currentColor" stroke="none"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4m-3 0h6"/></symbol>
+    <symbol id="spark" viewBox="0 0 24 24"><path d="M10 3c0 6-2 9-8 9 6 0 8 3 8 9 0-6 2-9 8-9-6 0-8-3-8-9Zm9-2v6m-3-3h6m-2 12v5m-2.5-2.5h5"/></symbol>
     <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
     <symbol id="play" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8Z" fill="currentColor" stroke="none"/></symbol>
     <symbol id="volume" viewBox="0 0 24 24"><path d="M2 11v2m4-6v10m4-15v20m4-15v10m4-8v6m4-4v2"/></symbol>
@@ -48,7 +49,7 @@
         <p class="lead">Tap Fn to dictate. Double-tap for <a href="#cleanup">Smart Mode</a>.<br class="wide"> Turn a ramble into a list or email, all on your Mac.</p>
         <div class="actions">
           <a class="button" href="https://github.com/stephansturges/Zeg/releases/download/v0.1.1/Zeg-0.1.1-arm64.dmg" aria-describedby="requirements"><svg class="icon" aria-hidden="true"><use href="#down"/></svg>Download for Mac</a>
-          <a class="demo-link" href="assets/dictation.mp4"><span><svg class="icon" aria-hidden="true"><use href="#play"/></svg></span>Watch demo</a>
+          <a class="demo-link" href="assets/dictation.mp4?v=ade3658d53"><span><svg class="icon" aria-hidden="true"><use href="#play"/></svg></span>Watch demo</a>
         </div>
         <p class="requirements" id="requirements">Free · Apple silicon · macOS 14+ · 1.29 GB<br>
           <a href="#training">v0.1.1 · Build 23</a> · <a href="#install">Signed and notarized · Install guide</a></p>
@@ -65,6 +66,7 @@
           <div class="trace">
             <svg class="icon"><use href="#mic"/></svg>
             <svg class="levels" viewBox="0 0 316 21" preserveAspectRatio="none"><use href="assets/sound.svg#meter"/></svg>
+            <strong class="armed">Smart Mode on <svg class="icon"><use href="#spark"/></svg></strong>
           </div>
           <div class="words">Let’s meet by the old apple tree on Saturday morning. I’ll bring the coffee and a picnic blanket.</div>
         </div>
@@ -264,9 +266,15 @@
   </footer>
 
   <dialog aria-labelledby="demo-title">
-    <div><h2 id="demo-title">Zeg in action</h2><button class="close" type="button" aria-label="Close demo"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button></div>
-    <video src="assets/dictation.mp4" poster="assets/dictation.webp" controls playsinline muted preload="none" aria-describedby="demo-text"></video>
-    <p id="demo-text">A silent, 17-second demo of Zeg’s actual bubble with scripted speech updates. The preview grows to three lines. A revised word glows orange before cleanup and the Copy transcription button appears.</p>
+    <div><h2 id="demo-title">Smart Mode in action</h2><button class="close" type="button" aria-label="Close demo"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button></div>
+    <video src="assets/dictation.mp4?v=ade3658d53" poster="assets/dictation.webp?v=651ef5425b" controls playsinline muted preload="none" aria-describedby="demo-text"></video>
+    <p id="demo-text">Tap the sparkles mid-sentence. Zeg turns “Make a list. One, pack the tent. Two, charge the torch. Three, find the map.” into three lines.</p>
+    <ol class="inserted">
+      <li>Pack the tent.</li>
+      <li>Charge the torch.</li>
+      <li>Find the map.</li>
+    </ol>
+    <p class="source-note">Scripted replay of the 0.1.1 bubble with a real local edit. The demo has no sound and uses no microphone.</p>
   </dialog>
 </body>
 </html>
