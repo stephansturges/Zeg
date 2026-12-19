@@ -96,12 +96,17 @@ buttonGroup(".screens-control", button => {
   }
 })
 
-// Sample transcripts and the corresponding on-device outputs from Zeg 0.1.1.
+// Sample transcripts and the corresponding on-device outputs from Zeg 0.1.2.
 const raw = document.querySelector("#raw")
 const quick = document.querySelector("#quick")
 const edited = document.querySelector("#edited")
 const examples = {
   list: [raw.textContent, quick.textContent, edited.textContent],
+  aside: [
+    "The old pool, in parentheses, the one near the train station, close parentheses, will reopen next week.",
+    "The old pool, in parentheses, the one near the train station, will reopen next week.",
+    "The old pool (the one near the train station) will reopen next week."
+  ],
   email: [
     "Email. Hi Chris, can we move the meeting to Thursday morning? Thanks, Alex.",
     "Hi Chris, can we move the meeting to Thursday morning? Thanks, Alex.",
