@@ -1,6 +1,46 @@
 # How fast is Zeg?
 
-On an M1 MacBook Air, the median wait after stopping was **195 ms with Compact** and **261 ms with Multilingual** for Quick cleanup. The same recording took **389 ms** and **408 ms** respectively with Smart Mode. Longer rewrites take longer. These figures describe one recording on one Mac.
+On an M1 MacBook Air, the median wait after stopping was **159 ms with Compact** and **183 ms with Multilingual** for Quick cleanup. The same recording took **240 ms** and **246 ms** respectively with Smart Mode. Longer rewrites take longer. These figures describe one recording on one Mac.
+
+## Build 24
+
+On 19 December 2026 we replayed an 8.898-second synthetic English picnic invitation at speaking speed on a 16 GB M1 MacBook Air. A release-mode harness used the 0.1.2 controller, both bundled speech models and the signed local editor. It checked the selected speech model, Metal backend and editing mode. Each session used four ordinary dictations with Quick cleanup on, then two Smart dictations. All 24 returned the same invitation. This clear example measures latency. See the [editing comparison](../Research/SmartMode/README.md#what-changed-in-012) for harder transcripts.
+
+| Speech model | First live word with Quick | Stop to Quick | Stop to Smart |
+| --- | ---: | ---: | ---: |
+| Compact | 282 ms | 159 ms | 240 ms |
+| Multilingual | 309 ms | 183 ms | 246 ms |
+
+Each figure is a rounded median. Live words were enabled. The first clock runs from opening replay capture to the first nonempty preview. The second runs from the simulated stop through final speech recognition and editing to idle with an in-memory destination. Neither measures opening a physical microphone, drawing the interface or pasting into another app. Model preparation took 0.53 to 20.05 seconds before timing started.
+
+We kept slow runs in the table. Compare these figures with build 23 cautiously. The workload is the same, but background activity varies. The older build 14 used a different harness.
+
+| Model | Session | Run | Editor | First live word (ms) | Stop to text (ms) |
+| --- | ---: | ---: | --- | ---: | ---: |
+| Compact | 1 | 1 | Quick | 259.7 | 182.7 |
+| Compact | 1 | 2 | Quick | 276.8 | 151.6 |
+| Compact | 1 | 3 | Quick | 294.1 | 164.0 |
+| Compact | 1 | 4 | Quick | 291.1 | 151.9 |
+| Compact | 1 | 5 | Smart | 278.3 | 261.2 |
+| Compact | 1 | 6 | Smart | 300.1 | 250.9 |
+| Multilingual | 1 | 1 | Quick | 285.3 | 191.9 |
+| Multilingual | 1 | 2 | Quick | 292.5 | 230.6 |
+| Multilingual | 1 | 3 | Quick | 315.0 | 168.3 |
+| Multilingual | 1 | 4 | Quick | 324.8 | 177.4 |
+| Multilingual | 1 | 5 | Smart | 304.9 | 272.6 |
+| Multilingual | 1 | 6 | Smart | 325.4 | 229.8 |
+| Multilingual | 2 | 1 | Quick | 303.5 | 168.9 |
+| Multilingual | 2 | 2 | Quick | 329.5 | 184.6 |
+| Multilingual | 2 | 3 | Quick | 290.0 | 208.5 |
+| Multilingual | 2 | 4 | Quick | 322.0 | 181.6 |
+| Multilingual | 2 | 5 | Smart | 312.4 | 262.9 |
+| Multilingual | 2 | 6 | Smart | 341.9 | 227.1 |
+| Compact | 2 | 1 | Quick | 277.2 | 161.1 |
+| Compact | 2 | 2 | Quick | 298.5 | 156.6 |
+| Compact | 2 | 3 | Quick | 282.6 | 140.5 |
+| Compact | 2 | 4 | Quick | 281.1 | 164.5 |
+| Compact | 2 | 5 | Smart | 299.5 | 224.0 |
+| Compact | 2 | 6 | Smart | 298.8 | 228.4 |
 
 ## Build 23
 

@@ -36,7 +36,7 @@ struct FrontendPresentationTests {
         #expect(CleanupSettingsPresentation.modelPayloadSize.contains("462 MiB"))
         #expect(
             CleanupSettingsPresentation.ineffectiveReason(.disclosureRequired)
-                == "Cleanup is off until the new model disclosure is completed."
+                == "Finish setup to turn on Quick cleanup."
         )
         #expect(
             CleanupProgressPresentation.cleaningDetail(for: .proseGeneral)
@@ -301,8 +301,8 @@ struct FrontendPresentationTests {
 
     @Test("Cleanup length, privacy, attribution, and fallback copy stay explicit")
     func cleanupDisclosureAndAttributionCopy() {
-        #expect(CleanupSettingsPresentation.lengthDisclosure.contains("Longer"))
-        #expect(CleanupSettingsPresentation.lengthDisclosure.contains("inserted unchanged"))
+        #expect(CleanupSettingsPresentation.lengthDisclosure.contains("exceed the English model’s limit"))
+        #expect(CleanupSettingsPresentation.lengthDisclosure.contains("unsure of the language, it keeps your words"))
         #expect(PrivacySettingsPresentation.localPreferences.contains("cleanup choice/style"))
         #expect(PrivacySettingsPresentation.localPreferences.contains("list/email prefix choices"))
         #expect(PrivacySettingsPresentation.localPreferences.contains("live-preview choice"))

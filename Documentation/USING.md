@@ -25,6 +25,9 @@ The editor uses one instruction across the 25 Multilingual languages.
 Compact still has eight speech recognition languages. Accuracy varies.
 Check names, numbers, negation, deadlines and corrections before sending.
 Zeg inserts the finished rewrite automatically, even if a warning appears.
+It can mistake “keep that last sentence” for a request to drop it. If you
+want a sentence to stay, say it once and continue. Hover over the result
+and right-click **Copy transcription** to recover the original.
 
 Smart Mode does its own cleanup and can turn a ramble into a list or
 email. It always starts with the original transcript. **Quick cleanup**

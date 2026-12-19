@@ -1,12 +1,20 @@
 # Changelog
 
+## 0.1.2 · 19 December 2026
+
+[Download build 24 for Apple silicon](https://github.com/stephansturges/Zeg/releases/tag/v0.1.2).
+
+- Smart Mode handles more numbered lists, parenthetical asides and spoken changes of plan in our [development comparison](Research/SmartMode/README.md#what-changed-in-012).
+- We continued training the [editor](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA/tree/8305cf43ebb55efaa87eeae54f0a26ed2a51266b) on 184,320 more synthetic dictations in 25 languages. Both speech models, Quick cleanup and the Fn controls are unchanged.
+- Smart Mode can still drop a sentence you want to keep. Check important details before sending. Hover over the result, then right-click **Copy transcription** and choose **Copy original**.
+
 ## 0.1.1 · 18 December 2026
 
 [Download build 23 for Apple silicon](https://github.com/stephansturges/Zeg/releases/tag/v0.1.1).
 
 - Enable **Show live words** and double-tap Fn to start Smart Mode. You can also use the sparkles mid-recording or set Smart as your default.
 - Stop once to insert a finished rewrite. Hover to keep it around and right-click **Copy transcription** to recover the original. Check names, numbers, list entries and restarts.
-- Smart Mode uses a [20 MB adapter](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA) trained on synthetic dictation across 25 languages. It shares one local copy of S1-mini by Superwhisper with Quick cleanup.
+- Smart Mode uses a [20 MB adapter](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA/tree/ff07f90afa6a51bd2536a5a839a8bafc6e59a0c0) trained on synthetic dictation across 25 languages. It shares one local copy of S1-mini by Superwhisper with Quick cleanup.
 - Quick cleanup now trims common hesitations in French, German and Dutch as well as English. Use Smart Mode to format lists and emails.
 - Click the orange mic to stop, adjust the copy countdown from 1 to 10 seconds, and open the macOS Mic Mode picker from Settings.
 - Smart Mode pastes multiline text automatically in terminals and supported browsers. **A shell may execute pasted lines.**

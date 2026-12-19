@@ -1,20 +1,20 @@
-# Verifying Zeg 0.1.1
+# Verifying Zeg 0.1.2
 
-[Download build 23 and its checksums](https://github.com/stephansturges/Zeg/releases/tag/v0.1.1).
+[Download build 24 and its checksums](https://github.com/stephansturges/Zeg/releases/tag/v0.1.2).
 Both the disk image and the app have Developer ID Application signatures
 for Stephan Sturges (team `5DDG26VB24`) and stapled Apple notarization tickets.
 
 Assuming you downloaded the disk image to Downloads, run
 
 ```sh
-DMG="$HOME/Downloads/Zeg-0.1.1-arm64.dmg"
+DMG="$HOME/Downloads/Zeg-0.1.2-arm64.dmg"
 shasum -a 256 "$DMG"
 ```
 
 The expected SHA-256 is
 
 ```text
-c455762e7d92a710bf9d468e9a44a88e6a6a2f03754b97b3575dd414c3627fb2
+e5f01a4ca6ffdd15f1adc687da908211b6794a6a20ac146d3aa8fb184afb4ae1
 ```
 
 A matching hash confirms that the bytes match this release. Check the
@@ -51,7 +51,7 @@ the tag without rebuilding the app. Use GitHub CLI to check both signatures.
 verify_zeg() {
   gh attestation verify "$DMG" --repo stephansturges/Zeg \
     --signer-workflow stephansturges/Zeg/.github/workflows/attest.yml \
-    --source-ref refs/tags/v0.1.1 --deny-self-hosted-runners "$@"
+    --source-ref refs/tags/v0.1.2 --deny-self-hosted-runners "$@"
 }
 verify_zeg
 verify_zeg --predicate-type https://spdx.dev/Document

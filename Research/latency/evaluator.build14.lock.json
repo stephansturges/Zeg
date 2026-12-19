@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "hashAlgorithm": "sha256",
+  "files": [
+    {
+      "path": "Package.swift",
+      "sha256": "e125db8deb6e1732c13ab12851d1c216f62c38063d844c388f6e8bbbe1851d9e"
+    },
+    {
+      "path": "Research/latency/README.md",
+      "sha256": "c78b57b5b075b6f8f2862b950f5b0975d956420d45056cc29499a24302195953"
+    },
+    {
+      "path": "Research/latency/fixtures.manifest.json",
+      "sha256": "782e4a3087766bbd5205d1ba81c75124bd103f3c92b007e5f28c2b6d895628be"
+    },
+    {
+      "path": "Research/latency/model-capabilities.json",
+      "sha256": "cafbe9a003d2294d860ee1eb2d9d1bf451047eece77a6bd4691118260c59ae02"
+    },
+    {
+      "path": "Tests/ZegLatencyEval/EvaluatorFakes.swift",
+      "sha256": "981abf508e87e335b5de216a00adcd150909992711ad5baa36b7b4e33d01a230"
+    },
+    {
+      "path": "Tests/ZegLatencyEval/LatencyEvaluator.swift",
+      "sha256": "2fa558fb62cd1b4971b766f3dcb45290d7edbe550099a8acf1876a94aeecf01d"
+    },
+    {
+      "path": "scripts/latency-eval.sh",
+      "sha256": "5480239c3f113d9cdfa4685fbf58d374582219c692e438607e5ac8c5df1e0440"
+    },
+    {
+      "path": "scripts/render-latency-fixtures.py",
+      "sha256": "f30a4fab0374b62d727a4ab182962575dfb642110c5dcd9966e789601ad9c010"
+    }
+  ]
+}

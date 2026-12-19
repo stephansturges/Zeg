@@ -123,14 +123,17 @@ chunks. The cleanup weights are unchanged.
 
 ## Zeg Smart Mode LoRA for S1-mini by Superwhisper
 
-[Model card and adapter](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA/tree/ff07f90afa6a51bd2536a5a839a8bafc6e59a0c0) · [Manifest](../Models/SmartMode.json) · [Inference](../Research/SmartMode/README.md)
+[Model card and adapter](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA/tree/8305cf43ebb55efaa87eeae54f0a26ed2a51266b) · [Manifest](../Models/SmartMode.json) · [Inference](../Research/SmartMode/README.md)
 
-Zeg contributors trained a rank-16, alpha-32 adapter on 168,960 synthetic
-dictations across 25 languages. The training run reconstructed its weights
-from the same Q4_K_M base used during inference. The selected adapter
-is `SmartEditor.gguf` at revision `ff07f90afa6a51bd2536a5a839a8bafc6e59a0c0`.
+Zeg 0.1.2 continues the rank-16, alpha-32 adapter used in 0.1.1.
+The original fit used 168,960 synthetic dictations. We trained this
+update on 184,320 additional synthetic dictations in 25 languages,
+including spoken corrections, asides and simulated recognition errors.
+Training used the same instruction in every language and frozen tensors
+reconstructed from the deployed Q4_K_M base. The selected adapter
+is `SmartEditor.gguf` at revision `8305cf43ebb55efaa87eeae54f0a26ed2a51266b`.
 It is 20,212,032 bytes with SHA-256
-`aeda07fe8fb449a56d11ed9bd6ea902907675b493616a7cd791a54cb15df0a32`. The build verifies it independently
+`655a20111531fb06f46c18d2da6e46a444771517b0aba35bf0e0d4229edf2423`. The build verifies it independently
 and packages it alongside the unchanged S1-mini by Superwhisper file.
 
 The [complete upstream license](../LICENSES/S1-mini-LICENSE.txt) includes

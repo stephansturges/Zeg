@@ -5,8 +5,8 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 app_name="Zeg"
 bundle_id="com.stephansturges.zeg"
-version="${VERSION:-0.1.1}"
-build_number="${BUILD_NUMBER:-23}"
+version="${VERSION:-0.1.2}"
+build_number="${BUILD_NUMBER:-24}"
 architecture="${ARCHITECTURE:-arm64}"
 model_dir="${MODEL_DIR:-$repo_root/.build/models/TranscribePsy2-0.6B}"
 compact_model_dir="${COMPACT_MODEL_DIR:-$repo_root/.build/models/TranscribePsy2-250M-EU-sub}"
@@ -20,8 +20,8 @@ usage() {
 Usage: scripts/build-app-bundle.sh [options]
 
 Options:
-  --version VERSION       Marketing version (default: VERSION or 0.1.1)
-  --build NUMBER          Integer build number (default: BUILD_NUMBER or 23)
+  --version VERSION       Marketing version (default: VERSION or 0.1.2)
+  --build NUMBER          Integer build number (default: BUILD_NUMBER or 24)
   --model-dir PATH        Verified model directory
   --compact-model-dir PATH  Verified Compact (250M) model directory
   --s1-model-dir PATH     Verified S1-mini GGUF directory

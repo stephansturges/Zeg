@@ -19,7 +19,11 @@ scripts/soak-eval.sh verify
 
 The lock command preserves the reviewed root list, refuses unsafe or missing
 roots, and regenerates only this supplemental lifecycle lock. It never changes
-the frozen P0-P5 evaluator lock.
+the frozen P0-P5 evaluator lock. The [build 14 lock](../latency/evaluator.build14.lock.json)
+retains the original package digest. The [current lock](../latency/evaluator.lock.json)
+accounts for the Smart editor targets added to the package in build 23.
+The evaluator, fixtures and scoring code are unchanged. The lifecycle lock
+also covers the adapter worker compiled into ZegCore.
 
 The app does not ship benchmark audio. Generate a private local set once with
 `scripts/latency-eval.sh fixtures`. The measured runs check those audio hashes.

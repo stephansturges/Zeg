@@ -1,6 +1,6 @@
 # Smart Mode
 
-[Build Zeg](../../Documentation/BUILDING.md) · [Try it](../../Documentation/USING.md#smart-mode) · [Adapter and prompt](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA/tree/ff07f90afa6a51bd2536a5a839a8bafc6e59a0c0)
+[Build Zeg](../../Documentation/BUILDING.md) · [Try it](../../Documentation/USING.md#smart-mode) · [Adapter and prompt](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA/tree/8305cf43ebb55efaa87eeae54f0a26ed2a51266b)
 
 Smart Mode rewrites and inserts your dictation when you stop. Say “I'll be there at six. Scratch the last sentence. I might arrive early.” A good draft removes the promise about six o’clock and keeps “might”. Right-click **Copy transcription** for the original. An editor can remove a real detail along with the false start.
 
@@ -11,7 +11,22 @@ Smart Mode rewrites and inserts your dictation when you stop. Say “I'll be the
 3. [SharedEditorClient.swift](../../Sources/ZegApp/SharedEditorClient.swift) sends one request over a private pipe to a [local helper](../../Sources/ZegSmart/main.swift) with network access disabled. Quick and Smart use one loaded Q4_K_M base from **S1-mini by Superwhisper**. Each has its own decoder context. Only the [Smart decoder](AdapterWorker.cpp) applies the [Zeg LoRA](../../Models/SmartMode.json) at scale 1.0. The helper keeps the fixed instructions ready between requests and discards the previous dictation from the active context.
 4. The worker proposes spans from the input, checks the proposals against greedy predictions and streams only accepted tokens. The app validates the finished text in [SmartIntegrity.swift](../../Sources/ZegApp/SmartIntegrity.swift). Completed drafts insert automatically, including those with warnings. Hard failures leave the original available to copy. The checks can miss changes in meaning.
 
-The adapter was trained on synthetic text. Its model card reports separate validation and blind results, including the later checkpoint that beat the selected one on the blind panel. The tests cover 25 languages with uneven quality. They do not predict how often a given speaker will get the result they want.
+## What changed in 0.1.2
+
+We continued training the 0.1.1 adapter on 184,320 additional synthetic dictations across 25 languages. We used one instruction throughout. The speech models, Quick cleanup and inference code stayed the same.
+
+| Synthetic development task | 0.1.1 | 0.1.2 |
+| --- | ---: | ---: |
+| Numbered lists | 1/30 | 22/30 |
+| Parenthetical asides | 1/29 | 20/29 |
+| Reinstate a cancelled idea | 1/29 | 21/29 |
+| Drop only the last point | 27/29 | 24/29 |
+| Correct a sound-alike | 0/30 | 0/30 |
+| All tasks, including earlier formats | 288/524 | 383/524 |
+
+We scored the text Zeg would insert after its safeguards. Each version saw the same synthetic transcripts. We used these examples to guide development. The results can overstate performance on new speech. On an earlier multilingual check with different criteria, the score fell from 1,003 to 981 out of 1,184.
+
+In seven of eight additional paired scripts, asking to keep a sentence produced the same draft as asking to drop it. Inspect commitments, names and conditions before using the text. If a sentence should stay, say it once and continue. Hover over the result and right-click **Copy transcription** to recover the original.
 
 ## Performance work
 

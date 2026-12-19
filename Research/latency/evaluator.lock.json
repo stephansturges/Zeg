@@ -4,7 +4,7 @@
   "files": [
     {
       "path": "Package.swift",
-      "sha256": "e125db8deb6e1732c13ab12851d1c216f62c38063d844c388f6e8bbbe1851d9e"
+      "sha256": "b1ffa1d47f8e2eb0e489059e88868bf6161bcd604b9f7db180ab010b300d071c"
     },
     {
       "path": "Research/latency/README.md",

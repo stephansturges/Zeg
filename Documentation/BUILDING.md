@@ -58,7 +58,7 @@ current macOS display its native controls.
 
 The fetch script obtains the pinned NeMo checkpoints, exports their
 verbatim speech graphs to Core ML and fetches both the S1-mini GGUF and
-the [Zeg Smart Mode LoRA](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA/tree/ff07f90afa6a51bd2536a5a839a8bafc6e59a0c0).
+the [Zeg Smart Mode LoRA](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA/tree/8305cf43ebb55efaa87eeae54f0a26ed2a51266b).
 [SmartMode.json](../Models/SmartMode.json) pins the adapter to an immutable
 revision, byte count and SHA-256. The helper uses the vendored runtime and
 loads the base GGUF once for Quick and Smart. The script signs both with local

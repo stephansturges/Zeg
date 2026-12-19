@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "hashAlgorithm": "sha256-tree-v1",
-  "fileCount": 76,
-  "treeSha256": "dd67c246d46a0546dce2f4e1717f0a54883f618c59b7bf461e85c76a7b28499c",
+  "fileCount": 82,
+  "treeSha256": "f7510fb6501928d5a67d090f37ec182ca245df77159960193681907661d143a1",
   "roots": [
     "Package.swift",
     "Models/TranscribePsy2-0.6B.json",
@@ -10,6 +10,7 @@
     "Research/latency/fixtures.manifest.json",
     "Research/latency/model-capabilities.json",
     "Sources/ZegAudioBridge",
+    "Research/SmartMode/AdapterWorker.cpp",
     "Sources/ZegCore",
     "Tests/ZegLatencyEval",
     "Vendor/FluidAudioLocal/Sources/FluidAudioLocal",
