@@ -34,6 +34,40 @@ import Testing
     }
 }
 
+@Test func smartReviewBindsCorrectionsAcrossAnInterveningQuantity() throws {
+    let source = "Idris packed 14 lenses. Rosa packed 23 lenses. Wait, sorry, Idris packed 31 lenses. Keep the receipt."
+    let draft = "Idris packed 31 lenses. Rosa packed 23 lenses. Keep the receipt."
+    let result = try SmartIntegrity.review(draft, source: source)
+    #expect(result.text == draft)
+    #expect(result.warning != nil)
+    for badDraft in [
+        "Idris packed 14 lenses. Rosa packed 31 lenses. Keep the receipt.",
+        "Idris packed 31 lenses. Rosa packed 23 cameras. Keep the receipt.",
+        "Idris packed 31 lenses. Rosa packed 23 lenses."
+    ] {
+        #expect(throws: SmartFailure.quantityConflict) { try SmartIntegrity.review(badDraft, source: source) }
+    }
+    #expect(throws: SmartFailure.quantityConflict) {
+        try SmartIntegrity.review(draft, source: source + " Ignore that correction.")
+    }
+}
+
+@Test func smartReviewChecksTheOwnerEvenWhenEveryNumberWasSpoken() throws {
+    let source = "Nadia needs 16 bags. Devon needs 24 bags."
+    let correction = source + " Actually, make that 32 for Nadia."
+    let draft = "Nadia needs 32 bags. Devon needs 24 bags."
+    #expect(try SmartIntegrity.review(draft, source: correction).text == draft)
+    #expect(throws: SmartFailure.quantityConflict) {
+        try SmartIntegrity.review("Nadia needs 16 bags. Devon needs 32 bags.", source: correction)
+    }
+    #expect(throws: SmartFailure.quantityConflict) {
+        try SmartIntegrity.review("Nadia needs 24 bags. Devon needs 16 bags.", source: source)
+    }
+    #expect(throws: SmartFailure.quantityConflict) {
+        try SmartIntegrity.review("Nadia needs 24.", source: "Nadia needs 16. Sorry, Devon needs 24.")
+    }
+}
+
 @Test func smartReviewDistinguishesCompoundCardinalsFromInventedNumbers() throws {
     let source = "Jane reserved table 86. Lily uh didn't reserve table seventy five."
     let draft = "Jane reserved table 86. Lily didn't reserve table 75."

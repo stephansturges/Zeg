@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Smart Mode can now accept a clear correction to an earlier quantity, even when you mention somebody else’s number in between. It still shows **Check numbers**. If Zeg detects a swapped amount or a lost detail in the edit, it offers **Copy original** instead.
+
 ## 0.1.3 · 22 December 2026
 
 [Download build 25 for Apple silicon](https://github.com/stephansturges/Zeg/releases/tag/v0.1.3).

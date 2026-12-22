@@ -6,6 +6,7 @@ enum SmartFailure: String, Error {
     case incomplete = "The rewrite didn’t finish. No partial text was used."
     case unavailable = "Local editor unavailable. Your original is safe."
     case missingFigure = "A number was missing. Copy the original instead."
+    case quantityConflict = "Couldn’t verify who or what the numbers belong to. Copy the original instead."
     case newFigure = "The rewrite added a number. Copy the original instead."
     case example = "The model copied an example. Draft discarded."
     case literal = "The rewrite changed literal wording. Copy the original instead."

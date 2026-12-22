@@ -41,11 +41,20 @@ enum SmartIntegrity {
         let proposed = result.text
         let comparable = SmartSpeech.comparingCardinals(source)
         let old = quantities(comparable)
-        let new = quantities(SmartSpeech.comparingCardinals(proposed))
+        let candidate = SmartSpeech.comparingCardinals(proposed)
+        let new = quantities(candidate)
         let sourceAmounts = Set(old + comparable.smartWords.map(SmartText.numberKey))
         guard new.allSatisfy(sourceAmounts.contains) else { throw SmartFailure.newFigure }
 
-        let equivalents = Set(SmartSpeech.comparingCardinals(proposed).smartWords.map(SmartText.numberKey))
+        var equivalents = Set(candidate.smartWords.map(SmartText.numberKey))
+        if !speech.isList, speech.source == source,
+           let retired = try SmartQuantityCorrection.retiredFigure(
+               source: comparable, draft: candidate, before: old, after: new
+           ) {
+            // Exempt only the verified superseded value. All other figures
+            // still go through the ordinary missing-number check.
+            equivalents.insert(retired)
+        }
         if TranscriptFidelity.missingFigure(in: proposed, source: speech.source, equivalents: equivalents) {
             if let comparison = TranscriptFidelity.correctedComparison(speech.source),
                !TranscriptFidelity.missingFigure(in: comparison, source: speech.source) {
