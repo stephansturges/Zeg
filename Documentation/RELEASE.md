@@ -129,6 +129,8 @@ screens use sample settings. The fonts are served locally with their
 [Inter Tight](../Site/assets/fonts/Inter-Tight-OFL.txt) and
 [IBM Plex Mono](../Site/assets/fonts/IBM-Plex-Mono-OFL.txt) licenses.
 
+The [scored examples](../Site/assets/edits.json) come from [Smart Mode Eval](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/blob/0fc3fb12b9efc301b6168337d28048c7710e9db7/metrics/examples.json). They have a separate source from the Mac demo. Check the selection against the case IDs and both recorded outputs, including any warning. The long example offers a shorter excerpt and the full text. Preserve the [dataset credit](SMART_MODE.md#check-the-receipts). Refresh the content hashes on asset URLs in `index.html` when changing the files.
+
 Before publishing a new version, update the release links, size, signing
 status and checksum in the site and install guide. Verify the download
 against the published release. Publish only the contents of `Site`,

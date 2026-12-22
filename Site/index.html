@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Zeg — Fast, offline dictation for Mac</title>
-  <meta name="description" content="You talk. Zeg types. Free, open-source dictation for Apple silicon Macs. We trained Smart Mode on 230,400 messages in 25 languages in its latest round. Dictate and edit locally. Works offline.">
+  <meta name="description" content="Free, offline dictation for Apple silicon Macs. Try 35 real edits from our 25-language evaluation. Explore the tiny model we trained, the data and the misses.">
   <meta name="theme-color" content="#f9f8f3">
   <meta name="color-scheme" content="light">
   <link rel="canonical" href="https://stephansturges.github.io/Zeg/">
   <meta property="og:url" content="https://stephansturges.github.io/Zeg/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Zeg — You talk. Zeg types.">
-  <meta property="og:description" content="Our latest training round gave Smart Mode 230,400 messages in 25 languages. Double-tap Fn to turn a ramble into a list or email.">
+  <meta property="og:description" content="Speak, backtrack, change your mind. Meet the 20 MB adapter we trained for offline dictation and compare 35 scored edits in 25 languages.">
   <meta property="og:image" content="https://stephansturges.github.io/Zeg/assets/social.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -20,8 +20,9 @@
   <link rel="icon" type="image/svg+xml" href="assets/zeg.svg">
   <link rel="preload" href="assets/fonts/inter-tight-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-tight-italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=afebdfc291">
+  <link rel="stylesheet" href="style.css?v=b4414eb8a4">
   <script defer src="app.js?v=1629deec07"></script>
+  <script defer src="edits.js?v=677466af53"></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to content</a>
@@ -37,7 +38,7 @@
 
   <header class="frame bar">
     <a class="brand" href="#top" aria-label="Zeg home"><img src="assets/zeg.svg" width="46" height="46" alt="">Zeg</a>
-    <nav aria-label="Main"><a href="#how">How it works</a><a href="#cleanup">Smart Mode</a><a href="#speed">Speed</a><a href="#install">Install</a></nav>
+    <nav aria-label="Main"><a href="#how">How it works</a><a href="#cleanup">Smart Mode</a><a href="#edits">Examples</a><a href="#speed">Speed</a><a href="#install">Install</a></nav>
     <a class="github" href="https://github.com/stephansturges/Zeg">GitHub <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
   </header>
 
@@ -83,11 +84,12 @@
         </div>
         <div>
           <h2 id="trained">We trained a tiny editor.</h2>
-          <p>“Forget the picnic.” Easy enough. “Actually, keep the picnic, just lose the bit about the rain.” Trickier. We gave our editor pairs of nearly identical requests with different answers in <strong>25 languages</strong>.</p>
-          <p>We trained a small add-on for S1-mini by Superwhisper with synthetic dictations and reviewed public examples. What Zeg learned fits in a <strong>20 MB adapter</strong>. It runs on your Mac, even in airplane mode.</p>
+          <p>“Scratch the sentence about the soup.” Easy. Now keep the line about the bread. We gave our editor pairs of almost identical requests with different answers in <strong>25 languages</strong>.</p>
+          <p>Across three rounds we trained on <a href="https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Training">9,830,400 examples</a>, including repeats, synthetic dictations and a small set of reviewed public edits. What Zeg learned fits in a <strong>20 MB adapter</strong> for S1-mini. It works in airplane mode.</p>
           <div class="training-links">
-            <a href="#cleanup">Compare real edits ↓</a>
-            <a href="https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA">Model &amp; results ↗</a>
+            <a href="#edits">Compare 35 edits ↓</a>
+            <a href="https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA">Model ↗</a>
+            <a href="https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval">Evaluation ↗</a>
           </div>
         </div>
       </div>
@@ -101,8 +103,8 @@
       <div class="walkthrough">
         <div class="desktop">
           <div class="screens">
-            <img id="menu-screen" src="assets/menu.png?v=23" width="700" height="1104" fetchpriority="low" alt="Zeg menu with Fn, Compact speech recognition, Quick cleanup, Smart Mode, double-tap Fn, Show live words and a five-second preview slider.">
-            <img id="setup-screen" src="assets/welcome.png?v=23" width="1080" height="1068" fetchpriority="low" alt="Zeg setup explaining the Fn shortcut, on-device speech recognition, privacy and where words go." hidden>
+            <img id="menu-screen" src="assets/menu.png?v=e89ac2bab0" width="700" height="1104" fetchpriority="low" alt="Zeg menu with Fn, Compact speech recognition, Quick cleanup, Smart Mode, double-tap Fn, Show live words and a five-second preview slider.">
+            <img id="setup-screen" src="assets/welcome.png?v=10110b6aac" width="1080" height="1068" fetchpriority="low" alt="Zeg setup explaining the Fn shortcut, on-device speech recognition, privacy and where words go." hidden>
           </div>
           <div class="switch screens-control" role="group" aria-label="View a Zeg screenshot" hidden>
             <button type="button" aria-controls="menu-screen" aria-pressed="true">Menu</button>
@@ -158,8 +160,80 @@
         <div>
           <h3>What runs on your Mac?</h3>
           <p>One QVAC TranscribePsy2 speech model listens at a time. Pick Compact (250M) for eight languages or Multilingual (0.6B) for 25. Both detect the language as you speak.</p>
-          <p>Quick and Smart share one copy of S1-mini, based on Qwen3-0.6B. Smart reads the original transcript and applies the <a href="#training">adapter we trained</a>. It skips the Quick pass. Both modes work offline.</p>
-          <p>Choosing between several options can still trip it up. Check which one it kept. <a href="https://github.com/stephansturges/Zeg/blob/v0.1.3/Research/SmartMode/README.md#what-changed-in-013">See results and limits ↗</a></p>
+          <p>Superwhisper fine-tuned Qwen3-0.6B to make S1-mini. Quick and Smart share one copy of S1-mini. Smart applies <a href="#training">our adapter</a> directly to the original transcript, skipping the Quick pass.</p>
+          <p>Try a correction, a spoken aside or a numbered list. <a href="https://github.com/stephansturges/Zeg/blob/main/Documentation/SMART_MODE.md">Read the Smart Mode guide ↗</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="edits" id="edits" data-examples="assets/edits.json?v=7842ba5a9f" aria-labelledby="edit-title">
+      <div class="frame">
+        <div class="tea-test">
+          <div class="tea-intro">
+            <p class="label"><span class="dot"></span>Inside the evaluation</p>
+            <h2 id="edit-title">Two teas.<br>One <em>tiny</em> model.</h2>
+            <img src="assets/tea.svg" alt="Mira’s ginger tea and Leon’s jasmine tea" width="510" height="399" loading="lazy">
+            <p>Mira changes her order. Leon doesn’t. How hard can it be? Ask Zeg 0.1.2.</p>
+            <p class="edit-jumps" hidden>Try <a href="?edit=7672#edits" data-row="7672">a list</a>, <a href="?edit=3774#edits" data-row="3774">a French poem</a>, <a href="?edit=6765#edits" data-row="6765">a 498-word ramble</a> or <a href="?edit=64#edits" data-row="64">a spectacular miss</a>.</p>
+          </div>
+          <div class="edit-player" role="group" aria-label="Compare recorded Smart Mode examples">
+            <div class="edit-controls" hidden>
+              <div class="picker">
+                <select id="edit-picker" aria-label="Choose a scored example" aria-controls="edit-body"></select>
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+              </div>
+              <button type="button" class="earlier" aria-label="Previous example" aria-controls="edit-body"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+              <button type="button" class="later" aria-label="Next example" aria-controls="edit-body"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+            </div>
+            <div id="edit-body">
+              <button type="button" id="read-all" aria-expanded="false" aria-controls="edit-source edit-old edit-new" hidden>Read the full edit</button>
+              <div class="edit-block">
+                <p class="label">Transcript <span id="edit-lang">English</span></p>
+                <p class="edit-text" id="edit-source">I've got mint tea for Mira and jasmine tea for Leon. Sorry, the tea for Mira should be ginger. We have enough milk.</p>
+              </div>
+              <div class="edit-block" id="prior-edit">
+                <p class="label"><a href="https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/viewer/predictions/test?row=24056" id="edit-old-link" aria-label="Recorded Zeg 0.1.2 output">Zeg 0.1.2 ↗</a></p>
+                <p class="edit-text" id="edit-old">I've got mint tea for Mira and ginger tea for Leon. We have enough milk.</p>
+                <p id="prior-warning" hidden></p>
+              </div>
+              <div class="edit-block new-edit">
+                <p class="label"><svg class="icon" aria-hidden="true"><use href="#spark"/></svg><a href="https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/viewer/predictions/test?row=24059" id="edit-new-link" aria-label="Recorded Zeg 0.1.3 output">Zeg 0.1.3 ↗</a> <span id="edit-verdict">Matched</span></p>
+                <p class="edit-text" id="edit-new">I've got ginger tea for Mira and jasmine tea for Leon. We have enough milk.</p>
+              </div>
+              <div class="edit-block" id="wanted-edit" hidden>
+                <p class="label">Expected</p>
+                <p class="edit-text" id="edit-wanted"></p>
+              </div>
+              <p id="edit-note">The old editor gave the ginger tea to Leon. This time Mira gets ginger and Leon keeps his jasmine.</p>
+              <div class="case-links">
+                <a id="edit-case" href="https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/viewer/cases/test?row=6014">Case 6014 ↗</a>
+                <span id="edit-count" role="status" aria-atomic="true"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="fineprint">35 handpicked examples in 25 languages. Tap a version to see its recorded output. We ran synthetic transcripts through Smart Mode on NVIDIA hardware with Zeg’s output checks. Wording can vary on your Mac. <a href="https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval">Zeg Smart Mode Eval</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+        <div class="scorecard">
+          <div>
+            <p class="label">Mixed edits · 4,896 messages</p>
+            <div class="score-line"><span>0.1.2</span><span class="track"><span style="--score: 38.9%"></span></span><strong>38.9%</strong></div>
+            <div class="score-line"><span>0.1.3</span><span class="track"><span style="--score: 72.6%"></span></span><strong>72.6%</strong></div>
+          </div>
+          <div>
+            <h3>1,650 more edits right.</h3>
+            <p>Smart Mode matched the expected words and structure on <strong>3,555</strong> of these challenges, up from <strong>1,905</strong>. We counted withheld edits as misses. We used these examples during development.</p>
+            <p>Still a menace at multiple choice. On 816 three-option challenges it silently picked a withdrawn option 115 times, up from 31. <a href="https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/blob/main/metrics/choices-by-position.csv">See where it slipped ↗</a></p>
+          </div>
+        </div>
+        <div class="open-work">
+          <h3>Take it apart.</h3>
+          <p>Try your editor on <strong>12,035 cases</strong>. Compare it with <strong>43,577 saved predictions</strong> from four versions of ours. We’d love the competition.</p>
+          <div>
+            <a href="https://github.com/stephansturges/Zeg/blob/main/Documentation/SMART_MODE.md">Smart Mode guide ↗</a>
+            <a href="https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA">Model &amp; prompt ↗</a>
+            <a href="https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Training">Training data ↗</a>
+            <a href="https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval">Run the eval ↗</a>
+          </div>
         </div>
       </div>
     </section>
@@ -258,6 +332,7 @@
       <a class="brand" href="#top"><img src="assets/zeg.svg" width="46" height="46" alt="">Zeg</a>
       <p>Made for people who think out loud.</p>
       <nav aria-label="More about Zeg">
+        <a href="https://github.com/stephansturges/Zeg/blob/main/Documentation/USING.md">Guide</a>
         <a href="https://github.com/stephansturges/Zeg/blob/main/Documentation/BUILDING.md">Build</a>
         <a href="https://github.com/stephansturges/Zeg/blob/main/Documentation/PRIVACY.md">Privacy</a>
         <a href="https://github.com/stephansturges/Zeg/blob/main/THIRD_PARTY_NOTICES.md">Credits</a>

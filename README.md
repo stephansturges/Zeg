@@ -11,6 +11,13 @@
   <sub>v0.1.3 · Build 25 · Signed with Developer ID and notarized by Apple.</sub>
 </p>
 
+<p align="center">
+  <a href="Documentation/SMART_MODE.md">Smart Mode guide</a>
+  &nbsp; · &nbsp; <a href="https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA">Model</a>
+  &nbsp; · &nbsp; <a href="https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Training">Training data</a>
+  &nbsp; · &nbsp; <a href="https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval">Evaluation &amp; scores</a>
+</p>
+
 ## Yes, another dictation app.
 
 There are roughly a thousand dictation apps for Mac. Three more launched while you were reading that sentence. We still think ours is the best.
@@ -59,6 +66,20 @@ Quick cleanup can also remove common pauses and some repeated starts in French, 
 > 1. Pack the tent
 > 2. Charge the torch
 > 3. Find the map
+
+[![Two teas. One tiny model. Compare 35 recorded edits on the Zeg website.](Brand/SmartMode.png)](https://stephansturges.github.io/Zeg/#edits)
+
+## Mira changed her order. Leon didn't.
+
+> I've got mint tea for Mira and jasmine tea for Leon. Sorry, the tea for Mira should be ginger. We have enough milk.
+
+**Zeg 0.1.2** gave Leon the ginger tea. Sorry, Leon.
+
+**Zeg 0.1.3** I've got ginger tea for Mira and jasmine tea for Leon. We have enough milk.
+
+[Compare all 35 edits](https://stephansturges.github.io/Zeg/#edits) or jump straight to [the missing number three](https://stephansturges.github.io/Zeg/?edit=7672#edits), [a French poem](https://stephansturges.github.io/Zeg/?edit=3774#edits), [498 words about a pump](https://stephansturges.github.io/Zeg/?edit=6765#edits) or [a choice it got gloriously wrong](https://stephansturges.github.io/Zeg/?edit=64#edits). These are saved outputs from our text evaluation. The [Smart Mode guide](Documentation/SMART_MODE.md) has the original cases, the scores and some advice on keeping your bread when you cancel the soup.
+
+We opened up the [training corpus](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Training) and [evaluation suite](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval). That’s **9,830,400 supervised rows** across three rounds including replays, **12,035 evaluation cases** and **43,577 recorded predictions**. Download the [scorer](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/blob/main/score.py), bring your own editor and tell us what it beats.
 
 In a [synthetic comparison](Research/SmartMode/README.md#what-changed-in-013), the new editor matched 3,555 of 4,896 reference edits, up from 1,905. **It also picked a withdrawn option more often** when we gave it three alternatives. Check choices, names and numbers before sending. Right-click **Copy transcription** for the original. Multiline Smart text uses one automatic clipboard paste in terminals and supported browsers. **A shell can run pasted lines.**
 

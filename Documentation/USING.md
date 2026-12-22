@@ -18,6 +18,8 @@ to finish, even if you started from the keyboard or hid live words.
 
 ## Smart Mode
 
+[Try the spoken edits](SMART_MODE.md) · [Compare 35 recorded examples](https://stephansturges.github.io/Zeg/#edits) · [See the measured results](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval)
+
 Smart Mode rewrites the final transcript in its original language on
 this Mac. It uses S1-mini by Superwhisper with a 20 MB Zeg adapter.
 It takes longer than ordinary dictation, especially on long recordings.

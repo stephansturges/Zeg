@@ -1,0 +1,613 @@
+{
+  "manifest_sha256": "1c1b227d6364e7962433e29c87eb3263ea594a71b483e90c19c5b70299d67b26",
+  "results": {
+    "audio": {
+      "audio_rows": 1844,
+      "different_list_option": 86,
+      "different_targets": 86,
+      "joined": 1844,
+      "lists": 446,
+      "same_lists_no_dictionary": 983,
+      "unique_renditions": 1844
+    },
+    "dict": {
+      "benchmark": {
+        "distinct_ids": 123,
+        "in_heldout": 123,
+        "rows": 123
+      },
+      "test": {
+        "exact_input_in_train": 1,
+        "exact_pair_in_train": 1,
+        "lexical_target_5plus_in_train": 0,
+        "lexical_target_in_train": 3,
+        "one_number_changed": 0,
+        "rows": 374,
+        "unchanged": 184,
+        "unchanged_200_plus": 71,
+        "unique_inputs": 374,
+        "unknown_source_markers": 0,
+        "unknown_source_rows": 0,
+        "unknown_target_rows": 0,
+        "words_200_plus": 141
+      },
+      "train": {
+        "conflicting_inputs": 2,
+        "empty_target": 22,
+        "input_300_plus": 408,
+        "one_number_changed": 0,
+        "rows": 3337,
+        "same_lexical_content": 1636,
+        "unchanged": 1526,
+        "unchanged_200_plus": 355,
+        "unchanged_trimmed": 1535,
+        "unique_inputs": 3335,
+        "unique_pairs": 3337,
+        "unknown_source_markers": 0,
+        "unknown_source_rows": 0,
+        "unknown_target_rows": 0,
+        "words_200_plus": 748
+      }
+    },
+    "duct": {
+      "test": {
+        "exact_input_in_train": 1,
+        "exact_pair_in_train": 0,
+        "lexical_target_5plus_in_train": 6,
+        "lexical_target_in_train": 6,
+        "lists_no_dictionary": 6271,
+        "one_number_changed": 1,
+        "rows": 9995,
+        "unchanged": 135,
+        "unchanged_200_plus": 0,
+        "unique_inputs": 9995,
+        "unknown_source_markers": 123,
+        "unknown_source_rows": 93,
+        "unknown_target_rows": 0,
+        "words_200_plus": 0
+      },
+      "train": {
+        "conflicting_inputs": 0,
+        "empty_target": 0,
+        "input_300_plus": 0,
+        "one_number_changed": 6,
+        "rows": 79246,
+        "same_lexical_content": 4471,
+        "unchanged": 1081,
+        "unchanged_200_plus": 0,
+        "unchanged_trimmed": 1081,
+        "unique_inputs": 79246,
+        "unique_pairs": 79246,
+        "unknown_source_markers": 857,
+        "unknown_source_rows": 619,
+        "unknown_target_rows": 0,
+        "words_200_plus": 1
+      }
+    },
+    "fleet": {
+      "delete_labels_reproduce_words": true,
+      "test": {
+        "deleted_negative_cue": 4,
+        "english_a": 231,
+        "exact_input_in_train": 10,
+        "exact_pair_in_train": 10,
+        "lexical_target_5plus_in_train": 22,
+        "lexical_target_in_train": 22,
+        "marks": {
+          "es": {
+            "rows": 131,
+            "sources": 66
+          },
+          "es_lost_question": {
+            "rows": 2,
+            "sources": 1
+          },
+          "es_unclosed": {
+            "rows": 2,
+            "sources": 1
+          },
+          "fr": {
+            "rows": 175,
+            "sources": 88
+          },
+          "fr_adjacent": {
+            "rows": 4,
+            "sources": 2
+          },
+          "fr_double_question": {
+            "rows": 2,
+            "sources": 1
+          },
+          "fr_extra_question": {
+            "rows": 2,
+            "sources": 1
+          }
+        },
+        "no_negative_cue_left": 1,
+        "one_number_changed": 0,
+        "rows": 1585,
+        "unchanged": 384,
+        "unchanged_200_plus": 0,
+        "unique_inputs": 1585,
+        "unique_src_in_train": 0,
+        "unknown_source_markers": 0,
+        "unknown_source_rows": 0,
+        "unknown_target_rows": 0,
+        "words_200_plus": 0
+      },
+      "test_language_part": {
+        "de-B": 87,
+        "de-C": 86,
+        "en-A": 231,
+        "en-B": 86,
+        "en-C": 85,
+        "es-B": 66,
+        "es-C": 65,
+        "fr-B": 88,
+        "fr-C": 87,
+        "it-B": 65,
+        "it-C": 63,
+        "ko-B": 158,
+        "ko-C": 148,
+        "nl-B": 62,
+        "nl-C": 62,
+        "pl-B": 73,
+        "pl-C": 73
+      },
+      "train": {
+        "conflicting_inputs": 1,
+        "deleted_negative_cue": 61,
+        "empty_target": 0,
+        "english_a": 4090,
+        "input_300_plus": 0,
+        "marks": {
+          "es": {
+            "rows": 2848,
+            "sources": 1448
+          },
+          "es_lost_question": {
+            "rows": 44,
+            "sources": 22
+          },
+          "es_unclosed": {
+            "rows": 46,
+            "sources": 23
+          },
+          "fr": {
+            "rows": 2917,
+            "sources": 1481
+          },
+          "fr_adjacent": {
+            "rows": 68,
+            "sources": 36
+          },
+          "fr_double_question": {
+            "rows": 51,
+            "sources": 27
+          },
+          "fr_extra_question": {
+            "rows": 51,
+            "sources": 27
+          }
+        },
+        "no_negative_cue_left": 20,
+        "one_number_changed": 0,
+        "rows": 28176,
+        "same_lexical_content": 14084,
+        "unchanged": 6475,
+        "unchanged_200_plus": 0,
+        "unchanged_trimmed": 6475,
+        "unique_inputs": 28064,
+        "unique_pairs": 28065,
+        "unknown_source_markers": 0,
+        "unknown_source_rows": 0,
+        "unknown_target_rows": 0,
+        "words_200_plus": 0
+      },
+      "validation": {
+        "deleted_negative_cue": 4,
+        "english_a": 227,
+        "exact_input_in_train": 11,
+        "exact_pair_in_train": 11,
+        "lexical_target_5plus_in_train": 23,
+        "lexical_target_in_train": 25,
+        "marks": {
+          "es": {
+            "rows": 157,
+            "sources": 80
+          },
+          "es_lost_question": {
+            "rows": 0,
+            "sources": 0
+          },
+          "es_unclosed": {
+            "rows": 0,
+            "sources": 0
+          },
+          "fr": {
+            "rows": 153,
+            "sources": 78
+          },
+          "fr_adjacent": {
+            "rows": 6,
+            "sources": 3
+          },
+          "fr_double_question": {
+            "rows": 4,
+            "sources": 2
+          },
+          "fr_extra_question": {
+            "rows": 4,
+            "sources": 2
+          }
+        },
+        "no_negative_cue_left": 2,
+        "one_number_changed": 0,
+        "rows": 1514,
+        "unchanged": 342,
+        "unchanged_200_plus": 0,
+        "unique_inputs": 1513,
+        "unique_src_in_train": 0,
+        "unknown_source_markers": 0,
+        "unknown_source_rows": 0,
+        "unknown_target_rows": 0,
+        "words_200_plus": 0
+      }
+    },
+    "fleurs": {
+      "de_de": {
+        "labels": {
+          "MALE": 862
+        },
+        "prompts": 347,
+        "rows": 862,
+        "sample": {
+          "MALE": 160
+        }
+      },
+      "en_us": {
+        "labels": {
+          "FEMALE": 412,
+          "MALE": 235
+        },
+        "prompts": 350,
+        "rows": 647,
+        "sample": {
+          "FEMALE": 80,
+          "MALE": 80
+        }
+      },
+      "fr_fr": {
+        "labels": {
+          "FEMALE": 175,
+          "MALE": 501
+        },
+        "prompts": 332,
+        "rows": 676,
+        "sample": {
+          "FEMALE": 80,
+          "MALE": 80
+        }
+      },
+      "nl_nl": {
+        "labels": {
+          "MALE": 364
+        },
+        "prompts": 251,
+        "rows": 364,
+        "sample": {
+          "MALE": 160
+        }
+      }
+    },
+    "fluid": {
+      "all_extra_digit_runs_in_context": 130,
+      "digit_run_absent_from_asr": 1075,
+      "distinct_asr": 6983,
+      "documents": 2718,
+      "edge_newline": 463,
+      "empty_input": 2,
+      "empty_target": 121,
+      "leading_whitespace": 344,
+      "multiple_lexical_targets_in_context": 2,
+      "multiple_lexical_targets_in_same_document_context": 1,
+      "multiple_target_inputs": 11,
+      "multiple_target_rows": 25,
+      "nonempty_target_with_context": 4996,
+      "one_number_changed": 4,
+      "outer_whitespace": 1563,
+      "outer_whitespace_without_context": 346,
+      "rows": 7161,
+      "trailing_whitespace": 1304,
+      "unknown_source_markers": 0,
+      "unknown_source_rows": 0,
+      "unknown_target_rows": 0
+    },
+    "gensec": {
+      "recognition": {
+        "all_five_and_reference_shared": 38,
+        "first_and_reference_shared": 163,
+        "first_errors": 19511,
+        "oracle_errors": 14325,
+        "oracle_improves": 3627,
+        "placeholder_test": 1320,
+        "placeholder_train": 1320,
+        "scored": 14463,
+        "shared_five_with_5plus_reference": 15,
+        "shared_placeholder_groups": 1310,
+        "shared_placeholder_rows": 1320,
+        "test_input1_null": 6879,
+        "train_input1_null": 1320,
+        "words": 240047
+      },
+      "test": {
+        "exact_input_in_train": 2032,
+        "exact_pair_in_train": 1483,
+        "lexical_target_5plus_in_train": 1439,
+        "lexical_target_in_train": 1545,
+        "rows": 15783,
+        "unchanged": 7290,
+        "unchanged_200_plus": 0,
+        "unique_inputs": 14407,
+        "words_200_plus": 0
+      },
+      "train": {
+        "conflicting_inputs": 292,
+        "empty_target": 0,
+        "input_300_plus": 0,
+        "rows": 240924,
+        "same_lexical_content": 116046,
+        "unchanged": 114655,
+        "unchanged_200_plus": 0,
+        "unchanged_trimmed": 114689,
+        "unique_inputs": 233443,
+        "unique_pairs": 233880,
+        "words_200_plus": 9
+      }
+    },
+    "handy": {
+      "test": {
+        "choice_positions": {
+          "all": {
+            "comparisons": 494,
+            "first": 26,
+            "last": 468,
+            "other": 0
+          },
+          "city": {
+            "comparisons": 94,
+            "first": 5,
+            "last": 89,
+            "other": 0
+          },
+          "day": {
+            "comparisons": 140,
+            "first": 7,
+            "last": 133,
+            "other": 0
+          },
+          "month": {
+            "comparisons": 84,
+            "first": 4,
+            "last": 80,
+            "other": 0
+          },
+          "person": {
+            "comparisons": 176,
+            "first": 10,
+            "last": 166,
+            "other": 0
+          },
+          "rows": 489
+        },
+        "exact_input_in_train": 0,
+        "exact_pair_in_train": 0,
+        "lexical_target_5plus_in_train": 1104,
+        "lexical_target_in_train": 1151,
+        "one_number_changed": 0,
+        "possible_missing_point": 2,
+        "question_to_period": 0,
+        "rows": 2152,
+        "unchanged": 12,
+        "unchanged_200_plus": 0,
+        "unique_inputs": 2152,
+        "unknown_source_markers": 0,
+        "unknown_source_rows": 0,
+        "unknown_target_rows": 0,
+        "words_200_plus": 0
+      },
+      "train": {
+        "choice_positions": {
+          "all": {
+            "comparisons": 17154,
+            "first": 385,
+            "last": 16768,
+            "other": 1
+          },
+          "city": {
+            "comparisons": 2802,
+            "first": 55,
+            "last": 2747,
+            "other": 0
+          },
+          "day": {
+            "comparisons": 5577,
+            "first": 128,
+            "last": 5449,
+            "other": 0
+          },
+          "month": {
+            "comparisons": 2888,
+            "first": 76,
+            "last": 2812,
+            "other": 0
+          },
+          "person": {
+            "comparisons": 5887,
+            "first": 126,
+            "last": 5760,
+            "other": 1
+          },
+          "rows": 16845
+        },
+        "conflicting_inputs": 0,
+        "empty_target": 0,
+        "in_fleet_test": 2,
+        "input_300_plus": 0,
+        "normalized_in_fleet_test": 12,
+        "one_number_changed": 1,
+        "possible_missing_point": 88,
+        "question_to_period": 65,
+        "rows": 89996,
+        "same_lexical_content": 7117,
+        "unchanged": 1265,
+        "unchanged_200_plus": 0,
+        "unchanged_trimmed": 1265,
+        "unique_inputs": 89996,
+        "unique_pairs": 89996,
+        "unknown_source_markers": 0,
+        "unknown_source_rows": 0,
+        "unknown_target_rows": 0,
+        "words_200_plus": 0
+      }
+    },
+    "hypost": {
+      "recognition": {
+        "all_five_and_reference_shared": 360,
+        "first_and_reference_shared": 860,
+        "first_errors": 28591,
+        "oracle_errors": 24475,
+        "oracle_improves": 2867,
+        "scored": 11266,
+        "shared_five_with_5plus_reference": 4,
+        "words": 208530
+      },
+      "test": {
+        "exact_input_in_train": 1198,
+        "exact_pair_in_train": 733,
+        "lexical_target_5plus_in_train": 42,
+        "lexical_target_in_train": 1092,
+        "rows": 11266,
+        "unchanged": 18,
+        "unchanged_200_plus": 0,
+        "unique_inputs": 10607,
+        "words_200_plus": 0
+      },
+      "train": {
+        "conflicting_inputs": 1664,
+        "empty_target": 0,
+        "input_300_plus": 0,
+        "rows": 155189,
+        "same_lexical_content": 28641,
+        "unchanged": 1085,
+        "unchanged_200_plus": 0,
+        "unchanged_trimmed": 1085,
+        "unique_inputs": 145174,
+        "unique_pairs": 149174,
+        "words_200_plus": 0
+      }
+    },
+    "screen": {
+      "dict": {
+        "family": 0,
+        "flagged": 40,
+        "shared_span": 3,
+        "short_only": 37
+      },
+      "duct": {
+        "family": 0,
+        "flagged": 4226,
+        "shared_span": 4225,
+        "short_only": 0
+      },
+      "fleet": {
+        "family": 0,
+        "flagged": 107,
+        "shared_span": 93,
+        "short_only": 5
+      },
+      "gensec": {
+        "family": 0,
+        "flagged": 2724,
+        "shared_span": 1064,
+        "short_only": 989
+      },
+      "handy": {
+        "family": 0,
+        "flagged": 13495,
+        "shared_span": 6907,
+        "short_only": 483
+      },
+      "hypost": {
+        "family": 0,
+        "flagged": 8063,
+        "shared_span": 84,
+        "short_only": 7843
+      },
+      "sotto": {
+        "family": 0,
+        "flagged": 18898,
+        "shared_span": 5216,
+        "short_only": 172
+      }
+    },
+    "sotto": {
+      "train": {
+        "conflicting_inputs": 2,
+        "empty_target": 0,
+        "input_300_plus": 1050,
+        "jsonl_only": 0,
+        "jsonl_rows": 131491,
+        "one_number_changed": 0,
+        "parquet_only": 4012,
+        "possible_missing_point": 42,
+        "rows": 135503,
+        "same_lexical_content": 19836,
+        "unchanged": 0,
+        "unchanged_200_plus": 0,
+        "unchanged_trimmed": 0,
+        "unique_inputs": 110425,
+        "unique_pairs": 110427,
+        "unknown_source_markers": 0,
+        "unknown_source_rows": 0,
+        "unknown_target_rows": 0,
+        "words_200_plus": 3013
+      },
+      "validation": {
+        "exact_input_in_train": 1495,
+        "exact_pair_in_train": 1495,
+        "jsonl_only": 0,
+        "jsonl_rows": 6921,
+        "lexical_target_5plus_in_train": 1099,
+        "lexical_target_in_train": 1563,
+        "one_number_changed": 0,
+        "parquet_only": 0,
+        "possible_missing_point": 1,
+        "rows": 6921,
+        "unchanged": 0,
+        "unchanged_200_plus": 0,
+        "unique_inputs": 6171,
+        "unknown_source_markers": 0,
+        "unknown_source_rows": 0,
+        "unknown_target_rows": 0,
+        "words_200_plus": 47
+      }
+    },
+    "vesper": {
+      "clean_field": 4996,
+      "equal_scores": 4679,
+      "error": 231,
+      "exact": 4789,
+      "lexical_equal": 4996,
+      "missing_reference": 1674,
+      "nonempty": 4483,
+      "paired": 4679,
+      "paired_fleurs_stems": 83,
+      "parakeet_v3_exact": 34,
+      "parakeet_v3_with_clean": 34,
+      "rows": 16602,
+      "sample_ids": 1516,
+      "sample_stems": 1333
+    }
+  }
+}

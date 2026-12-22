@@ -49,6 +49,18 @@ We scored the text Zeg would insert after its safeguards. Each version saw the s
 
 In seven of eight additional paired scripts, asking to keep a sentence produced the same draft as asking to drop it. Inspect commitments, names and conditions before using the text. If a sentence should stay, say it once and continue. Hover over the result and right-click **Copy transcription** to recover the original.
 
+## Evaluation data
+
+[Inspect 35 examples](https://stephansturges.github.io/Zeg/#edits) · [User guide](../../Documentation/SMART_MODE.md) · [Adapter](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA) · [Training](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Training) · [Evaluation](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval)
+
+The three supervised stages used 9,830,400 rows, including replays. The training release includes 57,408 additional prompts from two reinforcement experiments. 0.1.3 continues D with supervised targets. We kept policy weights on separate experimental branches.
+
+The [12,035 cases](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/viewer/cases/test) and [43,577 recorded outputs](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/viewer/predictions/test) include draft text, completed edits, warnings and withholds. The [scorer](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/blob/main/score.py) uses the Python standard library. See [all 18 panels](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/blob/main/metrics/Tables.md) and the breakdowns by [language](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/blob/main/metrics/languages.csv), [task](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/blob/main/metrics/task.csv) and [length](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/blob/main/metrics/length.csv).
+
+No normalized evaluation input exactly matched a supervised input in C, D or E. [Twenty targets did match](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/blob/main/metrics/training-overlap.csv). We also report [scores excluding those cases](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/blob/main/metrics/unseen-target.csv). The public suite includes templates used during development. Use fresh scenarios for a blind comparison.
+
+Our [Public dataset notes and reproducible audit](../../Documentation/DATASET_NOTES.md) cover held-out overlap, conflicting references and which tasks each source measures.
+
 ## Performance work
 
 **Pull requests welcome.** Our tuning and local timing work used a 16 GB M1 MacBook Air. Faster paths for other Apple silicon Macs would be especially useful.

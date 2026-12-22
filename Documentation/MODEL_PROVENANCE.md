@@ -1,5 +1,7 @@
 # Model provenance and attribution
 
+For the separate research into evaluation and future training data, see the [Public dataset notes and reproducible audit](DATASET_NOTES.md).
+
 ## QVAC TranscribePsy2 speech recognition
 
 Zeg builds its own Core ML graphs from two NeMo checkpoints published by
@@ -123,7 +125,7 @@ chunks. The cleanup weights are unchanged.
 
 ## Zeg Smart Mode LoRA for S1-mini by Superwhisper
 
-[Model card and adapter](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA/tree/181db5031bb80eebe6e645f1712965757a50adb3) · [Manifest](../Models/SmartMode.json) · [Inference](../Research/SmartMode/README.md)
+[Visual model guide](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA) · [Release adapter](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA/tree/181db5031bb80eebe6e645f1712965757a50adb3) · [Training corpus](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Training/tree/80fcf2abfd4b16a05d6dcbf3b11bf57a025fa534) · [Evaluation](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/tree/0fc3fb12b9efc301b6168337d28048c7710e9db7) · [Manifest](../Models/SmartMode.json) · [Inference](../Research/SmartMode/README.md)
 
 Zeg 0.1.3 uses the E editor. Starting with the 0.1.2 adapter, we
 continued supervised training through three stages, keeping rank 16
