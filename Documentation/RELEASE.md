@@ -1,13 +1,13 @@
 # Distribution
 
-Zeg 0.1.2 (build 24) is a local Apple silicon build. The app and disk image
+Zeg 0.1.3 (build 25) is a local Apple silicon build. The app and disk image
 are signed with Developer ID and notarized by Apple. The published hashes
 and [verification guide](VERIFY_RELEASE.md) refer to those exact files.
 [Building Zeg](BUILDING.md) covers the toolchain and model preparation.
 
-## Signing build 24 locally
+## Signing build 25 locally
 
-Build 24 uses a local Developer ID Application identity for both the app
+Build 25 uses a local Developer ID Application identity for both the app
 and the disk image. Finish [the model and Metal build](BUILDING.md) first.
 Use a Mac with a local Developer ID Application private key and a Keychain
 profile for `notarytool`. Set `MACOS_SIGNING_IDENTITY` to the signing
@@ -16,9 +16,9 @@ identity's hash, `APPLE_TEAM_ID` to the corresponding team ID and
 the nested editor before the main app. Run from a clean checkout.
 
 ```sh
-out="$PWD/.build/distribution/0.1.2"
+out="$PWD/.build/distribution/0.1.3"
 mkdir -p "$out/disk"
-./scripts/build-app-bundle.sh --version 0.1.2 --build 24 --output "$out/disk/Zeg.app"
+./scripts/build-app-bundle.sh --version 0.1.3 --build 25 --output "$out/disk/Zeg.app"
 ./scripts/sign-release.sh "$out/disk/Zeg.app"
 ditto -c -k --keepParent --sequesterRsrc "$out/disk/Zeg.app" "$out/Zeg.zip"
 ./scripts/notarize-release.sh "$out/Zeg.zip" "$out/disk/Zeg.app"
@@ -38,7 +38,7 @@ use an App Store Connect key supplied via `ASC_KEY_ID`, `ASC_PRIVATE_KEY_PATH`
 and, for team keys only, `ASC_ISSUER_ID`. Keep credentials outside the repository.
 
 ```sh
-dmg="$out/Zeg-0.1.2-arm64.dmg"
+dmg="$out/Zeg-0.1.3-arm64.dmg"
 uvx --from dmgbuild==1.6.7 --with ds-store==1.3.4 --with mac-alias==2.2.4 \
   dmgbuild -s Documentation/Distribution/preview-dmg.py \
   -D app="$out/disk/Zeg.app" Zeg "$dmg"
@@ -102,7 +102,7 @@ in `assets`, run the following from the tagged checkout.
 
 ```sh
 repo=stephansturges/Zeg
-tag=v0.1.2
+tag=v0.1.3
 gh api "repos/$repo/releases/$release_id" > "$out/draft.json"
 python3 scripts/attest-release.py prepare "$out/draft.json" "$assets" > "$out/dispatch.json"
 gh workflow run attest.yml --repo "$repo" --ref "$tag" --json < "$out/dispatch.json"

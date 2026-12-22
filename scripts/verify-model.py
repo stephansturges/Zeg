@@ -41,7 +41,7 @@ APPROVED_MODELS = {
         "allowedTopLevel": {"s1-mini-q4_k_m.gguf"},
     },
     "MirilAI/Zeg-Smart-Mode-S1-mini-LoRA": {
-        "revision": "8305cf43ebb55efaa87eeae54f0a26ed2a51266b",
+        "revision": "181db5031bb80eebe6e645f1712965757a50adb3",
         "bundleRoot": "SmartMode",
         "allowedTopLevel": {"SmartEditor.gguf"},
     },

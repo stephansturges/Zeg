@@ -1,5 +1,7 @@
 # How fast is Zeg?
 
+The most recent timing run used **Zeg 0.1.2, build 24**. Build 25 keeps the same speech and Quick cleanup paths and changes the Smart editor. The Smart figures below apply to the earlier editor.
+
 On an M1 MacBook Air, the median wait after stopping was **159 ms with Compact** and **183 ms with Multilingual** for Quick cleanup. The same recording took **240 ms** and **246 ms** respectively with Smart Mode. Longer rewrites take longer. These figures describe one recording on one Mac.
 
 ## Build 24

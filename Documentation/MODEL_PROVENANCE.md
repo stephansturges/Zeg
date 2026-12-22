@@ -123,17 +123,27 @@ chunks. The cleanup weights are unchanged.
 
 ## Zeg Smart Mode LoRA for S1-mini by Superwhisper
 
-[Model card and adapter](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA/tree/8305cf43ebb55efaa87eeae54f0a26ed2a51266b) · [Manifest](../Models/SmartMode.json) · [Inference](../Research/SmartMode/README.md)
+[Model card and adapter](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA/tree/181db5031bb80eebe6e645f1712965757a50adb3) · [Manifest](../Models/SmartMode.json) · [Inference](../Research/SmartMode/README.md)
 
-Zeg 0.1.2 continues the rank-16, alpha-32 adapter used in 0.1.1.
-The original fit used 168,960 synthetic dictations. We trained this
-update on 184,320 additional synthetic dictations in 25 languages,
-including spoken corrections, asides and simulated recognition errors.
-Training used the same instruction in every language and frozen tensors
-reconstructed from the deployed Q4_K_M base. The selected adapter
-is `SmartEditor.gguf` at revision `8305cf43ebb55efaa87eeae54f0a26ed2a51266b`.
+Zeg 0.1.3 uses the E editor. Starting with the 0.1.2 adapter, we
+continued supervised training through three stages, keeping rank 16
+and alpha 32. The final stage trained on 230,400 messages in 25 languages.
+Of those, 153,600 were new and 76,800 revisited earlier material.
+We used the same instruction in every language and frozen tensors
+reconstructed from the deployed Q4_K_M base. The last fit used
+2,400 updates of 96 messages each. The editor runs locally with no
+user audio or dictation collected for training.
+
+The data included a reviewed subset of Abhishek Barali’s Dictation
+Cleanup Dataset and synthetic companion examples. Source, license and
+modifications are listed in [the notices](../THIRD_PARTY_NOTICES.md).
+The final dataset manifest SHA-256 was
+`a72b8425e3347bd6319031c5b2b430303f2d6bb8aa36ec9be290544557d19c85`.
+
+The selected adapter
+is `SmartEditor.gguf` at revision `181db5031bb80eebe6e645f1712965757a50adb3`.
 It is 20,212,032 bytes with SHA-256
-`655a20111531fb06f46c18d2da6e46a444771517b0aba35bf0e0d4229edf2423`. The build verifies it independently
+`fe88dfb1e3b1b4b399ed0eb56a6b0bb86dc412c7d55c1d09acfca99a2f567db8`. The build verifies it independently
 and packages it alongside the unchanged S1-mini by Superwhisper file.
 
 The [complete upstream license](../LICENSES/S1-mini-LICENSE.txt) includes

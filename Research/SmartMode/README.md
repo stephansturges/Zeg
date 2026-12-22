@@ -1,8 +1,12 @@
 # Smart Mode
 
-[Build Zeg](../../Documentation/BUILDING.md) · [Try it](../../Documentation/USING.md#smart-mode) · [Adapter and prompt](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA/tree/8305cf43ebb55efaa87eeae54f0a26ed2a51266b)
+[Build Zeg](../../Documentation/BUILDING.md) · [Try it](../../Documentation/USING.md#smart-mode) · [Adapter and prompt](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA/tree/181db5031bb80eebe6e645f1712965757a50adb3)
 
 Smart Mode rewrites and inserts your dictation when you stop. Say “I'll be there at six. Scratch the last sentence. I might arrive early.” A good draft removes the promise about six o’clock and keeps “might”. Right-click **Copy transcription** for the original. An editor can remove a real detail along with the false start.
+
+## Where the model came from
+
+Superwhisper fine-tuned [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B) to create [S1-mini](https://huggingface.co/superwhisper/s1-mini). We froze the parameters reconstructed from [S1-mini Q4_K_M](../../Models/s1-mini-gguf.json) and trained a separate LoRA for Smart Mode. Quick cleanup never applies that adapter. [Examples and training results](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA).
 
 ## How it works
 
@@ -10,6 +14,23 @@ Smart Mode rewrites and inserts your dictation when you stop. Say “I'll be the
 2. [SmartMessage.swift](../../Sources/ZegCore/SmartMessage.swift) uses the same ChatML instruction used for fine-tuning, in every language. Only the fixed prefix and suffix are tokenized with control markers enabled. The transcript is literal text.
 3. [SharedEditorClient.swift](../../Sources/ZegApp/SharedEditorClient.swift) sends one request over a private pipe to a [local helper](../../Sources/ZegSmart/main.swift) with network access disabled. Quick and Smart use one loaded Q4_K_M base from **S1-mini by Superwhisper**. Each has its own decoder context. Only the [Smart decoder](AdapterWorker.cpp) applies the [Zeg LoRA](../../Models/SmartMode.json) at scale 1.0. The helper keeps the fixed instructions ready between requests and discards the previous dictation from the active context.
 4. The worker proposes spans from the input, checks the proposals against greedy predictions and streams only accepted tokens. The app validates the finished text in [SmartIntegrity.swift](../../Sources/ZegApp/SmartIntegrity.swift). Completed drafts insert automatically, including those with warnings. Hard failures leave the original available to copy. The checks can miss changes in meaning.
+
+## What changed in 0.1.3
+
+We trained Smart Mode to distinguish similar requests with different answers. “Scratch that last part” and “actually, keep it” can share nearly all their words. A useful editor has to follow both instructions.
+
+The final supervised round used 115,200 pairs across 25 languages. Of the 230,400 messages, 153,600 were new, 22,824 were at least 200 words long and 2,755 reached 500 words. The data combined synthetic dictations with a [reviewed public subset](../../Documentation/MODEL_PROVENANCE.md). We used no Zeg user recordings or transcripts. The released adapter is editor E after 2,400 updates in this round. The prompt, local inference code, speech models and Quick cleanup stayed the same.
+
+| Synthetic comparison | 0.1.2 | 0.1.3 |
+| --- | ---: | ---: |
+| Mixed challenge | 1,905/4,896 | 3,555/4,896 |
+| Both instructions right in the same challenge pair | 556/2,448 | 1,490/2,448 |
+| New difficult messages | 38/324 | 68/324 |
+| Everyday examples | 378/400 | 390/400 |
+
+We ran one request at a time per worker on NVIDIA GPUs and scored the result after the portable Zeg checks. A match required the reference words and structure, with some allowances for case and punctuation. Withheld drafts counted as misses. The first two rows score the same inputs. We used that challenge during development, templates repeat and the checks can reject valid paraphrases. These figures measure specific editing tasks. Results on new speech and on a Mac can differ.
+
+**Where to be careful.** In 816 three-option examples, 0.1.3 silently returned a withdrawn option and omitted the requested one 115 times, up from 31 with 0.1.2. In 94 of those 115 failures, the last option was the intended choice. A check for missing numbers can also withhold a valid correction. Review choices, amounts and negations. Hover over the result, right-click **Copy transcription** and choose **Copy original** to recover the transcript.
 
 ## What changed in 0.1.2
 

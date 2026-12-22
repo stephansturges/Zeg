@@ -5,7 +5,7 @@
 | [TranscribePsy2-250M-EU-sub](TranscribePsy2-250M-EU-sub.json) | `c3f5ba66eac916473f9ca74b22cacfc292382200` | 267,192,817 |
 | [TranscribePsy2-0.6B](TranscribePsy2-0.6B.json) | `262713ce81f8284619a16847a53c98554b07ee4c` | 632,139,682 |
 | [S1-mini by Superwhisper](s1-mini-gguf.json) | `8eab4779866f477ae6e7f237ca45fc2c65153f50` | 484,219,808 |
-| [Zeg Smart Mode adapter](SmartMode.json) | [`8305cf43ebb55efaa87eeae54f0a26ed2a51266b`](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA/tree/8305cf43ebb55efaa87eeae54f0a26ed2a51266b) | 20,212,032 |
+| [Zeg Smart Mode adapter](SmartMode.json) | [`181db5031bb80eebe6e645f1712965757a50adb3`](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA/tree/181db5031bb80eebe6e645f1712965757a50adb3) | 20,212,032 |
 
 The two speech manifests pin the original archive and every exported
 file. The build reads the verified config and tensor weights, converts

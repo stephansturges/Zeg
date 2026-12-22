@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.3 · 22 December 2026
+
+[Download build 25 for Apple silicon](https://github.com/stephansturges/Zeg/releases/tag/v0.1.3).
+
+- Smart Mode has a [new local editor](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA/tree/181db5031bb80eebe6e645f1712965757a50adb3). Its final training round used 230,400 messages in 25 languages, including long dictations and pairs of instructions that change which part to keep.
+- It matched more reference edits in our [synthetic comparison](Research/SmartMode/README.md#what-changed-in-013). It also kept the wrong choice more often when given three options. Check alternatives and quantities before sending. Right-click **Copy transcription** to recover the original.
+- Both speech models, Quick cleanup, the Fn controls and offline operation are unchanged.
+
 ## 0.1.2 · 19 December 2026
 
 [Download build 24 for Apple silicon](https://github.com/stephansturges/Zeg/releases/tag/v0.1.2).

@@ -1,14 +1,14 @@
 [![Zeg — You talk. Zeg types. Offline dictation for Mac.](Brand/Zeg.png)](https://stephansturges.github.io/Zeg/)
 
 <p align="center">
-  <strong><a href="https://github.com/stephansturges/Zeg/releases/download/v0.1.2/Zeg-0.1.2-arm64.dmg">↓ Download Zeg for Mac (.dmg)</a></strong>
+  <strong><a href="https://github.com/stephansturges/Zeg/releases/download/v0.1.3/Zeg-0.1.3-arm64.dmg">↓ Download Zeg for Mac (.dmg)</a></strong>
   &nbsp; · &nbsp; <a href="#install-zeg">Install guide</a>
   &nbsp; · &nbsp; <a href="https://stephansturges.github.io/Zeg/">Interactive demo</a>
-  &nbsp; · &nbsp; <a href="https://github.com/stephansturges/Zeg/releases/tag/v0.1.2">Release &amp; checksums</a>
+  &nbsp; · &nbsp; <a href="https://github.com/stephansturges/Zeg/releases/tag/v0.1.3">Release &amp; checksums</a>
 </p>
 <p align="center">
   <strong>Free · Apple silicon · macOS 14+ · 1.29 GB</strong><br>
-  <sub>v0.1.2 · Build 24 · Signed with Developer ID and notarized by Apple.</sub>
+  <sub>v0.1.3 · Build 25 · Signed with Developer ID and notarized by Apple.</sub>
 </p>
 
 ## Yes, another dictation app.
@@ -29,14 +29,14 @@ There are roughly a thousand dictation apps for Mac. Three more launched while y
 
 ## Built to be faaaaaast.
 
-**Zeg 0.1.2 · Build 24.** We replayed an English picnic invitation 24 times. We’re still waiting for the croissants.
+**M1 replay · Build 24.** We replayed an English picnic invitation 24 times. We’re still waiting for the croissants.
 
-| Speech model | First live word with Quick | Stop → Quick cleanup | Stop → Smart Mode |
-| --- | ---: | ---: | ---: |
-| Compact · 8 languages | **282 ms** | **159 ms** | **240 ms** |
-| Multilingual · 25 languages | **309 ms** | **183 ms** | **246 ms** |
+| Speech model | First live word with Quick | Stop → Quick cleanup |
+| --- | ---: | ---: |
+| Compact · 8 languages | **282 ms** | **159 ms** |
+| Multilingual · 25 languages | **309 ms** | **183 ms** |
 
-These are medians on a 16 GB M1 MacBook Air with the models ready. We ran the same 8.9-second clip eight times per speech model with Quick cleanup and four with Smart Mode. The preview clock starts with the audio. The stop clock includes final speech recognition and editing. Both exclude model loading, microphone setup, drawing and pasting. [See the method and all 24 runs](Documentation/PERFORMANCE.md#build-24).
+These medians come from eight runs per speech model with Quick cleanup on a 16 GB M1 MacBook Air. We used the same 8.9-second clip with models ready. The stop clock includes final speech recognition and editing. Both timers exclude loading, microphone setup, drawing and pasting. Build 25 keeps this path unchanged. Smart Mode has a new editor and its timing depends on the rewrite. [See the method and all 24 runs](Documentation/PERFORMANCE.md#build-24).
 
 Zeg converts incoming audio as you talk. On longer recordings, it can recognize completed sections early and check them against the final audio before reusing them. Core ML can use the Neural Engine for speech. Metal accelerates the local editor. Your internet connection gets the day off.
 
@@ -50,13 +50,17 @@ Zeg converts incoming audio as you talk. On longer recordings, it can recognize 
 
 Quick cleanup can also remove common pauses and some repeated starts in French, German and Dutch. Other recognized languages can get paragraph breaks in long passages. In ordinary dictation, a session-leading `list` or session-leading `email` no longer switches formatting modes. Use Smart Mode for either format.
 
-**Smart Mode** reads the original transcript once, even when Quick cleanup is off. Both modes share one copy of S1-mini by Superwhisper. For 0.1.2 we fine-tuned the [20 MB Smart adapter](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA/tree/8305cf43ebb55efaa87eeae54f0a26ed2a51266b) on **184,320 more synthetic dictations in 25 languages**. Zero user recordings. Try slipping an aside into a sentence.
+**Smart Mode** reads the original transcript once, even when Quick cleanup is off. Both modes share one copy of [S1-mini by Superwhisper](https://huggingface.co/superwhisper/s1-mini), which Superwhisper fine-tuned from Qwen3-0.6B. Smart Mode adds our Zeg adapter to that frozen S1-mini model. For 0.1.3 we trained the [20 MB Smart adapter](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA) on **230,400 messages in 25 languages** in the final round alone. We used zero Zeg user dictations. Try changing your mind halfway through.
 
-> **You say** &nbsp; “The old pool, in parentheses, the one near the train station, close parentheses, will reopen next week.”
+> **You say** &nbsp; “I thought we could bring a picnic. Forget that. Let's make a list. One, pack the tent. Two, charge the torch. Three, find the map.”
 >
-> **Smart Mode types** &nbsp; “The old pool (the one near the train station) will reopen next week.”
+> **Smart Mode types**
+>
+> 1. Pack the tent
+> 2. Charge the torch
+> 3. Find the map
 
-The new editor got more lists and asides right in our [development comparison](Research/SmartMode/README.md#what-changed-in-012). It can also drop a sentence you asked to keep. Check names, numbers and commitments before sending. Right-click **Copy transcription** for the original. Multiline Smart text uses one automatic clipboard paste in terminals and supported browsers. **A shell can run pasted lines.**
+In a [synthetic comparison](Research/SmartMode/README.md#what-changed-in-013), the new editor matched 3,555 of 4,896 reference edits, up from 1,905. **It also picked a withdrawn option more often** when we gave it three alternatives. Check choices, names and numbers before sending. Right-click **Copy transcription** for the original. Multiline Smart text uses one automatic clipboard paste in terminals and supported browsers. **A shell can run pasted lines.**
 
 <p align="center">
   <a href="https://stephansturges.github.io/Zeg/#how"><img width="300" src="Site/assets/menu.png" alt="Zeg menu with Quick cleanup, Smart Mode and the preview slider."></a>
@@ -70,11 +74,11 @@ The new editor got more lists and asides right in our [development comparison](R
 
 ## Install Zeg
 
-1. **[Download the disk image](https://github.com/stephansturges/Zeg/releases/download/v0.1.2/Zeg-0.1.2-arm64.dmg)** for an Apple silicon Mac running macOS 14 or later. Zeg and its disk image are signed by Stephan Sturges and notarized by Apple.
-2. **Verify the file.** Run the command below in Terminal and compare the result with `SHA256SUMS` on the [release page](https://github.com/stephansturges/Zeg/releases/tag/v0.1.2). Stop if the checksums differ or macOS reports a problem with the signature. [More about verification](Documentation/VERIFY_RELEASE.md)
+1. **[Download the disk image](https://github.com/stephansturges/Zeg/releases/download/v0.1.3/Zeg-0.1.3-arm64.dmg)** for an Apple silicon Mac running macOS 14 or later. Zeg and its disk image are signed by Stephan Sturges and notarized by Apple.
+2. **Verify the file.** Run the command below in Terminal and compare the result with `SHA256SUMS` on the [release page](https://github.com/stephansturges/Zeg/releases/tag/v0.1.3). Stop if the checksums differ or macOS reports a problem with the signature. [More about verification](Documentation/VERIFY_RELEASE.md)
 
    ```sh
-   shasum -a 256 ~/Downloads/Zeg-0.1.2-arm64.dmg
+   shasum -a 256 ~/Downloads/Zeg-0.1.3-arm64.dmg
    ```
 
 3. **Open the DMG.** Quit any older Zeg first. Drag **Zeg** to **Applications**, eject the image and launch Zeg from Applications.
@@ -85,7 +89,7 @@ The new editor got more lists and asides right in our [development comparison](R
 
 ## Under the hood
 
-**Building it yourself?** The [build scripts](Documentation/BUILDING.md) fetch and verify the speech models, S1-mini by Superwhisper and the [Smart Mode fine-tune on Hugging Face](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA/tree/8305cf43ebb55efaa87eeae54f0a26ed2a51266b). No Hugging Face login or paid Apple account is needed for a local build. The model files stay on your Mac at runtime.
+**Building it yourself?** The [build scripts](Documentation/BUILDING.md) fetch and verify the speech models, S1-mini by Superwhisper and the [Smart Mode fine-tune on Hugging Face](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA/tree/181db5031bb80eebe6e645f1712965757a50adb3). No Hugging Face login or paid Apple account is needed for a local build. The model files stay on your Mac at runtime.
 
 **Got a different Mac?** We tuned and measured Zeg on a 16 GB M1 MacBook Air. Pull requests are welcome for [Smart Mode Metal kernels](Research/SmartMode/README.md#performance-work) and acceleration across other Apple silicon chips. Bring a before-and-after run on your hardware. We care about what happens to the words as much as the stopwatch.
 
