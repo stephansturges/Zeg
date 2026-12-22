@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="510" height="399" viewBox="0 0 510 399"><defs>
+<linearGradient id="orange" x2="0.8" y2="1"><stop stop-color="#ff9953"/><stop offset="1" stop-color="#e44106"/></linearGradient>
+<linearGradient id="cream" x2="0.8" y2="1"><stop stop-color="#fffdf7"/><stop offset="1" stop-color="#bfb9a9"/></linearGradient>
+<radialGradient id="tea"><stop stop-color="#e98116"/><stop offset="0.78" stop-color="#b34b09"/><stop offset="1" stop-color="#612307"/></radialGradient></defs>
+<g transform="translate(351 133) rotate(-17) scale(1.05)">
+<ellipse cx="9" cy="12" rx="116" ry="113" fill="#060605" opacity=".14"/>
+<circle r="113" fill="url(#cream)"/><circle r="100" fill="none" stroke="#171712" stroke-opacity=".20" stroke-width="1.5"/>
+<circle cy="3" r="79" fill="#251205" opacity=".63"/>
+<rect x="47" y="-13" width="57" height="27" rx="13" fill="#22140833" transform="translate(1 5)"/>
+<rect x="47" y="-15" width="57" height="29" rx="14" fill="#f3f0e2"/>
+<rect x="64" y="-7" width="31" height="13" rx="6" fill="#28150e99"/>
+<circle r="74" fill="#ede6db"/><circle r="70" fill="#fffdf3"/><circle r="63" fill="url(#tea)"/>
+<path d="M-50 -19A54 54 0 0 1 -11 -52" fill="none" stroke="#ffdfad" stroke-opacity=".58" stroke-width="5" stroke-linecap="round"/>
+<path d="M-32 19Q-10 42 -35 80T-11 125" stroke="#17171255" stroke-width="3" transform="translate(2 2)" fill="none"/>
+<path d="M-32 19Q-10 42 -35 80T-11 125" stroke="#f5ebd0" stroke-width="2.1" fill="none"/>
+<g transform="translate(-10,120) rotate(11.05)">
+<path d="M-25 -9h50l12 12v31h-74V3Z" fill="#100f0e55" transform="translate(2 5)"/>
+<path d="M-25 -9h50l12 12v31h-74V3Z" fill="#f9efcb"/>
+<circle cy="-2" r="2.5" fill="#191916"/>
+<text y="23" text-anchor="middle" fill="#191916" style="font:500 20px ui-monospace, monospace;letter-spacing:1px">LEON</text></g>
+<g transform="translate(16 12) rotate(12)"><ellipse cy="-11" ry="13" rx="6" fill="#fff4d8" transform="rotate(0)"/><ellipse cy="-11" ry="13" rx="6" fill="#fff4d8" transform="rotate(60)"/><ellipse cy="-11" ry="13" rx="6" fill="#fff4d8" transform="rotate(120)"/><ellipse cy="-11" ry="13" rx="6" fill="#fff4d8" transform="rotate(180)"/><ellipse cy="-11" ry="13" rx="6" fill="#fff4d8" transform="rotate(240)"/><ellipse cy="-11" ry="13" rx="6" fill="#fff4d8" transform="rotate(300)"/><circle r="5" fill="#ffc333"/></g><path d="M10 -6Q21 -43 -1 -43Q-16 -23 10 -6Z" fill="#afb757"/>
+</g><g transform="translate(137 214) rotate(21) scale(1.12)">
+<ellipse cx="9" cy="12" rx="116" ry="113" fill="#060605" opacity=".14"/>
+<circle r="113" fill="url(#orange)"/><circle r="100" fill="none" stroke="#171712" stroke-opacity=".20" stroke-width="1.5"/>
+<circle cy="3" r="79" fill="#251205" opacity=".63"/>
+<rect x="47" y="-13" width="57" height="27" rx="13" fill="#22140833" transform="translate(1 5)"/>
+<rect x="47" y="-15" width="57" height="29" rx="14" fill="#f3f0e2"/>
+<rect x="64" y="-7" width="31" height="13" rx="6" fill="#28150e99"/>
+<circle r="74" fill="#ede6db"/><circle r="70" fill="#fffdf3"/><circle r="63" fill="url(#tea)"/>
+<path d="M-50 -19A54 54 0 0 1 -11 -52" fill="none" stroke="#ffdfad" stroke-opacity=".58" stroke-width="5" stroke-linecap="round"/>
+<path d="M-32 19Q-10 42 -35 80T-11 125" stroke="#17171255" stroke-width="3" transform="translate(2 2)" fill="none"/>
+<path d="M-32 19Q-10 42 -35 80T-11 125" stroke="#f5ebd0" stroke-width="2.1" fill="none"/>
+<g transform="translate(-10,120) rotate(-13.65)">
+<path d="M-25 -9h50l12 12v31h-74V3Z" fill="#100f0e55" transform="translate(2 5)"/>
+<path d="M-25 -9h50l12 12v31h-74V3Z" fill="#ff7339"/>
+<circle cy="-2" r="2.5" fill="#191916"/>
+<text y="23" text-anchor="middle" fill="#191916" style="font:500 20px ui-monospace, monospace;letter-spacing:1px">MIRA</text></g>
+<g transform="translate(19 -12) rotate(-23)" stroke="#d88a36" fill="#f9da7a" stroke-width="2"><path d="M-17 -2 Q-15 -28 0 -19L14 -23Q32 -16 18 2Q10 10 -5 16Q-22 16 -17 -2Z"/><path d="M-5 20Q-2 2 17 4Q36 4 25 25Q13 38 3 35Q-8 32 -5 20Z"/></g>
+</g></svg>
