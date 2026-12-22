@@ -232,6 +232,8 @@ struct PendingInsertionPresentation: Identifiable, Equatable, Sendable {
             "The destination refused the text. Choose a text field, then retry, copy, or discard it. Copy before the bubble closes."
         case .insertionUncertain:
             "Zeg could not confirm whether the destination received the text. Check it before retrying to avoid a duplicate. Copy before the bubble closes."
+        case .continuedNote:
+            "The earlier text may already be in the field. Copy the full note and replace it manually."
         case .multilineClipboardDisabled:
             "The formatted text needs multiline paste, but clipboard compatibility is off. Copy it, insert it once with confirmation, or discard it. Copy before the bubble closes."
         case .blockedTerminal:
@@ -255,7 +257,7 @@ struct PendingInsertionPresentation: Identifiable, Equatable, Sendable {
             "This destination may run pasted lines as commands. Insert anyway? Zeg will remove trailing line breaks, but the destination may still execute earlier lines."
         case .multilineClipboardDisabled:
             "Insert this formatted text once using a temporary clipboard paste? Your clipboard-compatibility setting will remain off."
-        case .destinationChanged, .insertionFailed, .insertionUncertain:
+        case .destinationChanged, .insertionFailed, .insertionUncertain, .continuedNote:
             ""
         }
     }

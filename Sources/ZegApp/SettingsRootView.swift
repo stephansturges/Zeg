@@ -262,7 +262,7 @@ private struct CleanupSettingsView: View {
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    Text("Results vary by language. Zeg runs one local pass with S1-mini by Superwhisper and a 20 MB adapter. Check names and numbers after insertion. Right-click Copy transcription for the original.")
+                    Text("Results vary by language. Zeg runs one local pass with S1-mini by Superwhisper and a 20 MB adapter. Continue dictation runs it again on all your original words. Right-click Copy for the original.")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -350,7 +350,7 @@ private struct PrivacySettingsView: View {
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }
-                Text("Automatic fallback is off by default. Clipboard managers and Universal Clipboard can see temporary text before restoration. Copy transcription replaces the clipboard until you copy something else.")
+                Text("Automatic fallback is off by default. Clipboard managers and Universal Clipboard can see temporary text before restoration. Copy puts the full note on the clipboard until you copy something else.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

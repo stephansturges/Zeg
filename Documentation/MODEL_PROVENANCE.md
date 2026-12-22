@@ -127,7 +127,11 @@ chunks. The cleanup weights are unchanged.
 
 [Visual model guide](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA) · [Release adapter](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA/tree/181db5031bb80eebe6e645f1712965757a50adb3) · [Training corpus](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Training/tree/80fcf2abfd4b16a05d6dcbf3b11bf57a025fa534) · [Evaluation](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/tree/0fc3fb12b9efc301b6168337d28048c7710e9db7) · [Manifest](../Models/SmartMode.json) · [Inference](../Research/SmartMode/README.md)
 
-Zeg 0.1.3 uses the E editor. Starting with the 0.1.2 adapter, we
+Zeg 0.1.4 uses the same E editor, weights and prompt as 0.1.3. The change
+to quantity corrections runs in the app after the editor finishes. It adds
+no model pass, dependency or download.
+
+Starting with the 0.1.2 adapter, we
 continued supervised training through three stages, keeping rank 16
 and alpha 32. The final stage trained on 230,400 messages in 25 languages.
 Of those, 153,600 were new and 76,800 revisited earlier material.

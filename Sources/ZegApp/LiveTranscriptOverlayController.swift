@@ -61,10 +61,6 @@ private final class LiveTranscriptOverlayState {
         if case .draft = smartResult { return true }
         return false
     }
-    var copyTitle: String {
-        if case .originalOnly = smartResult { return "Copy original" }
-        return "Copy transcription"
-    }
     var session = 0
     var text = ""
     var status = ""
@@ -96,6 +92,7 @@ final class LiveTranscriptOverlayController: NSObject {
     var readLevel: @MainActor () async -> Float? = { nil }
     var onDismiss: (() -> Void)?
     var onStop: (() -> Void)?
+    var onContinue: (() -> Void)?
     var onCopy: ((_ original: Bool) -> Bool)?
     var onHover: ((Bool) -> Void)?
 
@@ -122,6 +119,10 @@ final class LiveTranscriptOverlayController: NSObject {
                 self.onStop?()
             },
             dismiss: { [weak self] in self?.onDismiss?() },
+            resume: { [weak self] in
+                guard let self, self.state.canCopy else { return }
+                self.onContinue?()
+            },
             copy: { [weak self] original in
                 guard let self, self.state.canCopy else { return }
                 self.state.copySucceeded = self.onCopy?(original)
@@ -148,6 +149,7 @@ final class LiveTranscriptOverlayController: NSObject {
     func update(_ content: DictationOverlay?, showsTranscript: Bool = true) {
         if case .starting = content { dismissSwitch() }
         let hadFooter = state.hasFooter
+        let hadResult = state.canCopy
         var preview: String?
         if showsTranscript, case .preview(let text) = content {
             let previous = state.usesTranscriptLine && state.isRecording ? state.text : nil
@@ -235,8 +237,11 @@ final class LiveTranscriptOverlayController: NSObject {
             state.canCopy = true
             state.issue = issue
             state.smartResult = smart
-            if issue == .insertionUncertain {
-                displayText = "Check before pasting"
+            if issue == .continuedNote {
+                displayText = "Copy full note"
+                state.statusDescription = "Check the field first. Copy replaces the clipboard with the full note, including earlier text."
+            } else if issue == .insertionUncertain {
+                displayText = "Check paste"
                 state.statusDescription = "Check the destination before pasting to avoid a duplicate."
             } else if issue == .destinationChanged {
                 displayText = "Check the field"
@@ -248,7 +253,7 @@ final class LiveTranscriptOverlayController: NSObject {
                 state.statusDescription = reason
             } else if case .draft(let warning?) = smart {
                 displayText = warning.localizedCaseInsensitiveContains("number") ? "Check numbers" : "Check wording"
-                state.statusDescription = warning + " Right-click Copy transcription for the original."
+                state.statusDescription = warning + " Right-click Copy for the original."
             } else {
                 displayText = ""
             }
@@ -276,7 +281,7 @@ final class LiveTranscriptOverlayController: NSObject {
         if !state.usesTranscriptLine { resetRows() }
         let resized = state.showsWords != showsTranscript
         state.showsWords = showsTranscript
-        if decision.reposition || resized {
+        if decision.reposition || resized || (!showsTranscript && hadResult != state.canCopy) {
             positionOnActiveScreen()
         } else if reset || state.hasFooter != hadFooter {
             resizePanel(animated: state.hasFooter)
@@ -430,7 +435,8 @@ final class LiveTranscriptOverlayController: NSObject {
         let size = state.showsWords
             ? LiveTranscriptOverlayPresentation.initialSize
             : LiveTranscriptOverlayPresentation.compactSize
-        let dimensions = CGSize(width: size.width, height: targetHeight)
+        let compactResult = !state.showsWords && state.canCopy
+        let dimensions = CGSize(width: compactResult ? 288 : size.width, height: targetHeight)
         let height = dimensions.height
         let width = min(dimensions.width, max(1, visibleFrame.width - 28))
         panel.setFrame(NSRect(
@@ -722,9 +728,11 @@ private struct LiveTranscriptOverlayView: View {
     let smart: () -> Void
     let stop: () -> Void
     let dismiss: () -> Void
+    let resume: () -> Void
     let copy: (Bool) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var hoveringCopy = false
+    @State private var hoveringContinue = false
 
     var body: some View {
         let session = state.session
@@ -790,17 +798,18 @@ private struct LiveTranscriptOverlayView: View {
     }
 
     private var footer: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 5) {
             if state.canCopy {
                 if !state.status.isEmpty, state.copySucceeded != true {
                     Image(systemName: "exclamationmark.circle")
                         .foregroundStyle(Color.zegRecording)
                         .accessibilityLabel(state.statusDescription ?? state.status)
                         .help(state.statusDescription ?? state.status)
-                    if state.hasFooter { status }
+                    if state.hasFooter { status.help(state.statusDescription ?? state.status) }
                 }
                 Spacer(minLength: 0)
                 ResultRing(timer: state.countdown, reduceMotion: reduceMotion)
+                continueButton
                 copyButton
             } else {
                 if state.hasFooter { Spacer(minLength: 0) }
@@ -827,22 +836,46 @@ private struct LiveTranscriptOverlayView: View {
             .accessibilityLabel(state.statusDescription ?? state.status)
     }
 
+    private var continueButton: some View {
+        let unavailable = state.smartResult != nil && !state.showsWords
+        return Button(action: resume) {
+            HStack(spacing: 4) {
+                Image(systemName: "waveform.badge.plus")
+                Text("Continue dictation")
+            }
+            .font(.system(size: 10.5, weight: .semibold))
+            .lineLimit(1)
+            .foregroundStyle(Color.zegRecording)
+            .frame(width: 125, height: 24)
+            .background(Color.zegRecording.opacity(hoveringContinue ? 0.26 : 0.13), in: Capsule())
+            .overlay(Capsule().strokeBorder(Color.zegRecording.opacity(0.44), lineWidth: 0.7))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .disabled(unavailable)
+        .onHover { hoveringContinue = $0 }
+        .accessibilityLabel("Continue dictation")
+        .help(unavailable ? "Turn on live words to continue in Smart Mode." :
+              state.smartResult != nil ? "Keep talking. Smart Mode will rewrite the full original dictation." :
+              "Keep talking and add to this note.")
+    }
+
     private var copyButton: some View {
         Button(action: { copy(false) }) {
             HStack(spacing: 4) {
                 Image(systemName: state.copySucceeded == true ? "checkmark" : "doc.on.doc")
                 Text(state.copySucceeded == true ? "Copied" :
-                        state.copySucceeded == false ? "Retry copy" : state.copyTitle)
+                        state.copySucceeded == false ? "Retry" : "Copy")
             }
             .font(.system(size: 10.5, weight: .semibold))
-            .frame(width: 138, height: 24)
+            .frame(width: 64, height: 24)
             .background(.white.opacity(hoveringCopy ? 0.24 : 0.13), in: Capsule())
             .overlay(Capsule().strokeBorder(.white.opacity(0.30), lineWidth: 0.7))
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .onHover { hoveringCopy = $0 }
-        .accessibilityLabel(state.copyTitle)
+        .accessibilityLabel(state.copySucceeded == true ? "Copied" : "Copy")
         .help(state.hasOriginal ? "Copy the rewrite. Right-click for the original." : "Copy the full text, including line breaks")
         .contextMenu {
             if state.hasOriginal {

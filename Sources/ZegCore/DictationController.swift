@@ -144,8 +144,47 @@ public final class DictationController {
     @ObservationIgnored private var speechWindowTask: Task<PreparedSpeech?, Never>?
     @ObservationIgnored private var pendingPreviewJoin: Task<Void, Never>?
     @ObservationIgnored private var livePreviewDismissTask: Task<Void, Never>?
-    @ObservationIgnored private var overlayTranscript: InsertableTranscript?
-    @ObservationIgnored private var smartOriginal: InsertableTranscript?
+    // Exactly one note, owned by the bubble. No audio, history or chain
+    // of previous results. Smart always starts from the original words.
+    private struct Note {
+        enum Delivery {
+            case unwritten
+            case inserted((any TextInserting)?)
+            case manual
+        }
+        let transcript: InsertableTranscript
+        let raw: String
+        let smart: SmartResultNotice?
+        let issue: PendingInsertionReason?
+        var delivery: Delivery
+
+        var destination: (any TextInserting)? {
+            if case .inserted(let target) = delivery { return target }
+            return nil
+        }
+
+        var maySendWholeNote: Bool {
+            if case .unwritten = delivery { return true }
+            return false
+        }
+
+        var previewTail: String {
+            transcript.text.suffix(600).split(whereSeparator: \.isWhitespace).suffix(36).joined(separator: " ")
+        }
+
+        func payload(for result: InsertableTranscript) -> InsertableTranscript? {
+            guard destination != nil, result.text.hasPrefix(transcript.text) else { return nil }
+            let suffix = result.text.dropFirst(transcript.text.count)
+            // A changed final word or digit is a revision, not an append.
+            guard let first = suffix.first, first.isWhitespace || first.isPunctuation else { return nil }
+            return InsertableTranscript(sessionID: result.sessionID, text: String(suffix),
+                                        origin: result.origin, format: result.format)
+        }
+    }
+
+    @ObservationIgnored private var resultNote: Note?
+    @ObservationIgnored private var continuingNote: Note?
+    private var overlayTranscript: InsertableTranscript? { resultNote?.transcript }
     @ObservationIgnored private var overlayIsHovered = false
     @ObservationIgnored private var microphoneStartTimeout: Task<Void, Never>?
     @ObservationIgnored private var modelMaintenanceTask: Task<Void, Never>?
@@ -362,9 +401,10 @@ public final class DictationController {
                     retainPreviewJoin(stopLiveTranscriptPreview())
                     overlay = .listening
                 }
-            } else if !settings.liveTranscriptOverlayEnabled, case .finished(_, let issue, let smart) = overlay {
-                // Hide words immediately without taking away manual recovery.
-                overlay = .finished(text: nil, issue: issue, smart: smart)
+            } else if case .finished = overlay, let note = resultNote {
+                // Changing visibility keeps the result, its mode and its existing deadline.
+                overlay = .finished(text: settings.liveTranscriptOverlayEnabled ? note.transcript.text : nil,
+                                    issue: note.issue, smart: note.smart)
             }
         }
     }
@@ -619,7 +659,16 @@ public final class DictationController {
         return acceptStart(waitForPriorStop: true)
     }
 
-    private func acceptStart(waitForPriorStop: Bool) -> Bool {
+    /// Only this explicit button can extend a note. Fn still starts fresh.
+    @discardableResult
+    public func requestContinuation() -> Bool {
+        guard currentSessionID == nil, case .finished = overlay, let note = resultNote,
+              note.smart == nil || (settings.liveTranscriptOverlayEnabled && onSmartRewrite != nil)
+        else { return false }
+        return acceptStart(waitForPriorStop: true, continuing: note)
+    }
+
+    private func acceptStart(waitForPriorStop: Bool, continuing note: Note? = nil) -> Bool {
         let backgroundPreparationInProgress = state == .preparing
             && currentSessionID == nil
             && enginePreparationTask != nil
@@ -628,11 +677,14 @@ public final class DictationController {
             || Self.isFailureState(state)
             || backgroundPreparationInProgress
             || concurrentFinalization else { return false }
-        guard pendingInsertions.entries.count + recoveryReservations.count
+        let replaced = note.flatMap { pendingInsertions.entry(for: $0.transcript.sessionID) }
+        guard pendingInsertions.entries.count + recoveryReservations.count - (replaced == nil ? 0 : 1)
                 < pendingInsertions.capacity else {
             transition(to: .failed(.recoveryRequired))
             return false
         }
+        if let replaced { removePendingInsertion(sessionID: replaced.id, dismissResult: false) }
+        continuingNote = note
         modelMaintenanceTask?.cancel()
         modelMaintenanceTask = nil
         cleanupIdleUnloadTask?.cancel()
@@ -651,13 +703,13 @@ public final class DictationController {
         let epoch = sessionEpoch
         let sessionID = DictationSessionID()
         currentSessionID = sessionID
-        recordingDestination = textInserter.capturingDestination()
+        recordingDestination = note?.destination ?? textInserter.capturingDestination()
         recoveryReservations.insert(sessionID)
         pathologicalPreviewCount = 0
         activityScope.beginAudioCritical()
         transition(to: .preparing)
         beginOverlay(.starting)
-        if smartModeByDefault { setSmartMode(true) }
+        if note.map({ $0.smart != nil }) ?? smartModeByDefault { setSmartMode(true) }
         microphoneStartTimeout?.cancel()
         microphoneStartTimeout = Task { [weak self] in
             do { try await Task.sleep(for: .seconds(10)) } catch { return }
@@ -684,7 +736,7 @@ public final class DictationController {
     }
 
     private func requestExpeditedStart(requiresHold: Bool = true) {
-        guard !smartModeRequested, deferredStartTask == nil else { return }
+        guard !smartModeRequested, continuingNote == nil, deferredStartTask == nil else { return }
         logger.info(.cleanupExpediteRequested)
         if let currentSessionID {
             cleanupCancellationTokens[currentSessionID]?.cancel()
@@ -749,7 +801,11 @@ public final class DictationController {
             let startedAt = ContinuousClock.now
             recordingStartedAt = Date()
             transition(to: .recording)
-            overlay = .listening
+            if let continuingNote, settings.liveTranscriptOverlayEnabled {
+                overlay = .preview(continuingNote.previewTail)
+            } else {
+                overlay = .listening
+            }
             Task { [weak self] in
                 let result = await preparation.result
                 guard let self, self.currentSessionID == sessionID, self.state == .recording else { return }
@@ -761,10 +817,12 @@ public final class DictationController {
                 case .failure(let error):
                     self.logger.error(.operationFailed, error: error)
                     self.enginePreparationTask = nil
+                    let previous = self.continuingNote
                     let cancellation = self.requestCancel()
                     let cancellationEpoch = self.sessionEpoch
                     await cancellation.value
                     guard self.sessionEpoch == cancellationEpoch else { return }
+                    if let previous { self.showResult(previous) }
                     self.transition(to: .failed(.modelUnavailable))
                 }
             }
@@ -981,7 +1039,8 @@ public final class DictationController {
                 transition(to: .idle)
             }
         } catch {
-            retainPendingTranscript(entry.transcript, reason: pendingReason(for: error))
+            let reason = entry.reason == .insertionUncertain ? entry.reason : pendingReason(for: error)
+            retainPendingTranscript(entry.transcript, reason: reason, raw: entry.raw, smart: entry.smart)
             handleCompletionError(error, for: sessionID)
         }
     }
@@ -1032,7 +1091,7 @@ public final class DictationController {
         } catch {
             let reason = (error as? TextInsertionError) == .insertionUncertain
                 ? PendingInsertionReason.insertionUncertain : entry.reason
-            retainPendingTranscript(entry.transcript, reason: reason)
+            retainPendingTranscript(entry.transcript, reason: reason, raw: entry.raw, smart: entry.smart)
             handleCompletionError(error, for: sessionID)
         }
     }
@@ -1045,6 +1104,7 @@ public final class DictationController {
     /// turn as the click. Only the microphone and task joins are asynchronous.
     @discardableResult
     public func requestCancel() -> Task<Void, Never> {
+        continuingNote = nil
         speechWindowTask?.cancel()
         speechWindowTask = nil
         if state == .preparing, currentSessionID != nil, let activationStartTask {
@@ -1118,12 +1178,14 @@ public final class DictationController {
 
     private func retainPendingTranscript(
         _ transcript: InsertableTranscript,
-        reason: PendingInsertionReason
+        reason: PendingInsertionReason,
+        raw: String, smart: SmartResultNotice?
     ) {
         let retained = pendingInsertions.retain(
             transcript,
             reason: reason,
-            lifetime: pendingTranscriptLifetimeSeconds
+            lifetime: pendingTranscriptLifetimeSeconds,
+            raw: raw, smart: smart
         )
         precondition(retained, "recovery reservation must prevent pending text loss")
         logger.info(.pendingInsertionRetained, sessionID: transcript.sessionID)
@@ -1132,8 +1194,8 @@ public final class DictationController {
         schedulePendingExpiry()
         // A failed manual retry or a late answer from an overlapping write
         // must never turn into a hidden menu-only transcript.
-        if overlay == nil, currentSessionID == nil {
-            showResult(transcript, issue: reason)
+        if overlay == nil, currentSessionID == nil, let entry = pendingInsertions.entry(for: transcript.sessionID) {
+            showPendingResult(entry)
         }
     }
 
@@ -1141,7 +1203,7 @@ public final class DictationController {
         if pendingInsertions.remove(sessionID: sessionID) != nil {
             if dismissResult, overlayTranscript?.sessionID == sessionID {
                 if let remaining = pendingInsertions.entries.last {
-                    showResult(remaining.transcript, issue: remaining.reason)
+                    showPendingResult(remaining)
                 } else {
                     clearOverlay()
                 }
@@ -1185,6 +1247,12 @@ public final class DictationController {
         }
     }
 
+    private static func join(_ prefix: String?, _ segment: String) -> String {
+        guard let prefix, let last = prefix.last, let first = segment.first else { return prefix ?? segment }
+        let separator = last.isWhitespace || first.isWhitespace || ".,!?;:…)]}".contains(first) ? "" : " "
+        return prefix + separator + segment
+    }
+
     private func transcribeAndInsert(
         _ audio: CapturedAudio,
         sessionID: DictationSessionID,
@@ -1197,8 +1265,10 @@ public final class DictationController {
                 updateOrdinaryCleanupResidency()
             }
         }
+        let previous = currentSessionID == sessionID ? continuingNote : nil
+        let maySendWholeNote = previous?.maySendWholeNote ?? true
         var smartNotice: SmartResultNotice?
-        var original: InsertableTranscript?
+        var rawText = ""
         var transcriptForRecovery: InsertableTranscript?
         do {
             let selectedLanguage = settings.language
@@ -1240,10 +1310,14 @@ public final class DictationController {
                 finishSessionReturningToIdle(sessionID: sessionID)
                 return
             }
-            let finalTranscript = FinalTranscript(sessionID: sessionID, text: transcript)
+            rawText = Self.join(previous?.raw, transcript)
+            let original = FinalTranscript(sessionID: sessionID, text: rawText)
+            // Quick Cleanup only edits the new speech. Smart Mode needs the
+            // full raw input, including earlier words it may have removed.
+            let finalTranscript = rewrite == nil ? FinalTranscript(sessionID: sessionID, text: transcript) : original
             let policy = CleanupPolicy()
             let enablement = cleanupEnablement
-            let insertableTranscript: InsertableTranscript
+            var insertableTranscript: InsertableTranscript
             let recognizedDirective: RecognizedDirective?
             if let rewrite {
                 guard currentSessionID == sessionID, overlay != nil, settings.liveTranscriptOverlayEnabled else {
@@ -1263,16 +1337,17 @@ public final class DictationController {
                 let raw = policy.passthrough(finalTranscript)
                 switch result {
                 case .originalOnly(let reason):
-                    presentResult(raw, issue: nil, smart: .originalOnly(reason))
+                    presentResult(raw, raw: rawText, smart: .originalOnly(reason),
+                                  delivery: maySendWholeNote ? .unwritten : .manual)
                     finishSessionReturningToIdle(sessionID: sessionID)
                     return
                 case .draft(let text, let warning):
                     guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-                        presentResult(raw, issue: nil, smart: .originalOnly("No rewrite was produced."))
+                        presentResult(raw, raw: rawText, smart: .originalOnly("No rewrite was produced."),
+                                      delivery: maySendWholeNote ? .unwritten : .manual)
                         finishSessionReturningToIdle(sessionID: sessionID)
                         return
                     }
-                    original = raw
                     smartNotice = .draft(warning: warning)
                     let list = text.range(of: #"(?m)^\s*(?:1[.)]|[-•])\s+.+\n\s*(?:2[.)]|[-•])\s+"#,
                                           options: .regularExpression) != nil
@@ -1339,9 +1414,15 @@ public final class DictationController {
                 insertableTranscript = policy.passthrough(finalTranscript)
                 recognizedDirective = nil
             }
+            if let previous, rewrite == nil, !insertableTranscript.text.isEmpty {
+                insertableTranscript = InsertableTranscript(
+                    sessionID: sessionID, text: Self.join(previous.transcript.text, insertableTranscript.text),
+                    origin: insertableTranscript.origin, format: insertableTranscript.format
+                )
+            }
             transcriptForRecovery = insertableTranscript
             if currentSessionID == sessionID {
-                onFinalSelection?(finalTranscript, insertableTranscript, recognizedDirective)
+                onFinalSelection?(original, insertableTranscript, recognizedDirective)
             }
             guard beginAutomaticInsertion(for: sessionID) else {
                 finishSessionReturningToIdle(sessionID: sessionID)
@@ -1352,19 +1433,38 @@ public final class DictationController {
                 finishSessionReturningToIdle(sessionID: sessionID)
                 return
             }
+            let payload: InsertableTranscript
+            if let previous, !maySendWholeNote {
+                // Never backspace over a user's edits or replay the original
+                // paste. A rewrite that revises earlier text is copy-only.
+                guard let suffix = previous.payload(for: insertableTranscript) else {
+                    if previous.destination != nil && previous.transcript.text == insertableTranscript.text {
+                        presentResult(insertableTranscript, raw: rawText, smart: smartNotice, delivery: previous.delivery)
+                    } else {
+                        presentResult(insertableTranscript, raw: rawText, smart: smartNotice,
+                                      issue: .continuedNote, delivery: .manual)
+                    }
+                    finishSessionReturningToIdle(sessionID: sessionID)
+                    return
+                }
+                payload = suffix
+            } else {
+                payload = insertableTranscript
+            }
             transition(to: .inserting, for: sessionID)
             if currentSessionID == sessionID, overlay != nil { overlay = .inserting }
             logger.info(.textInsertionStarted)
-            if rewrite != nil && destination.smartDestination.needsFormattedPaste(insertableTranscript.text) {
-                _ = try await destination.insertConfirmedMultiline(insertableTranscript)
+            if rewrite != nil && destination.smartDestination.needsFormattedPaste(payload.text) {
+                _ = try await destination.insertConfirmedMultiline(payload)
             } else {
                 _ = try await destination.insert(
-                    insertableTranscript,
+                    payload,
                     clipboardFallbackEnabled: settings.clipboardCompatibilityEnabled
                 )
             }
             removePendingInsertion(sessionID: sessionID)
-            presentResult(insertableTranscript, issue: nil, smart: smartNotice, original: original)
+            presentResult(insertableTranscript, raw: rawText, smart: smartNotice,
+                          delivery: .inserted(destination.destinationForContinuation()))
             finishSessionReturningToIdle(sessionID: sessionID)
         } catch is CancellationError {
             transcriptionTasks[sessionID] = nil
@@ -1373,13 +1473,20 @@ public final class DictationController {
         } catch {
             transcriptionTasks[sessionID] = nil
             if let transcriptForRecovery, overlay != nil || currentSessionID != sessionID {
+                if !maySendWholeNote {
+                    presentResult(transcriptForRecovery, raw: rawText, smart: smartNotice,
+                                  issue: .continuedNote, delivery: .manual)
+                    finishSessionReturningToIdle(sessionID: sessionID)
+                    return
+                }
                 let reason = pendingReason(for: error)
                 retainPendingTranscript(
                     transcriptForRecovery,
-                    reason: reason
+                    reason: reason, raw: rawText, smart: smartNotice
                 )
                 publishProgress(.formattedTextReady(reason), for: sessionID)
-                presentResult(transcriptForRecovery, issue: reason, smart: smartNotice, original: original)
+                presentResult(transcriptForRecovery, raw: rawText, smart: smartNotice, issue: reason,
+                              delivery: reason == .insertionUncertain ? .manual : .unwritten)
             } else {
                 recoveryReservations.remove(sessionID)
             }
@@ -1406,6 +1513,7 @@ public final class DictationController {
         pendingPreviewJoin = nil
         let epoch = sessionEpoch
 
+        let priorTail = continuingNote?.previewTail
         let session = LivePreviewSession(
             audioCapture: audioCapture,
             transcriptionEngine: transcriptionEngine,
@@ -1423,7 +1531,7 @@ public final class DictationController {
                       self.settings.liveTranscriptOverlayEnabled,
                       !text.isEmpty else { return }
                 self.logger.info(.livePreviewActorEntered)
-                self.overlay = .preview(text)
+                self.overlay = .preview(Self.join(priorTail, text))
                 self.logger.info(.livePreviewPublished)
             },
             circuitOpened: { [weak self] in
@@ -1468,8 +1576,7 @@ public final class DictationController {
     private func releaseResult() {
         livePreviewDismissTask?.cancel()
         livePreviewDismissTask = nil
-        overlayTranscript = nil
-        smartOriginal = nil
+        resultNote = nil
         overlayIsHovered = false
     }
 
@@ -1479,6 +1586,7 @@ public final class DictationController {
     }
 
     private func clearOverlay() {
+        continuingNote = nil
         let hadResult = overlayTranscript != nil
         releaseResult()
         // A second recording can replace the contents in place before a
@@ -1494,23 +1602,24 @@ public final class DictationController {
     }
 
     private func presentResult(
-        _ transcript: InsertableTranscript, issue: PendingInsertionReason?,
-        smart: SmartResultNotice? = nil, original: InsertableTranscript? = nil
+        _ transcript: InsertableTranscript, raw: String, smart: SmartResultNotice?,
+        issue: PendingInsertionReason? = nil, delivery: Note.Delivery
     ) {
         guard currentSessionID == transcript.sessionID, overlay != nil,
               !explicitlyCancelledSessions.contains(transcript.sessionID) else { return }
-        showResult(transcript, issue: issue, smart: smart, original: original)
+        showResult(Note(transcript: transcript, raw: raw, smart: smart, issue: issue, delivery: delivery))
     }
 
-    private func showResult(
-        _ transcript: InsertableTranscript, issue: PendingInsertionReason?,
-        smart: SmartResultNotice? = nil, original: InsertableTranscript? = nil
-    ) {
-        smartOriginal = original
-        overlayTranscript = transcript
+    private func showPendingResult(_ entry: PendingInsertionEntry) {
+        showResult(Note(transcript: entry.transcript, raw: entry.raw, smart: entry.smart, issue: entry.reason,
+                        delivery: entry.reason == .insertionUncertain ? .manual : .unwritten))
+    }
+
+    private func showResult(_ note: Note) {
+        resultNote = note
         overlay = .finished(
-            text: settings.liveTranscriptOverlayEnabled ? transcript.text : nil,
-            issue: issue, smart: smart
+            text: settings.liveTranscriptOverlayEnabled ? note.transcript.text : nil,
+            issue: note.issue, smart: note.smart
         )
         scheduleResultDismissal()
     }
@@ -1541,15 +1650,18 @@ public final class DictationController {
 
     public func copyOverlayTranscript(original: Bool = false) throws {
         expirePendingInsertions()
-        guard let transcript = overlayTranscript else { throw TextInsertionError.insertionFailed }
+        guard let note = resultNote else { throw TextInsertionError.insertionFailed }
+        let transcript = note.transcript
         if original {
-            guard let smartOriginal, smartOriginal.sessionID == transcript.sessionID else {
-                throw TextInsertionError.insertionFailed
-            }
-            try textInserter.copyToClipboard(smartOriginal)
+            guard case .draft = note.smart else { throw TextInsertionError.insertionFailed }
+            try textInserter.copyToClipboard(CleanupPolicy().passthrough(
+                FinalTranscript(sessionID: transcript.sessionID, text: note.raw)
+            ))
+            if note.maySendWholeNote { resultNote?.delivery = .manual }
             return
         }
         try textInserter.copyToClipboard(transcript)
+        if note.maySendWholeNote { resultNote?.delivery = .manual }
         if pendingInsertions.entries.contains(where: { $0.id == transcript.sessionID }) {
             removePendingInsertion(sessionID: transcript.sessionID, dismissResult: false)
             if Self.isFailureState(state) { transition(to: .idle) }
@@ -1558,6 +1670,7 @@ public final class DictationController {
 
     public func dismissOverlay() {
         guard overlay != nil else { return }
+        continuingNote = nil
         if overlayTranscript != nil {
             clearOverlay()
             return
@@ -1700,6 +1813,15 @@ public final class DictationController {
         case .idle, .failed:
             recordingDestination = nil
             microphoneStartTimeout?.cancel()
+            // A silent segment, microphone failure or recognition error
+            // shouldn't cost the user the note they were extending.
+            if let previous = continuingNote, resultNote == nil, overlay != nil {
+                showResult(previous)
+                if previous.maySendWholeNote, let issue = previous.issue {
+                    retainPendingTranscript(previous.transcript, reason: issue, raw: previous.raw, smart: previous.smart)
+                }
+            }
+            continuingNote = nil
             if overlayTranscript == nil { clearOverlay() }
             activityScope.end()
         case .preparing, .recording, .transcribing, .cleaning, .inserting:

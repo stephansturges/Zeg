@@ -17,11 +17,10 @@ selected TranscribePsy2 model through Accelerate and Core ML
    ▼
 memory-only transcript
    │
-   │
    ├── ordinary dictation → original or Quick cleanup → direct insertion
    │                        (English S1-mini or local text rules)
    │
-   └── Smart Mode → S1-mini with adapter → insert completed rewrite → Copy countdown
+   └── Smart Mode → S1-mini with adapter → check rewrite → insert or offer Copy
 ```
 
 Zeg does not send audio, transcripts, settings, diagnostics, or usage
@@ -38,7 +37,7 @@ operations are not present in the installed runtime application.
 | Data | Processing and lifetime |
 | --- | --- |
 | Microphone audio | Zeg keeps up to ten minutes of audio in process memory until transcription finishes, fails or is cancelled. It never creates a recording file. On longer recordings, the local speech model can process completed sections as you speak, even with live words off. Before reuse, Zeg checks each section against the full recording. The temporary tokens and audio fingerprints belong to that session only. |
-| Transcript | For ordinary cleanup, S1-mini receives text only after final English transcription. Smart Mode sends the final text in its original language to the same local helper. The bubble keeps the result and, for Smart Mode, the original in memory until it closes or a new recording takes its place. While the bubble stays open, the menu can offer retries for up to three failed insertions for at most two minutes each. Copying a failed result resolves its retry. Closing the bubble clears outstanding retries. No transcript history is saved. |
+| Transcript | For ordinary cleanup, S1-mini receives text only after final English transcription. Smart Mode sends the final text in its original language to the same local helper. The bubble keeps the original and selected text together in memory so you can continue. A fresh recording replaces the current note. While the bubble stays open, the menu can offer retries for up to three failed insertions, including their originals, for at most two minutes each. Copying a failed result resolves its retry. Closing the bubble clears outstanding retries. No transcript history is saved. |
 | Preferences | Shortcut and recording mode, selected microphone identifier, selected speech model, launch-at-login choice, live-preview choice, countdown duration, clipboard-fallback choice, cleanup choice/style, Smart Mode and double-tap preferences, saved list/email prefix choices from older builds, and onboarding/disclosure completion. These preferences are stored in macOS UserDefaults for bundle ID `com.stephansturges.zeg`. Transcript content is never stored in preferences. |
 | Logs | Apple Unified Logging receives fixed operation identifiers and error type names. Log calls cannot accept audio, transcript text, clipboard contents, arbitrary paths, or free-form user text. |
 | Models | Zeg loads only the selected speech model for ASR. Both speech models, the cleanup model, an optional Smart adapter and the sealed Metal library come from the signed application bundle. S1-mini can stay resident while enabled. Zeg releases it when both editors are off, after 15 minutes without an active or recoverable session, under memory pressure, or during shutdown. After memory pressure, Zeg waits five minutes before preparing it again. The only prompt tokens reused across requests are fixed instructions and styling controls. Zeg has no runtime model download or on-disk prompt cache. |
@@ -123,6 +122,24 @@ and screen sharing may reveal the displayed words. Turning it off hides
 dictated words and leaves the controls available. Only a separate full
 transcription can supply insertion and Copy.
 
+## Continuing a note
+
+**Continue dictation** opens the microphone again in the same mode. Only
+the new audio is captured. Ordinary dictation keeps the earlier result and
+adds the new segment. Smart Mode sends all the original words from the
+current note to the local editor again. Starting a new note with the
+shortcut does not include earlier speech.
+
+If the first edit succeeded, Zeg can append new text when the earlier
+result is unchanged and the same app, window, field and insertion point
+are available. Zeg keeps temporary Accessibility references, a cursor
+position and a character count where available. It never requests the
+document text to compare it. These checks cannot detect every edit of
+the same length. If the rewrite changes the earlier text or Zeg cannot
+verify the append, **Copy** gives you the whole note to place yourself.
+If the first insertion was refused before dispatch, continuing can send
+the combined note once to the field focused when you click Continue.
+
 ## Smart Mode
 
 Smart Mode uses one local pass with S1-mini by Superwhisper and a Zeg
@@ -131,14 +148,14 @@ for that recording. The same instruction is used for every language.
 Quick and Smart share one local helper with network access disabled.
 It receives text through a private pipe. The helper keeps the base model,
 Smart adapter and fixed instructions ready between requests. Each request
-starts with a fresh transcript. Zeg releases the helper after 15 idle
+starts from the supplied transcript without any previous chat history. Zeg releases the helper after 15 idle
 minutes, on memory pressure or when you quit. No recording, transcript
 or model output is uploaded.
 
-Stopping Smart Mode inserts the completed rewrite in the original
-destination, even if Zeg flags a possible change. The normal countdown
+Stopping Smart Mode requests insertion of the completed rewrite in the
+original destination. A warning can accompany an inserted rewrite. The normal countdown
 starts after the insertion attempt. Hover to keep the result. Right-click
-**Copy transcription** to copy the original. If the editor cannot finish
+**Copy** to copy the original. If the editor cannot finish
 or validate a rewrite, the original is available to copy without insertion.
 
 In terminals and supported Chromium browsers, Smart Mode uses one
@@ -159,12 +176,12 @@ In supported Chromium browsers, Zeg keeps temporary Accessibility references
 to the window and editor where dictation started. It checks their identity
 before delivery and uses the field's character count and selection range to
 look for an edit. It does not read the field's contents, page URL or
-window title. The references are released after delivery or cancellation.
+window title. The references last through the result countdown and any explicit continuation.
 Zeg does not activate a window, disable notifications, or automatically
 repeat an uncertain write. Some editors do not expose enough information
 to verify an edit. Check the field before pasting a second copy.
 
-**Copy transcription** is an explicit action. It puts the complete selected result on the
+**Copy** is an explicit action. It puts the complete selected result on the
 system clipboard even if automatic fallback is disabled. The copied text
 remains there until replaced and can be seen by clipboard managers and
 Universal Clipboard. The result remains visible for five seconds by default

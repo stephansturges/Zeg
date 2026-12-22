@@ -4,6 +4,9 @@ public enum PendingInsertionReason: Equatable, Sendable {
     case destinationChanged
     case insertionFailed
     case insertionUncertain
+    /// The earlier part may already be in the field. Copy is the only
+    /// recovery offered for the full note, never an automatic retry.
+    case continuedNote
     case multilineClipboardDisabled
     case blockedTerminal
 }
@@ -14,6 +17,10 @@ public struct PendingInsertionEntry: Identifiable, Equatable, Sendable {
     public let reason: PendingInsertionReason
     public let createdAt: Date
     public let expiresAt: Date
+    // A failed manual retry can put this same note back in the bubble.
+    // Never use the edited text as the source for the next Smart pass.
+    let raw: String
+    let smart: SmartResultNotice?
 
     public var text: String { transcript.text }
 
@@ -21,12 +28,16 @@ public struct PendingInsertionEntry: Identifiable, Equatable, Sendable {
         transcript: InsertableTranscript,
         reason: PendingInsertionReason,
         createdAt: Date,
-        expiresAt: Date
+        expiresAt: Date,
+        raw: String,
+        smart: SmartResultNotice?
     ) {
         self.transcript = transcript
         self.reason = reason
         self.createdAt = createdAt
         self.expiresAt = expiresAt
+        self.raw = raw
+        self.smart = smart
     }
 }
 
@@ -52,7 +63,9 @@ public struct PendingInsertionStore: Equatable, Sendable {
         _ transcript: InsertableTranscript,
         reason: PendingInsertionReason,
         now: Date = Date(),
-        lifetime: TimeInterval = 120
+        lifetime: TimeInterval = 120,
+        raw: String? = nil,
+        smart: SmartResultNotice? = nil
     ) -> Bool {
         precondition(lifetime >= 0)
         expire(at: now)
@@ -60,7 +73,9 @@ public struct PendingInsertionStore: Equatable, Sendable {
             transcript: transcript,
             reason: reason,
             createdAt: now,
-            expiresAt: now.addingTimeInterval(lifetime)
+            expiresAt: now.addingTimeInterval(lifetime),
+            raw: raw ?? transcript.text,
+            smart: smart
         )
         if let index = entries.firstIndex(where: { $0.id == transcript.sessionID }) {
             entries[index] = entry

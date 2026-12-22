@@ -581,6 +581,7 @@ private actor NonCooperativePreviewEngine: LocalTranscriptionEngine {
 @MainActor
 private final class MockTextInserter: TextInserting {
     var smartDestination = SmartDestination.editor
+    func destinationForContinuation() -> (any TextInserting)? { self }
     private(set) var insertedTexts: [String] = []
     private(set) var attemptedSessionIDs: [DictationSessionID] = []
     private(set) var clipboardFlags: [Bool] = []
@@ -1636,6 +1637,120 @@ private final class LivePreviewRecorder: @unchecked Sendable {
     #expect(inserter.insertedTexts == ["- Milk\n- Eggs\n- Bread"])
     #expect(inserter.attemptedSessionIDs == [input.sessionID])
     #expect(controller.state == .idle)
+}
+
+@Test(arguments: [false, true]) @MainActor
+func continueDictationRewritesRawSpeechAndNeverReplaysTheFirstPaste(afterUncertainRetry: Bool) async throws {
+    let recognizer = MockTranscriptionEngine()
+    let inserter = MockTextInserter()
+    inserter.smartDestination = .terminal
+    let controller = DictationController(
+        transcriptionEngine: recognizer,
+        settings: AppSettings(language: .english, liveTranscriptOverlayEnabled: true),
+        audioCapture: MockAudioCapture(), textInserter: inserter, hotkeyService: MockHotkeyService()
+    )
+    let first = "Um make a list, one tea."
+    let next = "Two rolls."
+    let correction = "Actually replace the tea with coffee."
+    let revised = "1. Coffee\n2. Rolls"
+    controller.onSmartRewrite = { original in
+        switch original.text {
+        case first: return .draft("1. Tea", warning: nil)
+        case first + " " + next: return .draft("1. Tea\n2. Rolls", warning: nil)
+        case first + " " + next + " " + correction: return .draft(revised, warning: nil)
+        default: Issue.record("The editor did not get the full raw dictation")
+            return .originalOnly("unexpected input")
+        }
+    }
+    await recognizer.setTranscript(first)
+    await controller.startDictation()
+    #expect(controller.setSmartMode(true))
+    if afterUncertainRetry { inserter.error = .insertionUncertain }
+    await controller.stopDictation()
+    if afterUncertainRetry {
+        inserter.error = .destinationChanged
+        await controller.retryPendingInsertion()
+        inserter.error = nil
+        try controller.copyOverlayTranscript(original: true)
+        #expect(inserter.copiedText == first)
+    }
+    for words in [next, correction] {
+        await recognizer.setTranscript(words)
+        try #require(controller.requestContinuation())
+        #expect(!controller.requestContinuation())
+        await waitUntil(timeout: .seconds(1)) { controller.state == .recording }
+        #expect(controller.smartModeRequested)
+        await controller.stopDictation()
+    }
+    #expect(inserter.insertedTexts == (afterUncertainRetry ? [] : ["1. Tea", "\n2. Rolls"]))
+    #expect(controller.overlay == .finished(text: revised, issue: .continuedNote, smart: .draft(warning: nil)))
+    #expect(controller.pendingInsertions.entries.isEmpty)
+    try controller.copyOverlayTranscript()
+    #expect(inserter.copiedText == revised)
+    try controller.copyOverlayTranscript(original: true)
+    #expect(inserter.copiedText == [first, next, correction].joined(separator: " "))
+    controller.dismissOverlay()
+    #expect(!controller.requestContinuation())
+    #expect(throws: TextInsertionError.self) { try controller.copyOverlayTranscript(original: true) }
+}
+
+@Test @MainActor func continueDictationRecoversAnUnsentNoteAndStopsOnDestinationChange() async throws {
+    let recognizer = MockTranscriptionEngine()
+    let inserter = MockTextInserter()
+    let controller = DictationController(
+        transcriptionEngine: recognizer,
+        settings: AppSettings(liveTranscriptOverlayEnabled: false),
+        audioCapture: MockAudioCapture(), textInserter: inserter, hotkeyService: MockHotkeyService()
+    )
+    inserter.error = .destinationChanged
+    await recognizer.setTranscript("The keys")
+    await controller.startDictation()
+    await controller.stopDictation()
+    #expect(controller.pendingInsertions.entries.count == 1)
+    inserter.error = nil
+    for words in ["are at home.", "Try the gate.", "Call me."] {
+        await recognizer.setTranscript(words)
+        if words == "Call me." { inserter.error = .destinationChanged }
+        try #require(controller.requestContinuation())
+        await waitUntil(timeout: .seconds(1)) { controller.state == .recording }
+        #expect(!controller.smartModeRequested)
+        #expect(controller.liveTranscriptPreview == nil)
+        await controller.stopDictation()
+    }
+    #expect(inserter.insertedTexts == ["The keys are at home.", " Try the gate."])
+    #expect(controller.pendingInsertions.entries.isEmpty)
+    #expect(controller.overlay == .finished(text: nil, issue: .continuedNote))
+    try controller.copyOverlayTranscript()
+    #expect(inserter.copiedText == "The keys are at home. Try the gate. Call me.")
+}
+
+@Test @MainActor func continueDictationKeepsTheNoteOnSilenceButNotOnDismissal() async throws {
+    let recognizer = MockTranscriptionEngine()
+    let inserter = MockTextInserter()
+    let audio = MockAudioCapture()
+    let controller = DictationController(
+        transcriptionEngine: recognizer,
+        settings: AppSettings(liveTranscriptOverlayEnabled: true),
+        audioCapture: audio, textInserter: inserter, hotkeyService: MockHotkeyService()
+    )
+    await controller.startDictation()
+    await controller.stopDictation()
+    let result = controller.overlay
+    await audio.setStartError(.microphoneUnavailable)
+    try #require(controller.requestContinuation())
+    await waitUntil(timeout: .seconds(1)) { controller.state == .failed(.microphoneUnavailable) }
+    #expect(controller.overlay == result)
+    await audio.setStartError(nil)
+    await recognizer.setTranscript("")
+    try #require(controller.requestContinuation())
+    await waitUntil(timeout: .seconds(1)) { controller.state == .recording }
+    await controller.stopDictation()
+    #expect(controller.overlay == result)
+    #expect(inserter.attemptedSessionIDs.count == 1)
+    try #require(controller.requestContinuation())
+    controller.dismissOverlay()
+    #expect(controller.overlay == nil)
+    #expect(!controller.requestContinuation())
 }
 
 @Test @MainActor func smartModeOnlyWarmsOrdinaryCleanupForOrdinaryRecordings() async {

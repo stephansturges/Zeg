@@ -54,7 +54,7 @@ struct BrowserDestination: Sendable {
         // A terminal may expose a group instead of an editable text role.
         // Only capture identity for the pending edit. Never request a
         // terminal’s contents, title or scrollback.
-        static func terminalFocus(pid: pid_t) -> Self? {
+        static func focusedField(pid: pid_t) -> Self? {
             guard AXIsProcessTrusted() else { return nil }
             let app = AXUIElementCreateApplication(pid)
             AXUIElementSetMessagingTimeout(app, 0.12)
@@ -115,6 +115,27 @@ struct BrowserDestination: Sendable {
         }
 
         var position: Position { Position(count: count, range: selection) }
+
+        /// No text or selection contents. Absence of a readable insertion
+        /// point means we can't safely append, even in the same window.
+        struct AppendPoint: Sendable {
+            let field: Field
+            let position: Position
+
+            func isCurrent() -> Bool {
+                guard field.isCurrent(), let caret = position.range, caret.length == 0 else { return false }
+                let now = field.position
+                return now.range?.location == caret.location && now.range?.length == 0 && now.count == position.count
+            }
+
+            func appendInEditor(_ text: String) throws {
+                guard isCurrent() else { throw TextInsertionError.destinationChanged }
+                guard AXUIElementSetAttributeValue(field.editor, kAXSelectedTextAttribute as CFString,
+                                                   text as CFString) == .success else {
+                    throw TextInsertionError.insertionUncertain
+                }
+            }
+        }
 
         func checkEdit(from start: Position, units: Int, pasted: Bool) async throws {
             // Browser edits arrive asynchronously. A dropped or truncated

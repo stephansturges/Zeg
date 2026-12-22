@@ -67,9 +67,11 @@ public final class TextInsertionService: TextInserting {
     }
 
     private let target: Target
-    private let terminalFocus: Task<BrowserDestination.Field?, Never>?
+    private let recordingFocus: Task<BrowserDestination.Field?, Never>?
+    private var appendPoint: Task<BrowserDestination.Field.AppendPoint?, Never>?
     public var smartDestination: SmartDestination {
-        if terminalFocus != nil { return .terminal }
+        if case .recording(let app, _) = target, let id = app?.bundleIdentifier,
+           FixedTerminalDestinationSafety.blockedBundleIdentifiers.contains(id) { return .terminal }
         if case .recording(_, .some) = target { return .browser }
         return .editor
     }
@@ -92,15 +94,15 @@ public final class TextInsertionService: TextInserting {
         self.destinationSafety = destinationSafety
         if capture {
             let app = NSWorkspace.shared.frontmostApplication
-            target = .recording(app, BrowserDestination(app))
-            if let app, let id = app.bundleIdentifier,
-               FixedTerminalDestinationSafety.blockedBundleIdentifiers.contains(id) {
+            let browser = BrowserDestination(app)
+            target = .recording(app, browser)
+            if let app, browser == nil {
                 let pid = app.processIdentifier
-                terminalFocus = Task.detached { BrowserDestination.Field.terminalFocus(pid: pid) }
-            } else { terminalFocus = nil }
+                recordingFocus = Task.detached { BrowserDestination.Field.focusedField(pid: pid) }
+            } else { recordingFocus = nil }
         } else {
             target = .current
-            terminalFocus = nil
+            recordingFocus = nil
         }
     }
 
@@ -109,11 +111,68 @@ public final class TextInsertionService: TextInserting {
         return TextInsertionService(backend: backend, destinationSafety: destinationSafety, capture: true)
     }
 
+    public func destinationForContinuation() -> (any TextInserting)? {
+        guard case .recording(let app?, let browser) = target, !app.isTerminated,
+              app.processIdentifier != getpid() else { return nil }
+        // This instance belongs to one recording. Pin the caret off the
+        // critical path, after the receiving app has processed its events.
+        appendPoint = Task.detached { [recordingFocus] in
+            if let browser {
+                guard let (field, position) = try? await browser.validatedField() else { return nil }
+                return .init(field: field, position: position)
+            }
+            try? await Task.sleep(for: .milliseconds(50))
+            guard let field = await recordingFocus?.value, field.isCurrent() else { return nil }
+            return .init(field: field, position: field.position)
+        }
+        return self
+    }
+
+    private func append(_ transcript: InsertableTranscript, paste: Bool) async throws -> TextInsertionMethod {
+        guard case .recording(let app?, let browser) = target, let point = await appendPoint?.value,
+              !app.isTerminated, destinationSafety.focusedProcessIdentifier == app.processIdentifier,
+              let mac = backend as? MacTextInsertionBackend else { throw TextInsertionError.destinationChanged }
+        try Task.checkCancellation()
+        let pid = app.processIdentifier
+        if smartDestination == .editor {
+            try await Task.detached(priority: .userInitiated) {
+                try point.appendInEditor(transcript.text)
+            }.value
+            return .accessibility
+        }
+        let text: String
+        if paste {
+            text = Self.removingTrailingLineSeparators(transcript.text)
+            guard !text.isEmpty, text.unicodeScalars.allSatisfy({
+                $0.properties.generalCategory != .control || $0 == "\n" || $0 == "\r" || $0 == "\t"
+            }) else { throw TextInsertionError.insertionFailed }
+            guard try await mac.pasteWithSafeClipboardRestore(text, browser: browser,
+                terminal: browser == nil ? (app, point.field) : nil, appendPoint: point)
+            else { throw TextInsertionError.insertionFailed }
+        } else {
+            // A suffix includes its leading space. Preserve it when terminal
+            // paragraph conversion removes line breaks.
+            let line = try singleLinePayload(for: transcript, terminal: browser == nil)
+            text = line == transcript.text || line.first?.isWhitespace == true ? line : " " + line
+            try await Task.detached(priority: .userInitiated) {
+                try mac.postUnicodeText(text, to: pid, checking: point.isCurrent)
+            }.value
+        }
+        if browser != nil {
+            try await point.field.checkEdit(from: point.position, units: text.utf16.count, pasted: paste)
+        }
+        return paste ? .clipboard : .unicodeEvents
+    }
+
     public func insert(
         _ transcript: InsertableTranscript,
         clipboardFallbackEnabled: Bool
     ) async throws -> TextInsertionMethod {
         guard !transcript.text.isEmpty else { throw TextInsertionError.insertionFailed }
+        if appendPoint != nil {
+            let paste = smartDestination == .browser && clipboardFallbackEnabled && Self.containsLineSeparator(transcript.text)
+            return try await append(transcript, paste: paste)
+        }
         // Only a manual retry may choose a new destination. A missing or
         // terminated application at recording time must never become one.
         let destination: pid_t?
@@ -222,10 +281,10 @@ public final class TextInsertionService: TextInserting {
         let captured: Task<BrowserDestination.Field?, Never>
         switch target {
         case .current:
-            captured = Task.detached(priority: .userInitiated) { BrowserDestination.Field.terminalFocus(pid: pid) }
+            captured = Task.detached(priority: .userInitiated) { BrowserDestination.Field.focusedField(pid: pid) }
         case .recording:
-            guard let terminalFocus else { throw TextInsertionError.destinationChanged }
-            captured = terminalFocus
+            guard let recordingFocus else { throw TextInsertionError.destinationChanged }
+            captured = recordingFocus
         }
         do {
             guard let field = await captured.value else {
@@ -328,6 +387,7 @@ public final class TextInsertionService: TextInserting {
         guard Self.containsLineSeparator(transcript.text) else {
             throw TextInsertionError.insertionFailed
         }
+        if appendPoint != nil { return try await append(transcript, paste: true) }
         logger.info(.multilineRecoveryOverride)
         let payload = Self.removingTrailingLineSeparators(transcript.text)
         guard !payload.isEmpty, payload.unicodeScalars.allSatisfy({
@@ -345,7 +405,7 @@ public final class TextInsertionService: TextInserting {
                 return try await insertInBrowser(transcript, browser: browser, mac: mac,
                                                  paste: true, confirmedPayload: payload)
             }
-            guard let field = await terminalFocus?.value, !app.isTerminated else {
+            guard smartDestination == .terminal, let field = await recordingFocus?.value, !app.isTerminated else {
                 throw TextInsertionError.destinationChanged
             }
             try Task.checkCancellation()
@@ -652,7 +712,8 @@ final class MacTextInsertionBackend: TextInsertionBackend, @unchecked Sendable {
     @MainActor
     func pasteWithSafeClipboardRestore(
         _ text: String, browser: BrowserDestination?,
-        terminal: (app: NSRunningApplication, field: BrowserDestination.Field)? = nil
+        terminal: (app: NSRunningApplication, field: BrowserDestination.Field)? = nil,
+        appendPoint: BrowserDestination.Field.AppendPoint? = nil
     ) async throws -> Bool {
         let pasteboard = NSPasteboard.general
         let previousCount = pasteboard.changeCount
@@ -669,6 +730,9 @@ final class MacTextInsertionBackend: TextInsertionBackend, @unchecked Sendable {
             guard await Task.detached(priority: .userInitiated, operation: { field.isCurrent() }).value,
                   !app.isTerminated, NSWorkspace.shared.frontmostApplication?.processIdentifier == app.processIdentifier
             else { throw TextInsertionError.destinationChanged }
+        }
+        if let appendPoint, !(await Task.detached(priority: .userInitiated) { appendPoint.isCurrent() }.value) {
+            throw TextInsertionError.destinationChanged
         }
         try Task.checkCancellation()
         guard pasteboard.changeCount == previousCount else { throw TextInsertionError.clipboardSnapshotFailed }
@@ -692,7 +756,9 @@ final class MacTextInsertionBackend: TextInsertionBackend, @unchecked Sendable {
         // newer content wins; restoring here would destroy it.
         guard pasteboard.changeCount == ownedChangeCount else { return true }
         guard snapshot.restore(to: pasteboard) else {
-            throw TextInsertionError.clipboardWriteFailed
+            // Command-V was already dispatched. A failed restoration must
+            // never turn that into an automatic resend on Continue.
+            throw TextInsertionError.insertionUncertain
         }
         return true
     }

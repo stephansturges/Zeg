@@ -206,6 +206,9 @@ final class ZegFrontendModel {
         liveTranscriptOverlayController.onStop = { [weak controller = self.controller] in
             controller?.requestStop()
         }
+        liveTranscriptOverlayController.onContinue = { [weak controller = self.controller] in
+            controller?.requestContinuation()
+        }
         liveTranscriptOverlayController.onDismiss = { [weak controller = self.controller] in
             controller?.dismissOverlay()
         }

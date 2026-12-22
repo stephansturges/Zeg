@@ -134,6 +134,10 @@ public protocol TextInserting: AnyObject {
     /// its own destination even if another recording starts meanwhile.
     func capturingDestination() -> any TextInserting
 
+    /// Pin the destination after a successful edit. If the editor can't
+    /// establish an append point, the combined result remains copyable.
+    func destinationForContinuation() -> (any TextInserting)?
+
     func insert(
         _ transcript: InsertableTranscript,
         clipboardFallbackEnabled: Bool
@@ -149,6 +153,7 @@ public protocol TextInserting: AnyObject {
 public extension TextInserting {
     var smartDestination: SmartDestination { .editor }
     func capturingDestination() -> any TextInserting { self }
+    func destinationForContinuation() -> (any TextInserting)? { nil }
 
     func copyToClipboard(_ transcript: InsertableTranscript) throws {
         _ = transcript

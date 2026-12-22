@@ -1,8 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.1.4 · 22 December 2026
 
-- Smart Mode can now accept a clear correction to an earlier quantity, even when you mention somebody else’s number in between. It still shows **Check numbers**. If Zeg detects a swapped amount or a lost detail in the edit, it offers **Copy original** instead.
+[Download build 26 for Apple silicon](https://github.com/stephansturges/Zeg/releases/tag/v0.1.4).
+
+- Forgot a sentence? Click **Continue dictation** beside **Copy** while the result is visible. Ordinary dictation adds the new words. Smart Mode reconsiders the entire original note, including anything it cut the first time.
+- Zeg appends only the new text when it can verify the earlier insertion point and the previous wording still matches. If you revise something already inserted or move the cursor, use **Copy** for the whole note. Zeg leaves the earlier text in place.
+- Smart Mode can now accept a clear correction to an earlier quantity, even when you mention somebody else’s number in between. It still shows **Check numbers**. If Zeg detects a swapped amount or a lost detail in the edit, it leaves the original available through **Copy**. In a [replay of 384 quantity corrections](Research/SmartMode/README.md#what-changed-in-014), returned matches rose from 186 to 369 with the same model.
 
 ## 0.1.3 · 22 December 2026
 
