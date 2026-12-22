@@ -1,14 +1,14 @@
 [![Zeg — You talk. Zeg types. Offline dictation for Mac.](Brand/Zeg.png)](https://stephansturges.github.io/Zeg/)
 
 <p align="center">
-  <strong><a href="https://github.com/stephansturges/Zeg/releases/download/v0.1.3/Zeg-0.1.3-arm64.dmg">↓ Download Zeg for Mac (.dmg)</a></strong>
+  <strong><a href="https://github.com/stephansturges/Zeg/releases/download/v0.1.4/Zeg-0.1.4-arm64.dmg">↓ Download Zeg for Mac (.dmg)</a></strong>
   &nbsp; · &nbsp; <a href="#install-zeg">Install guide</a>
   &nbsp; · &nbsp; <a href="https://stephansturges.github.io/Zeg/">Interactive demo</a>
-  &nbsp; · &nbsp; <a href="https://github.com/stephansturges/Zeg/releases/tag/v0.1.3">Release &amp; checksums</a>
+  &nbsp; · &nbsp; <a href="https://github.com/stephansturges/Zeg/releases/tag/v0.1.4">Release &amp; checksums</a>
 </p>
 <p align="center">
   <strong>Free · Apple silicon · macOS 14+ · 1.29 GB</strong><br>
-  <sub>v0.1.3 · Build 25 · Signed with Developer ID and notarized by Apple.</sub>
+  <sub>v0.1.4 · Build 26 · Signed with Developer ID and notarized by Apple.</sub>
 </p>
 
 <p align="center">
@@ -25,10 +25,20 @@ There are roughly a thousand dictation apps for Mac. Three more launched while y
 **Zeg** is Dutch for “say.” Click where you want to type. Tap **Fn** (the Globe key), speak when the orange mic appears, then tap **Fn** again. Your words land at the cursor. Go ahead and turn off the Wi-Fi. Everything Zeg needs is already on your Mac.
 
 <p align="center">
-  <a href="https://stephansturges.github.io/Zeg/#how"><img src="Brand/Dictation.gif" width="520" alt="The real Zeg bubble shows microphone levels, grows to three lines, pauses for cleanup and offers Copy transcription."></a>
+  <a href="https://stephansturges.github.io/Zeg/#how"><img src="Brand/Dictation.gif" width="520" alt="Earlier Zeg bubble showing the waveform and live words. Current result controls are shown below."></a>
 </p>
 
-**Clicked away?** Hover over the bubble to save it, even mid-fade. Choose **Copy transcription** to get the whole result, including paragraph breaks. The countdown defaults to five seconds, followed by a three-second fade. Once the bubble closes, Zeg forgets the text.
+## Oh, and one more thing.
+
+Forgot the punchline? In **0.1.4**, click **[Continue dictation](https://stephansturges.github.io/Zeg/#continue)** on the finished bubble. Keep talking, then stop as usual. Ordinary dictation adds the new words. Smart Mode rewrites the entire note from your original speech. You can even change the first sentence.
+
+<p align="center">
+  <a href="Documentation/USING.md#continue-dictation"><img src="Site/assets/continue.png" width="367" alt="Zeg 0.1.4 with the new Continue dictation and Copy buttons."></a>
+</p>
+
+Zeg appends just the new words when your previous text is unchanged and it can verify the cursor. If it says **Copy full note**, check the field and replace the earlier text yourself. [How continuing works](Documentation/USING.md#continue-dictation).
+
+**Clicked away?** Hover over the bubble to save it, even mid-fade. Choose **Copy** to get the whole result, including paragraph breaks. The countdown defaults to five seconds, followed by a three-second fade. Once the bubble closes, Zeg forgets the text.
 
 **Prefer the mouse?** Choose **Start Dictation** in the Z menu. The orange microphone in the top-left of the bubble becomes **Stop dictation** when you hover. Click to finish. The small **×** discards your recording.
 
@@ -43,7 +53,7 @@ There are roughly a thousand dictation apps for Mac. Three more launched while y
 | Compact · 8 languages | **282 ms** | **159 ms** |
 | Multilingual · 25 languages | **309 ms** | **183 ms** |
 
-These medians come from eight runs per speech model with Quick cleanup on a 16 GB M1 MacBook Air. We used the same 8.9-second clip with models ready. The stop clock includes final speech recognition and editing. Both timers exclude loading, microphone setup, drawing and pasting. Build 25 keeps this path unchanged. Smart Mode has a new editor and its timing depends on the rewrite. [See the method and all 24 runs](Documentation/PERFORMANCE.md#build-24).
+These medians come from eight runs per speech model with Quick cleanup on a 16 GB M1 MacBook Air. We used the same 8.9-second clip with models ready. The stop clock includes final speech recognition and editing. Both timers exclude loading, microphone setup, drawing and pasting. Build 26 uses the same speech models and Quick cleanup. Smart Mode takes longer and reads the whole note again when you continue. [See the method and all 24 runs](Documentation/PERFORMANCE.md#build-24).
 
 Zeg converts incoming audio as you talk. On longer recordings, it can recognize completed sections early and check them against the final audio before reusing them. Core ML can use the Neural Engine for speech. Metal accelerates the local editor. Your internet connection gets the day off.
 
@@ -69,6 +79,14 @@ Quick cleanup can also remove common pauses and some repeated starts in French, 
 
 [![Two teas. One tiny model. Compare 35 recorded edits on the Zeg website.](Brand/SmartMode.png)](https://stephansturges.github.io/Zeg/#edits)
 
+## Wait, sorry, 43 tiles.
+
+> The ceramics class is nearly full. Anika has 26 tiles to glaze. Marco has 18 tiles to glaze. Wait, sorry, Anika has 43 tiles to glaze. The kiln is booked for Thursday.
+
+**Zeg 0.1.4** The ceramics class is nearly full. Anika has **43** tiles to glaze. Marco has **18** tiles to glaze. The kiln is booked for Thursday.
+
+The editor wrote the right answer last time too. Zeg spotted the missing 26 and panicked. We taught the app to check what replaced it and who gets the tiles. The model stays the same. Across [384 synthetic quantity edits](Research/SmartMode/README.md#what-changed-in-014), the number of matching edits returned climbed from **186 to 369**. [Explore the graph](https://stephansturges.github.io/Zeg/?panel=position#climb).
+
 ## Mira changed her order. Leon didn't.
 
 > I've got mint tea for Mira and jasmine tea for Leon. Sorry, the tea for Mira should be ginger. We have enough milk.
@@ -81,7 +99,7 @@ Quick cleanup can also remove common pauses and some repeated starts in French, 
 
 We opened up the [training corpus](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Training) and [evaluation suite](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval). That’s **9,830,400 supervised rows** across three rounds including replays, **12,035 evaluation cases** and **43,577 recorded predictions**. Download the [scorer](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/blob/main/score.py), bring your own editor and tell us what it beats.
 
-In a [synthetic comparison](Research/SmartMode/README.md#what-changed-in-013), the new editor matched 3,555 of 4,896 reference edits, up from 1,905. **It also picked a withdrawn option more often** when we gave it three alternatives. Check choices, names and numbers before sending. Right-click **Copy transcription** for the original. Multiline Smart text uses one automatic clipboard paste in terminals and supported browsers. **A shell can run pasted lines.**
+With [0.1.4’s output checks](Research/SmartMode/README.md#what-changed-in-014), Zeg matched 3,599 of 4,896 mixed edits in a replay, up from 3,555 in 0.1.3 and 1,905 in 0.1.2. **It also picked a withdrawn option more often** when we gave it three alternatives. Check choices, names and numbers before sending. Right-click **Copy** for the original. Multiline Smart text uses one automatic clipboard paste in terminals and supported browsers. **A shell can run pasted lines.**
 
 <p align="center">
   <a href="https://stephansturges.github.io/Zeg/#how"><img width="300" src="Site/assets/menu.png" alt="Zeg menu with Quick cleanup, Smart Mode and the preview slider."></a>
@@ -95,11 +113,11 @@ In a [synthetic comparison](Research/SmartMode/README.md#what-changed-in-013), t
 
 ## Install Zeg
 
-1. **[Download the disk image](https://github.com/stephansturges/Zeg/releases/download/v0.1.3/Zeg-0.1.3-arm64.dmg)** for an Apple silicon Mac running macOS 14 or later. Zeg and its disk image are signed by Stephan Sturges and notarized by Apple.
-2. **Verify the file.** Run the command below in Terminal and compare the result with `SHA256SUMS` on the [release page](https://github.com/stephansturges/Zeg/releases/tag/v0.1.3). Stop if the checksums differ or macOS reports a problem with the signature. [More about verification](Documentation/VERIFY_RELEASE.md)
+1. **[Download the disk image](https://github.com/stephansturges/Zeg/releases/download/v0.1.4/Zeg-0.1.4-arm64.dmg)** for an Apple silicon Mac running macOS 14 or later. Zeg and its disk image are signed by Stephan Sturges and notarized by Apple.
+2. **Verify the file.** Run the command below in Terminal and compare the result with `SHA256SUMS` on the [release page](https://github.com/stephansturges/Zeg/releases/tag/v0.1.4). Stop if the checksums differ or macOS reports a problem with the signature. [More about verification](Documentation/VERIFY_RELEASE.md)
 
    ```sh
-   shasum -a 256 ~/Downloads/Zeg-0.1.3-arm64.dmg
+   shasum -a 256 ~/Downloads/Zeg-0.1.4-arm64.dmg
    ```
 
 3. **Open the DMG.** Quit any older Zeg first. Drag **Zeg** to **Applications**, eject the image and launch Zeg from Applications.

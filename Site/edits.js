@@ -363,34 +363,34 @@ installExamples()
 // Match counts in editor order. See metrics/panels.csv and metrics/choices.csv
 // at the same dataset revision as the gallery. C has no comparable run here.
 function installScores() {
-  const editors = ["0.1.2", "D", "D-R", "0.1.3"]
+  const editors = ["0.1.2", "D", "D-R", "0.1.3", "0.1.4"]
   const panels = {
     challenge: {
-      name: "Mixed edits", n: 4896, checked: [1905, 3186, 3228, 3555], raw: [2037, 3396, 3441, 3855],
+      name: "Mixed edits", n: 4896, checked: [1905, 3186, 3228, 3555, 3599], raw: [2037, 3396, 3441, 3855, 3855],
       insight: "Still a menace at multiple choice. In 816 tests with three options, Zeg silently kept a discarded choice 115 times, up from 31."
     },
     choices: {
-      name: "Three-way choices", n: 816, checked: [18, 110, 115, 400], raw: [37, 164, 164, 522],
+      name: "Three-way choices", n: 816, checked: [18, 110, 115, 400, 400], raw: [37, 164, 164, 522, 522],
       insight: "“Keep the last one” is a trap. On 265 such requests, the new editor quietly kept a discarded choice 94 times."
     },
     position: {
-      name: "Quantity edits", n: 384, checked: [166, 186, 187, 186], raw: [275, 282, 369, 369],
-      insight: "The model got 369 drafts right. Zeg held back 183 of them. Even dropping a number the speaker explicitly replaced can trip a check."
+      name: "Quantity edits", n: 384, checked: [166, 186, 187, 186, 369], raw: [275, 282, 369, 369, 369],
+      insight: "Same model, same 369 good drafts. The old check rejected 183 of them. The new check let all 369 through and caught the two wrong answers that used to slip by."
     },
     long: {
-      name: "Long answers", n: 64, checked: [0, 41, 43, 36], raw: [0, 43, 45, 37],
+      name: "Long answers", n: 64, checked: [0, 41, 43, 36, 36], raw: [0, 43, 45, 37, 37],
       insight: "D-R won this round. It beat the released editor by seven matches after checks. With just 64 cases, each one counts."
     },
     ordinary: {
-      name: "Everyday messages", n: 400, checked: [378, 391, 391, 390], raw: [378, 391, 391, 390],
+      name: "Everyday messages", n: 400, checked: [378, 391, 391, 390, 390], raw: [378, 391, 391, 390, 390],
       insight: "Some of these short messages were already right. Leaving them alone is part of the test. D and D-R both edged out the new release by one."
     },
     control: {
-      name: "Targeted edits", n: 800, checked: [222, 242, 258, 371], raw: [222, 242, 258, 371],
+      name: "Targeted edits", n: 800, checked: [222, 242, 258, 371, 371], raw: [222, 242, 258, 371, 371],
       insight: "One person changes their order. Can the editor keep everyone else’s order straight? These cases change who, what or which part to keep."
     },
     first: {
-      name: "Hard cases", n: 324, checked: [38, 58, 54, 68], raw: [41, 66, 64, 76],
+      name: "Hard cases", n: 324, checked: [38, 58, 54, 68, 68], raw: [41, 66, 64, 76, 76],
       insight: "On this tougher set, even the best version matched barely one answer in five after checks. Plenty of hill left."
     }
   }
@@ -409,15 +409,25 @@ function installScores() {
     const counts = panel[mode]
     const percent = counts.map(count => 100 * count / panel.n)
     const phase = mode === "raw" ? "before" : "after"
-    section.querySelector("#score-gain").textContent = format(counts[3] - counts[0])
-    section.querySelector("#score-summary").textContent =
-      "We gave each editor the same " + format(panel.n) + " " + panel.name.toLowerCase() +
-      ". Zeg 0.1.3 matched " + format(counts[3]) + " " + phase +
-      " checks, up from " + format(counts[0]) + " in 0.1.2."
-    section.querySelector("#score-insight").textContent = panel.insight
+    const quantities = picker.value === "position"
+    const rawQuantities = quantities && mode === "raw"
+    const baseline = quantities ? 3 : 0
+    const gain = rawQuantities ? counts[4] : counts[4] - counts[baseline]
+    section.querySelector("#score-gain").textContent = format(gain)
+    section.querySelector("#score-caption").textContent =
+      rawQuantities ? "correct drafts." : quantities ? "edits rescued." : "more edits right."
+    section.querySelector("#score-summary").textContent = rawQuantities
+      ? "The model matched 369 of 384 quantity corrections in both 0.1.3 and 0.1.4."
+      : "Across " + format(panel.n) + " " + panel.name.toLowerCase() +
+        ", Zeg 0.1.4 matched " + format(counts[4]) + " " + phase +
+        " checks, up from " + format(counts[baseline]) + " in " + editors[baseline] + "."
+    section.querySelector("#score-insight").textContent =
+      mode === "raw" && picker.value === "position"
+        ? "Switch to After checks to see how many correct drafts Zeg would return. The app used to block good corrections when an earlier number disappeared."
+        : panel.insight
     section.querySelector("#score-metric").textContent = "Reference matches · " + format(panel.n) + " cases"
     section.querySelector("#score-source").href =
-      "https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/blob/main/metrics/" +
+      "https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/blob/0fc3fb12b9efc301b6168337d28048c7710e9db7/metrics/" +
       (picker.value === "choices" ? "choices.csv" : "panels.csv")
     for (const button of section.querySelectorAll("[data-score]")) {
       button.setAttribute("aria-pressed", String(button.dataset.score === mode))
@@ -427,17 +437,20 @@ function installScores() {
     const point = i => (i * 100) + " " + (100 - percent[i])
     const path = "M" + point(0) + "L" + point(1) + "L" + point(3)
     section.querySelector("#supervised").setAttribute("d", path)
-    section.querySelector("#area").setAttribute("d", path + "V100H0Z")
+    section.querySelector("#revision").setAttribute("d", "M" + point(3) + "L" + point(4))
+    section.querySelector("#area").setAttribute("d", path + "L" + point(4) + "V100H0Z")
     section.querySelector("#trial").setAttribute("d", "M" + point(1) + "L" + point(2))
     scores.replaceChildren()
     for (const [i, editor] of editors.entries()) {
       const item = document.createElement("li")
-      item.style.setProperty("--x", i * 100 / 3 + "%")
+      item.style.setProperty("--x", i * 100 / (editors.length - 1) + "%")
       item.style.setProperty("--y", percent[i] + "%")
       item.classList.toggle("branch", i === 2)
       // Near the two paths, place labels outside both lines.
       const other = i === 2 ? (percent[1] + percent[3]) / 2 : percent[i]
-      const below = percent[i] > 83 || (i === 2 && percent[i] > 17)
+      const rise = percent[4] - percent[3] > 30
+      const below = (percent[i] > 83 && !(rise && i === 4)) ||
+        (i === 2 && percent[i] > 17) || (i === 3 && rise)
       const anchor = below ? Math.min(other, percent[i]) : Math.max(other, percent[i])
       item.style.setProperty("--label", anchor + "%")
       item.classList.toggle("below", below)

@@ -1,6 +1,6 @@
 # Smart Mode for people who change their minds
 
-[Download Zeg 0.1.3](https://github.com/stephansturges/Zeg/releases/tag/v0.1.3) · [Explore 35 edits](https://stephansturges.github.io/Zeg/#edits) · [Model](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA) · [Training data](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Training) · [Evaluation](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval)
+[Download Zeg 0.1.4](https://github.com/stephansturges/Zeg/releases/tag/v0.1.4) · [Explore 35 edits](https://stephansturges.github.io/Zeg/#edits) · [Model](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA) · [Training data](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Training) · [Evaluation](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval)
 
 Have a clean sentence in mind? Tap **Fn**. Planning to find the sentence somewhere along the way? **Double-tap Fn.**
 
@@ -9,9 +9,21 @@ Have a clean sentence in mind? Tap **Fn**. Planning to find the sentence somewhe
 1. Open a blank document in TextEdit. In the Z menu, turn on **Show live words**. Use **Multilingual** for the full set of 25 recognition languages. **Compact** recognizes Dutch, English, French, German, Italian, Polish, Portuguese and Spanish.
 2. With the default toggle shortcut, double-tap **Fn**. If you already started talking, click the gray sparkles on the bubble. Look for the orange **Smart Mode on** label. You can also set **Smart Mode by default** in the Z menu.
 3. Try saying *“Ask about room seventy-eight, in parentheses, the one by the lift, before lunch.”* Tap **Fn** once or click the orange microphone to finish. With hold-to-talk, release your shortcut. Let **Smart cleanup…** finish. The completed draft goes straight to the original field. There’s no second acceptance step.
-4. **Read before sending.** Hover over the bubble to pause the countdown. Click **Copy transcription** for the edit or right-click and choose **Copy original** for the words Zeg heard. You get five seconds by default, then a three-second fade. Adjust **Preview cooldown** in the Z menu. Once the bubble closes, Zeg forgets both versions.
+4. **Read before sending.** Hover over the bubble to pause the countdown. Click **Copy** for the edit or right-click and choose **Copy original** for the words Zeg heard. You get five seconds by default, then a three-second fade. Adjust **Preview cooldown** in the Z menu. Once the bubble closes, Zeg forgets both versions.
 
-If focus changed, check the destination before pasting manually. If an edit is withheld, use **Copy original**. The orange × cancels the recording or cleanup. [Terminal users](USING.md#dictating-in-a-terminal) should try multiline edits in a text editor first. A shell may execute pasted lines.
+If focus changed, check the destination before pasting manually. If an edit is withheld, **Copy** gives you the original. The orange × cancels the recording or cleanup. [Terminal users](USING.md#dictating-in-a-terminal) should try multiline edits in a text editor first. A shell may execute pasted lines.
+
+## Wait, make that 43
+
+[Try the example](https://stephansturges.github.io/Zeg/#continue) · [Evaluation case 6792](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/viewer/cases/test?row=6792)
+
+> The ceramics class is nearly full. Anika has 26 tiles to glaze. Marco has 18 tiles to glaze. Wait, sorry, Anika has 43 tiles to glaze. The kiln is booked for Thursday.
+
+**0.1.4** The ceramics class is nearly full. Anika has 43 tiles to glaze. Marco has 18 tiles to glaze. The kiln is booked for Thursday.
+
+The editor got this right in 0.1.3. The app held the draft back because 26 had disappeared. The new check recognizes that you replaced 26 with 43 and verifies that Marco still has his 18 tiles. You’ll still see **Check numbers**. In [384 synthetic quantity edits](../Research/SmartMode/README.md#what-changed-in-014), Zeg now returns 369 matching drafts, up from 186. The same saved drafts went through both checks.
+
+You can also stop after Marco’s 18, then click [**Continue dictation**](USING.md#continue-dictation) to add your correction. Zeg runs Smart Mode again from the entire original transcript, including words removed by the first rewrite. If the earlier sentence was already pasted and needs changing, **Copy full note** lets you replace it yourself. A fresh Fn recording starts over. Longer combined notes take longer to edit. If the combined text exceeds the editor’s limit of 1,400 words or 16,000 UTF-8 bytes, **Copy** gives you the original.
 
 ## Same microphone, two jobs
 
@@ -27,7 +39,7 @@ Quick and Smart share a base model. Switching on Smart skips Quick. See [setting
 
 ## Six things the editor actually did
 
-The text below comes straight from scored examples. We gave the editor synthetic transcripts and recorded the outputs after Zeg’s portable checks. We used one request at a time on NVIDIA GPUs. Microphone recognition adds another source of variation, and Metal can change some results. Use the linked cases to inspect the exact inputs and outputs.
+These are the recorded 0.1.2 and 0.1.3 outputs, so the version labels stay with them. We gave the editor synthetic transcripts and recorded the outputs after Zeg’s portable checks. We used one request at a time on NVIDIA GPUs. Microphone recognition adds another source of variation, and Metal can change some results. Use the linked cases to inspect the exact inputs and outputs.
 
 ### Cancel one sentence, save the bread
 
@@ -126,7 +138,7 @@ The editor picked ivory. The last option was olive. It gave no warning. On a set
 
 We used **9,830,400 supervised training rows** across C, D and E, counting replays. The final round alone used 230,400 messages. The data came from synthetic examples and a small credited set of reviewed public training examples. Zeg collected no user recordings or dictations for training. The 57,408 reinforcement learning prompts are a separate research release. The shipped adapter follows the supervised branch from D to E.
 
-- [Get the exact adapter in build 25](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA/tree/181db5031bb80eebe6e645f1712965757a50adb3) · [Build from source](BUILDING.md)
+- [Get the exact adapter in builds 25 and 26](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA/tree/181db5031bb80eebe6e645f1712965757a50adb3) · [Build from source](BUILDING.md)
 - [Browse the training data](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Training/tree/80fcf2abfd4b16a05d6dcbf3b11bf57a025fa534) · [Read the source reviews](DATASET_NOTES.md)
 - [Run the evaluation](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/tree/0fc3fb12b9efc301b6168337d28048c7710e9db7) · [Read the measured results](../Research/SmartMode/README.md#what-changed-in-013)
 

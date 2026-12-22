@@ -16,6 +16,27 @@ hover over the orange microphone to reveal **Stop dictation**. Click it
 to finish, even if you started from the keyboard or hid live words.
 **×** cancels the recording without inserting anything.
 
+## Continue dictation
+
+Pause mid-thought, stop as usual, then hover over the result. Click
+**Continue dictation** just left of **Copy**. Wait for the orange mic,
+speak and stop again. You can do this more than once. Pressing your
+shortcut on a finished result starts a separate note.
+
+<img src="../Site/assets/continue.png" width="367" alt="The Zeg result bubble with Continue dictation between the countdown and Copy.">
+
+- **Ordinary dictation** keeps your earlier text and processes only the new speech.
+- **Smart Mode** edits the combined original words every time you finish. You can correct an earlier sentence. Right-click **Copy** and choose **Copy original** to get all the unedited words after a successful rewrite.
+- **Already inserted?** Zeg sends just the new text when the earlier wording is unchanged and the same field and cursor can be verified. Leave the cursor in place.
+- **Copy full note** means the earlier words may still be in the field. Check the destination. Click **Copy** and replace the old passage yourself. This also covers a rewrite that changes earlier text. Zeg never selects or deletes the earlier passage for you.
+- **Check the field** means Zeg could not verify the destination. If nothing arrived, focus the intended field before clicking Continue. If the first paste was uncertain or you copied an unsent result, use **Copy** for the complete note.
+
+The button reopens the same mode, even if you changed the default.
+If you turned off **Show live words**, turn it back on to continue a
+Smart note. The countdown restarts when the new result arrives.
+Closing the bubble forgets the note. Stopping without new speech brings
+the previous result back.
+
 ## Smart Mode
 
 [Try the spoken edits](SMART_MODE.md) · [Compare 35 recorded examples](https://stephansturges.github.io/Zeg/#edits) · [See the measured results](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval)
@@ -29,7 +50,7 @@ Check names, numbers, negation, deadlines and corrections before sending.
 Zeg inserts the finished rewrite automatically, even if a warning appears.
 It can mistake “keep that last sentence” for a request to drop it. If you
 want a sentence to stay, say it once and continue. Hover over the result
-and right-click **Copy transcription** to recover the original.
+and right-click **Copy** to recover the original.
 
 Smart Mode does its own cleanup and can turn a ramble into a list or
 email. It always starts with the original transcript. **Quick cleanup**
@@ -44,9 +65,9 @@ only affects ordinary dictation, so you can leave both switches on.
    the shortcut to talk, release it. Zeg shows **Smart cleanup…** and inserts
    the finished rewrite in the original destination. Click **×** during
    cleanup to cancel. A partial draft is never inserted.
-3. Hover to keep the result. Click **Copy transcription** for the rewrite
+3. Hover to keep the result. Click **Copy** for the rewrite
    or right-click it and choose **Copy original** for the unedited words.
-   If a rewrite fails, only **Copy original** is available. If you changed
+   If a rewrite fails, **Copy** gives you the original. If you changed
    fields, check the destination before pasting to avoid a duplicate.
 4. The preview countdown pauses on hover. Moving away starts a three-second
    fade. Closing the bubble clears both copies.
@@ -58,8 +79,8 @@ Smart Mode as well.
 ## If you click away
 
 Press Fn again to finish. The words stay still while Zeg cleans up the
-text. **Copy transcription** appears below them and copies the full
-result, including paragraph breaks. If you see **Check before pasting**,
+text. **Copy** appears below them and copies the full
+result, including paragraph breaks. If you see **Check paste**,
 look at the destination first to avoid a duplicate.
 
 The ring counts down five seconds, then the bubble fades over three
@@ -79,12 +100,12 @@ Chromium browsers, Zeg remembers the window and field for that recording.
 If you change tabs, move to a different field or leave the browser, Zeg
 keeps the result in the bubble instead of typing somewhere else. For
 **Check the field**, click where you want the text and retry from the Z
-menu. For **Check before pasting**, check what's already there first.
+menu. For **Check paste**, check what's already there first.
 
 Some sites treat a keyboard line break as Send. By default Zeg joins
 paragraphs of ordinary prose in these browsers. Multiline lists, emails
 and raw multiline text without a known format stay available to copy.
-**Copy transcription** keeps all the
+**Copy** keeps all the
 formatting. To paste formatted text automatically, enable **Settings →
 Privacy → Allow clipboard compatibility fallback**. Clipboard managers
 and Universal Clipboard may see temporary text.
@@ -97,7 +118,7 @@ line breaks as Send before starting Smart Mode.
 
 For **ordinary dictation**, Zeg joins paragraphs of prose into one line
 in recognized terminals. It never sends Return to submit that line.
-**Copy transcription** keeps paragraph breaks. If ordinary text contains
+**Copy** keeps paragraph breaks. If ordinary text contains
 other line breaks that Zeg cannot safely join, copy it from the bubble.
 
 **Smart Mode automatically pastes multiline text when you stop.**
@@ -214,8 +235,7 @@ Zeg has no account, cloud transcription, telemetry, runtime downloads or
 automatic updater. Audio and transcripts stay in memory while needed.
 There’s no saved dictation history. The destination app can store or share
 inserted text. Manual Copy uses the system clipboard. Automatic clipboard
-fallback is a separate option and is off by default. Approving a Smart
-selection marked **Paste** uses the clipboard once. Zeg never presses
+fallback is a separate option and is off by default. Multiline Smart Mode text in a terminal or supported browser uses the clipboard once when you stop. Zeg never presses
 Return to insert multiple lines.
 
 Read about [privacy](PRIVACY.md), the [threat model](THREAT_MODEL.md),

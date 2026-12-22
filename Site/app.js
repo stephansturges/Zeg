@@ -153,3 +153,60 @@ buttonGroup(".examples-control", button => {
     if (!reducedMotion.matches) field.animate([{ opacity: .25 }, { opacity: 1 }], 260)
   }
 })
+
+// Both results were captured on the Mac from the two spoken segments.
+// The sample never starts recording or writes to the clipboard on its own.
+function installContinuation() {
+  const section = document.getElementById("continue")
+  const text = section.querySelector("#note-example")
+  const extend = section.querySelector("#extend")
+  const copy = section.querySelector("#note-copy")
+  const hint = section.querySelector("#note-action")
+  const initialHint = hint.textContent
+  const number = section.querySelector("#box-count")
+  let complete = false
+  let generation = 0
+
+  extend.addEventListener("click", () => {
+    complete = !complete
+    generation++
+    section.classList.toggle("updated", complete)
+    const value = complete ? "43" : "26"
+    number.textContent = value
+    const amount = document.createElement("mark")
+    amount.textContent = value
+    text.replaceChildren("The shipment is ready. Maya has ", amount, " boxes to pack. Leo has 18 boxes to pack.")
+    if (complete) {
+      const ending = document.createElement("span")
+      ending.textContent = " The truck leaves on Thursday."
+      text.append(ending)
+    }
+    section.querySelector("#part").textContent = complete ? "Full note · 2/2" : "First stop · 1/2"
+    extend.querySelector("span").textContent = complete ? "Replay from start" : "Continue dictation"
+    copy.querySelector("span").textContent = "Copy"
+    hint.textContent = complete
+      ? "Maya gets 43. Leo keeps 18. An earlier sentence changed, so Zeg offered the full note through Copy."
+      : initialHint
+  })
+
+  copy.addEventListener("click", async () => {
+    const current = generation
+    try {
+      await navigator.clipboard.writeText(text.textContent)
+      if (current !== generation) return
+      copy.querySelector("span").textContent = "Copied"
+      hint.textContent = "Copied the example to your clipboard."
+    } catch {
+      if (current !== generation) return
+      const range = document.createRange()
+      range.selectNodeContents(text)
+      const selection = window.getSelection()
+      selection.removeAllRanges()
+      selection.addRange(range)
+      hint.textContent = "The example is selected. Use your device’s Copy command."
+    }
+  })
+  section.querySelector(".sample-actions").hidden = false
+}
+
+installContinuation()

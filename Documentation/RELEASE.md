@@ -1,13 +1,13 @@
 # Distribution
 
-Zeg 0.1.3 (build 25) is a local Apple silicon build. The app and disk image
+Zeg 0.1.4 (build 26) is a local Apple silicon build. The app and disk image
 are signed with Developer ID and notarized by Apple. The published hashes
 and [verification guide](VERIFY_RELEASE.md) refer to those exact files.
 [Building Zeg](BUILDING.md) covers the toolchain and model preparation.
 
-## Signing build 25 locally
+## Signing build 26 locally
 
-Build 25 uses a local Developer ID Application identity for both the app
+Build 26 uses a local Developer ID Application identity for both the app
 and the disk image. Finish [the model and Metal build](BUILDING.md) first.
 Use a Mac with a local Developer ID Application private key and a Keychain
 profile for `notarytool`. Set `MACOS_SIGNING_IDENTITY` to the signing
@@ -16,9 +16,9 @@ identity's hash, `APPLE_TEAM_ID` to the corresponding team ID and
 the nested editor before the main app. Run from a clean checkout.
 
 ```sh
-out="$PWD/.build/distribution/0.1.3"
+out="$PWD/.build/distribution/0.1.4"
 mkdir -p "$out/disk"
-./scripts/build-app-bundle.sh --version 0.1.3 --build 25 --output "$out/disk/Zeg.app"
+./scripts/build-app-bundle.sh --version 0.1.4 --build 26 --output "$out/disk/Zeg.app"
 ./scripts/sign-release.sh "$out/disk/Zeg.app"
 ditto -c -k --keepParent --sequesterRsrc "$out/disk/Zeg.app" "$out/Zeg.zip"
 ./scripts/notarize-release.sh "$out/Zeg.zip" "$out/disk/Zeg.app"
@@ -38,7 +38,7 @@ use an App Store Connect key supplied via `ASC_KEY_ID`, `ASC_PRIVATE_KEY_PATH`
 and, for team keys only, `ASC_ISSUER_ID`. Keep credentials outside the repository.
 
 ```sh
-dmg="$out/Zeg-0.1.3-arm64.dmg"
+dmg="$out/Zeg-0.1.4-arm64.dmg"
 uvx --from dmgbuild==1.6.7 --with ds-store==1.3.4 --with mac-alias==2.2.4 \
   dmgbuild -s Documentation/Distribution/preview-dmg.py \
   -D app="$out/disk/Zeg.app" Zeg "$dmg"
@@ -102,7 +102,7 @@ in `assets`, run the following from the tagged checkout.
 
 ```sh
 repo=stephansturges/Zeg
-tag=v0.1.3
+tag=v0.1.4
 gh api "repos/$repo/releases/$release_id" > "$out/draft.json"
 python3 scripts/attest-release.py prepare "$out/draft.json" "$assets" > "$out/dispatch.json"
 gh workflow run attest.yml --repo "$repo" --ref "$tag" --json < "$out/dispatch.json"
@@ -124,16 +124,14 @@ The [product page](https://stephansturges.github.io/Zeg/) is a static
 copy of [Site](../Site). Run `python3 -m http.server --bind 127.0.0.1 --directory Site`
 from the repository root to preview it. Tapping the orange Fn key cycles through
 16 scripted messages in nine languages. The Quick and Smart comparison uses captured outputs from the
-release editor on synthetic transcripts. The video shows the actual overlay, and the menu and setup
-screens use sample settings. The fonts are served locally with their
+release editor on synthetic transcripts. The video shows the earlier three-line overlay. The Continue guide shows the build 26 result panel. The menu and setup screens use sample settings. The fonts are served locally with their
 [Inter Tight](../Site/assets/fonts/Inter-Tight-OFL.txt) and
 [IBM Plex Mono](../Site/assets/fonts/IBM-Plex-Mono-OFL.txt) licenses.
 
 The [scored examples](../Site/assets/edits.json) come from [Smart Mode Eval](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/blob/0fc3fb12b9efc301b6168337d28048c7710e9db7/metrics/examples.json). They have a separate source from the Mac demo. Match each illustration and caption to the case ID. Check both recorded outputs, including any warning. The long example offers a shorter excerpt and the full text. Preserve the [dataset credit](SMART_MODE.md#check-the-receipts). Refresh the content hashes on asset URLs in `index.html` when changing the files.
 
 The [progress graph](../Site/edits.js) uses the `match` and `raw_match` columns from
-`metrics/panels.csv` and `metrics/choices.csv` in that same revision. Keep the two
-branches from D distinct. Check the graph with both scoring options and switch
+`metrics/panels.csv` and `metrics/choices.csv` in that same revision. Build 26 replays editor E under [the new output checks](../Research/SmartMode/README.md#what-changed-in-014). Use the same raw results for 0.1.3 and 0.1.4. Keep the two branches from D distinct. Check the graph with both scoring options and switch
 between examples in WebKit. It can reuse stale SVG artwork on a fragment change.
 
 Before publishing a new version, update the release links, size, signing
