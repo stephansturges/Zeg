@@ -134,6 +134,8 @@ We used **9,830,400 supervised training rows** across C, D and E, counting repla
 
 The [interactive gallery](https://stephansturges.github.io/Zeg/#edits) uses a [local copy](../Site/assets/edits.json) of [35 selected examples](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/blob/0fc3fb12b9efc301b6168337d28048c7710e9db7/metrics/examples.json). The case and prediction links use zero-based row numbers. The stable join key is `id`. Three featured cases from an older test panel have only a 0.1.3 release result, so the gallery leaves out the 0.1.2 comparison on those examples. The [complete evaluation](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval) includes other versions, all the misses and withheld drafts.
 
+[Compare four editors](https://stephansturges.github.io/Zeg/#climb) on seven tests. Switch between **Raw drafts** and **After checks** to see how often a correct draft was withheld. Try [quantity edits](https://stephansturges.github.io/Zeg/?panel=position#climb), where 183 of the 369 matching drafts tripped a check.
+
 From the downloaded evaluation repository, run these with Python 3.10 or later. They score recorded outputs without loading a model.
 
 ```sh

@@ -1,0 +1,4009 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="510" height="399" viewBox="0 0 510 399" stroke-linecap="round" stroke-linejoin="round">
+  <style>.art { display: none } .art:target { display: inline }</style>
+  <defs>
+    <linearGradient id="flame" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffae63"/>
+      <stop offset="0.33" stop-color="#ff6d29"/>
+      <stop offset="0.67" stop-color="#dc4512"/>
+      <stop offset="1" stop-color="#a33511"/>
+    </linearGradient>
+    <linearGradient id="rust" x2="1" y2="0">
+      <stop offset="0" stop-color="#a93515"/>
+      <stop offset="0.25" stop-color="#e36123"/>
+      <stop offset="0.5" stop-color="#ff8950"/>
+      <stop offset="0.75" stop-color="#c94b1e"/>
+      <stop offset="1" stop-color="#873016"/>
+    </linearGradient>
+    <linearGradient id="terra" x2="1" y2="0.15">
+      <stop offset="0" stop-color="#8b301a"/>
+      <stop offset="0.25" stop-color="#de5a29"/>
+      <stop offset="0.5" stop-color="#fc8650"/>
+      <stop offset="0.75" stop-color="#c8441c"/>
+      <stop offset="1" stop-color="#7a2c15"/>
+    </linearGradient>
+    <linearGradient id="ivory" x2="1" y2="1">
+      <stop offset="0" stop-color="#fffffb"/>
+      <stop offset="0.33" stop-color="#f6f0dc"/>
+      <stop offset="0.67" stop-color="#ddd5c4"/>
+      <stop offset="1" stop-color="#aca899"/>
+    </linearGradient>
+    <linearGradient id="page" x2="1" y2="1">
+      <stop offset="0" stop-color="#fffffb"/>
+      <stop offset="0.5" stop-color="#fffbed"/>
+      <stop offset="1" stop-color="#e4d8be"/>
+    </linearGradient>
+    <linearGradient id="moss" x2="1" y2="1">
+      <stop offset="0" stop-color="#bcc978"/>
+      <stop offset="0.5" stop-color="#829849"/>
+      <stop offset="1" stop-color="#405f38"/>
+    </linearGradient>
+    <linearGradient id="dark" x2="1" y2="1">
+      <stop offset="0" stop-color="#585950"/>
+      <stop offset="0.5" stop-color="#31322f"/>
+      <stop offset="1" stop-color="#1d201b"/>
+    </linearGradient>
+    <linearGradient id="teal" x2="1" y2="1">
+      <stop offset="0" stop-color="#86bfb6"/>
+      <stop offset="0.5" stop-color="#43817b"/>
+      <stop offset="1" stop-color="#245155"/>
+    </linearGradient>
+    <linearGradient id="brass" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe9a8"/>
+      <stop offset="0.5" stop-color="#f6b34c"/>
+      <stop offset="1" stop-color="#bb6621"/>
+    </linearGradient>
+    <linearGradient id="gold" x2="1" y2="0.08">
+      <stop offset="0" stop-color="#9a5922"/>
+      <stop offset="0.25" stop-color="#f2a846"/>
+      <stop offset="0.5" stop-color="#ffe39c"/>
+      <stop offset="0.75" stop-color="#eba23b"/>
+      <stop offset="1" stop-color="#864919"/>
+    </linearGradient>
+    <linearGradient id="steel" x2="1" y2="0.14">
+      <stop offset="0" stop-color="#747670"/>
+      <stop offset="0.25" stop-color="#ebe9de"/>
+      <stop offset="0.5" stop-color="#fffef9"/>
+      <stop offset="0.75" stop-color="#b7b6ac"/>
+      <stop offset="1" stop-color="#868880"/>
+    </linearGradient>
+    <linearGradient id="glint" x2="1" y2="1">
+      <stop offset="0" stop-color="#fcfcf6"/>
+      <stop offset="0.33" stop-color="#d6dad4"/>
+      <stop offset="0.67" stop-color="#777e7a"/>
+      <stop offset="1" stop-color="#ddded6"/>
+    </linearGradient>
+    <linearGradient id="wood" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7c579"/>
+      <stop offset="0.5" stop-color="#d68b48"/>
+      <stop offset="1" stop-color="#9b5128"/>
+    </linearGradient>
+    <linearGradient id="wicker" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd18a"/>
+      <stop offset="0.5" stop-color="#d88c42"/>
+      <stop offset="1" stop-color="#a86128"/>
+    </linearGradient>
+    <linearGradient id="brown" x2="1" y2="1">
+      <stop offset="0" stop-color="#93512e"/>
+      <stop offset="0.5" stop-color="#6d3e2a"/>
+      <stop offset="1" stop-color="#452e24"/>
+    </linearGradient>
+    <linearGradient id="felt" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff914b"/>
+      <stop offset="0.5" stop-color="#eb5f26"/>
+      <stop offset="1" stop-color="#c23915"/>
+    </linearGradient>
+    <linearGradient id="berry" x2="1" y2="1">
+      <stop offset="0" stop-color="#df5951"/>
+      <stop offset="0.5" stop-color="#a52d41"/>
+      <stop offset="1" stop-color="#641b35"/>
+    </linearGradient>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop offset="0" stop-color="#c5e1d7"/>
+      <stop offset="0.5" stop-color="#e8f0db"/>
+      <stop offset="1" stop-color="#fbd69e"/>
+    </linearGradient>
+    <radialGradient id="loaf" cx="0.42" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#fff0ae"/>
+      <stop offset="0.25" stop-color="#f8b451"/>
+      <stop offset="0.5" stop-color="#d67a28"/>
+      <stop offset="0.75" stop-color="#94411a"/>
+      <stop offset="1" stop-color="#6a2b11"/>
+    </radialGradient>
+    <radialGradient id="dough" cx="0.42" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#fff1bb"/>
+      <stop offset="0.33" stop-color="#f6b957"/>
+      <stop offset="0.67" stop-color="#dd8335"/>
+      <stop offset="1" stop-color="#974117"/>
+    </radialGradient>
+    <radialGradient id="tomato" cx="0.42" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#ffac4f"/>
+      <stop offset="0.33" stop-color="#f8762c"/>
+      <stop offset="0.67" stop-color="#db3a11"/>
+      <stop offset="1" stop-color="#9a230c"/>
+    </radialGradient>
+    <radialGradient id="grape" cx="0.42" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#b390a8"/>
+      <stop offset="0.33" stop-color="#77506b"/>
+      <stop offset="0.67" stop-color="#553249"/>
+      <stop offset="1" stop-color="#311f30"/>
+    </radialGradient>
+    <radialGradient id="jam" cx="0.42" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#ed5b47"/>
+      <stop offset="0.33" stop-color="#c22630"/>
+      <stop offset="0.67" stop-color="#7e1523"/>
+      <stop offset="1" stop-color="#520f1c"/>
+    </radialGradient>
+    <radialGradient id="pot" cx="0.42" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#bbdcca"/>
+      <stop offset="0.33" stop-color="#71ada1"/>
+      <stop offset="0.67" stop-color="#397875"/>
+      <stop offset="1" stop-color="#245053"/>
+    </radialGradient>
+    <radialGradient id="pea" cx="0.42" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#d4dd79"/>
+      <stop offset="0.5" stop-color="#9db351"/>
+      <stop offset="1" stop-color="#537b39"/>
+    </radialGradient>
+    <radialGradient id="moon" cx="0.42" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#ffffef"/>
+      <stop offset="0.5" stop-color="#fff2b4"/>
+      <stop offset="1" stop-color="#f3bd59"/>
+    </radialGradient>
+    <radialGradient id="night" cx="0.5" cy="0.76" r="0.8">
+      <stop offset="0" stop-color="#425856"/>
+      <stop offset="0.5" stop-color="#223939"/>
+      <stop offset="1" stop-color="#152828"/>
+    </radialGradient>
+    <g id="leaf">
+      <path d="M0 0Q-10-37 33-46Q36-9 0 0" fill="url(#moss)"/>
+      <path d="M1-2L23-33" fill="none" stroke="#f3e99e" stroke-width="1.8"/>
+    </g>
+    <g id="sprig">
+      <path d="M0 0Q3-36 19-64" fill="none" stroke="#627737" stroke-width="4"/>
+      <g transform="translate(5 -20) rotate(11) scale(0.75)">
+        <use href="#leaf"/>
+      </g>
+      <g transform="translate(2 -8) rotate(-65) scale(0.7)">
+        <use href="#leaf"/>
+      </g>
+      <g transform="translate(14 -47) rotate(-30) scale(0.62)">
+        <use href="#leaf"/>
+      </g>
+    </g>
+    <g id="wheat">
+      <path d="M1 71Q-3 17 2-59" fill="none" stroke="#bc7c30" stroke-width="4"/>
+      <g transform="translate(0 32)">
+        <path d="M0 0Q-24-3-21-26Q-1-21 0 0" fill="url(#brass)" stroke="#ad6526" stroke-width="1.4"/>
+        <path d="M0-3Q21-9 19-29Q0-24 0-3" fill="url(#brass)" stroke="#ad6526" stroke-width="1.4"/>
+      </g>
+      <g transform="translate(0.35 14)">
+        <path d="M0 0Q-24-3-21-26Q-1-21 0 0" fill="url(#brass)" stroke="#ad6526" stroke-width="1.4"/>
+        <path d="M0-3Q21-9 19-29Q0-24 0-3" fill="url(#brass)" stroke="#ad6526" stroke-width="1.4"/>
+      </g>
+      <g transform="translate(0.7 -4)">
+        <path d="M0 0Q-24-3-21-26Q-1-21 0 0" fill="url(#brass)" stroke="#ad6526" stroke-width="1.4"/>
+        <path d="M0-3Q21-9 19-29Q0-24 0-3" fill="url(#brass)" stroke="#ad6526" stroke-width="1.4"/>
+      </g>
+      <g transform="translate(1.0499999999999998 -22)">
+        <path d="M0 0Q-24-3-21-26Q-1-21 0 0" fill="url(#brass)" stroke="#ad6526" stroke-width="1.4"/>
+        <path d="M0-3Q21-9 19-29Q0-24 0-3" fill="url(#brass)" stroke="#ad6526" stroke-width="1.4"/>
+      </g>
+      <g transform="translate(1.4 -40)">
+        <path d="M0 0Q-24-3-21-26Q-1-21 0 0" fill="url(#brass)" stroke="#ad6526" stroke-width="1.4"/>
+        <path d="M0-3Q21-9 19-29Q0-24 0-3" fill="url(#brass)" stroke="#ad6526" stroke-width="1.4"/>
+      </g>
+      <path d="M1-54Q-12-71 2-94Q17-70 1-54" fill="url(#brass)" stroke="#ad6526" stroke-width="1.4"/>
+    </g>
+    <g id="star">
+      <path d="M0-16Q1-2 14 0Q2 1 0 16Q-2 1-14 0Q-2-2 0-16" fill="#ffd17c"/>
+    </g>
+    <g id="note">
+      <path d="M-16 21V-35L32-47V9H25V-27L-9-18V21Z" fill="#252621"/>
+      <g transform="translate(-26 22) rotate(-18)">
+        <ellipse cx="0" cy="0" rx="17" ry="12" fill="#252621"/>
+      </g>
+      <g transform="translate(22 10) rotate(-18)">
+        <ellipse cx="0" cy="0" rx="17" ry="12" fill="#252621"/>
+      </g>
+    </g>
+    <g id="quaver">
+      <path d="M-2 22V-48H5C5-26 48-27 21 9Q29-12 5-16V26Z" fill="#252621"/>
+      <g transform="translate(-12 23) rotate(-19)">
+        <ellipse cx="0" cy="0" rx="18" ry="12" fill="#252621"/>
+      </g>
+    </g>
+    <g id="roll">
+      <g transform="translate(7 10)">
+        <g opacity="0.17">
+          <ellipse cx="0" cy="0" rx="97" ry="62" fill="#301d12"/>
+        </g>
+      </g>
+      <ellipse cx="0" cy="0" rx="96" ry="60" fill="url(#loaf)"/>
+      <g transform="translate(-40 -10) rotate(24)">
+        <path d="M-12 32Q-29-3-1-40Q-11-3 3 35Z" fill="#ffe3a2"/>
+        <path d="M0-36Q-12-11 0 31" fill="none" stroke="#be6522" stroke-width="4"/>
+      </g>
+      <g transform="translate(0 -10) rotate(24)">
+        <path d="M-12 32Q-29-3-1-40Q-11-3 3 35Z" fill="#ffe3a2"/>
+        <path d="M0-36Q-12-11 0 31" fill="none" stroke="#be6522" stroke-width="4"/>
+      </g>
+      <g transform="translate(40 -10) rotate(24)">
+        <path d="M-12 32Q-29-3-1-40Q-11-3 3 35Z" fill="#ffe3a2"/>
+        <path d="M0-36Q-12-11 0 31" fill="none" stroke="#be6522" stroke-width="4"/>
+      </g>
+      <g transform="translate(-60 -35)">
+        <ellipse cx="0" cy="0" rx="1.9" ry="3.8" fill="#ffe1a3"/>
+      </g>
+      <g transform="translate(-23 27) rotate(43)">
+        <ellipse cx="0" cy="0" rx="1.9" ry="3.8" fill="#ffe1a3"/>
+      </g>
+      <g transform="translate(14 -27) rotate(86)">
+        <ellipse cx="0" cy="0" rx="1.9" ry="3.8" fill="#ffe1a3"/>
+      </g>
+      <g transform="translate(51 26) rotate(129)">
+        <ellipse cx="0" cy="0" rx="1.9" ry="3.8" fill="#ffe1a3"/>
+      </g>
+      <g transform="translate(-32 -19) rotate(172)">
+        <ellipse cx="0" cy="0" rx="1.9" ry="3.8" fill="#ffe1a3"/>
+      </g>
+      <g transform="translate(5 25) rotate(215)">
+        <ellipse cx="0" cy="0" rx="1.9" ry="3.8" fill="#ffe1a3"/>
+      </g>
+      <g transform="translate(42 -29) rotate(258)">
+        <ellipse cx="0" cy="0" rx="1.9" ry="3.8" fill="#ffe1a3"/>
+      </g>
+      <g transform="translate(-41 24) rotate(301)">
+        <ellipse cx="0" cy="0" rx="1.9" ry="3.8" fill="#ffe1a3"/>
+      </g>
+      <g transform="translate(-4 -21) rotate(344)">
+        <ellipse cx="0" cy="0" rx="1.9" ry="3.8" fill="#ffe1a3"/>
+      </g>
+      <g transform="translate(33 23) rotate(387)">
+        <ellipse cx="0" cy="0" rx="1.9" ry="3.8" fill="#ffe1a3"/>
+      </g>
+      <g transform="translate(-50 -31) rotate(430)">
+        <ellipse cx="0" cy="0" rx="1.9" ry="3.8" fill="#ffe1a3"/>
+      </g>
+      <g transform="translate(-13 22) rotate(473)">
+        <ellipse cx="0" cy="0" rx="1.9" ry="3.8" fill="#ffe1a3"/>
+      </g>
+      <g transform="translate(24 -23) rotate(516)">
+        <ellipse cx="0" cy="0" rx="1.9" ry="3.8" fill="#ffe1a3"/>
+      </g>
+      <g transform="translate(-59 34) rotate(559)">
+        <ellipse cx="0" cy="0" rx="1.9" ry="3.8" fill="#ffe1a3"/>
+      </g>
+    </g>
+    <g id="baguette">
+      <g transform="translate(6 7)">
+        <g opacity="0.17">
+          <rect x="-39" y="-150" width="78" height="300" rx="39" fill="#301d12"/>
+        </g>
+      </g>
+      <rect x="-40" y="-153" width="80" height="303" rx="40" fill="url(#dough)"/>
+      <g transform="translate(0 -110) rotate(17)">
+        <path d="M-32 19Q-20-10 29-20Q26 10 -32 19" fill="#ffdf93"/>
+        <path d="M-27 13Q-7-10 23-19" fill="none" stroke="#c17327" stroke-width="4"/>
+      </g>
+      <g transform="translate(0 -68) rotate(17)">
+        <path d="M-32 19Q-20-10 29-20Q26 10 -32 19" fill="#ffdf93"/>
+        <path d="M-27 13Q-7-10 23-19" fill="none" stroke="#c17327" stroke-width="4"/>
+      </g>
+      <g transform="translate(0 -26) rotate(17)">
+        <path d="M-32 19Q-20-10 29-20Q26 10 -32 19" fill="#ffdf93"/>
+        <path d="M-27 13Q-7-10 23-19" fill="none" stroke="#c17327" stroke-width="4"/>
+      </g>
+      <g transform="translate(0 16) rotate(17)">
+        <path d="M-32 19Q-20-10 29-20Q26 10 -32 19" fill="#ffdf93"/>
+        <path d="M-27 13Q-7-10 23-19" fill="none" stroke="#c17327" stroke-width="4"/>
+      </g>
+      <g transform="translate(0 58) rotate(17)">
+        <path d="M-32 19Q-20-10 29-20Q26 10 -32 19" fill="#ffdf93"/>
+        <path d="M-27 13Q-7-10 23-19" fill="none" stroke="#c17327" stroke-width="4"/>
+      </g>
+      <g transform="translate(0 100) rotate(17)">
+        <path d="M-32 19Q-20-10 29-20Q26 10 -32 19" fill="#ffdf93"/>
+        <path d="M-27 13Q-7-10 23-19" fill="none" stroke="#c17327" stroke-width="4"/>
+      </g>
+      <path d="M-33-88v158" fill="none" stroke="#ffda7955" stroke-width="4"/>
+    </g>
+    <g id="flour">
+      <g opacity="0.8">
+        <circle cx="0" cy="0" r="2.3" fill="#fff9da"/>
+        <circle cx="31" cy="10.94" r="3.3" fill="#fff9da"/>
+        <circle cx="0" cy="11.82" r="4.3" fill="#fff9da"/>
+        <circle cx="31" cy="1.83" r="2.3" fill="#fff9da"/>
+        <circle cx="0" cy="-9.84" r="3.3" fill="#fff9da"/>
+        <circle cx="31" cy="-12.47" r="4.3" fill="#fff9da"/>
+        <circle cx="0" cy="-3.63" r="2.3" fill="#fff9da"/>
+      </g>
+    </g>
+    <g id="cloth">
+      <g transform="translate(6 10)">
+        <g opacity="0.17">
+          <rect x="-112" y="-142" width="224" height="284" rx="10" fill="#301d12"/>
+        </g>
+      </g>
+      <rect x="-112" y="-142" width="224" height="284" rx="10" fill="url(#page)"/>
+      <g opacity="0.4">
+        <g transform="translate(-95 -142)">
+          <rect x="0" y="0" width="17" height="284" fill="#fa6b33"/>
+        </g>
+        <g transform="translate(-60 -142)">
+          <rect x="0" y="0" width="17" height="284" fill="#fa6b33"/>
+        </g>
+        <g transform="translate(-25 -142)">
+          <rect x="0" y="0" width="17" height="284" fill="#fa6b33"/>
+        </g>
+        <g transform="translate(10 -142)">
+          <rect x="0" y="0" width="17" height="284" fill="#fa6b33"/>
+        </g>
+        <g transform="translate(45 -142)">
+          <rect x="0" y="0" width="17" height="284" fill="#fa6b33"/>
+        </g>
+        <g transform="translate(80 -142)">
+          <rect x="0" y="0" width="17" height="284" fill="#fa6b33"/>
+        </g>
+        <g transform="translate(-112 -120)">
+          <rect x="0" y="0" width="224" height="16" fill="#ef5726"/>
+        </g>
+        <g transform="translate(-112 -85)">
+          <rect x="0" y="0" width="224" height="16" fill="#ef5726"/>
+        </g>
+        <g transform="translate(-112 -50)">
+          <rect x="0" y="0" width="224" height="16" fill="#ef5726"/>
+        </g>
+        <g transform="translate(-112 -15)">
+          <rect x="0" y="0" width="224" height="16" fill="#ef5726"/>
+        </g>
+        <g transform="translate(-112 20)">
+          <rect x="0" y="0" width="224" height="16" fill="#ef5726"/>
+        </g>
+        <g transform="translate(-112 55)">
+          <rect x="0" y="0" width="224" height="16" fill="#ef5726"/>
+        </g>
+        <g transform="translate(-112 90)">
+          <rect x="0" y="0" width="224" height="16" fill="#ef5726"/>
+        </g>
+        <g transform="translate(-112 125)">
+          <rect x="0" y="0" width="224" height="16" fill="#ef5726"/>
+        </g>
+      </g>
+      <path d="M-104-134H104V134H-104Z" fill="none" stroke="#aa5223" stroke-width="2" stroke-dasharray="6 6"/>
+    </g>
+    <linearGradient id="orange" x2="0.8" y2="1">
+      <stop stop-color="#ff9953"/>
+      <stop offset="1" stop-color="#e44106"/>
+    </linearGradient>
+    <linearGradient id="cream" x2="0.8" y2="1">
+      <stop stop-color="#fffdf7"/>
+      <stop offset="1" stop-color="#bfb9a9"/>
+    </linearGradient>
+    <radialGradient id="tea">
+      <stop stop-color="#e98116"/>
+      <stop offset="0.78" stop-color="#b34b09"/>
+      <stop offset="1" stop-color="#612307"/>
+    </radialGradient>
+    <g id="skate">
+      <g transform="translate(2 12)">
+        <g opacity="0.17">
+          <path d="M-91 74H139Q141 102 110 102H-91Z" fill="#301d12"/>
+        </g>
+      </g>
+      <path d="M-85 20H-47L-43 56Q-30 78-14 78H19Q48 78 54 42H99L89 76H124Q149 73 152 52Q166 99 119 101H-97V76H-86Z" fill="url(#glint)" stroke="#63645f" stroke-width="3"/>
+      <path d="M-92 91H119Q139 90 148 81" fill="none" stroke="#fffff8" stroke-width="4"/>
+      <path d="M-103 10L-101-130H17Q21-39 99-27Q152-22 152 18Q152 44 96 45L-11 43L-53 34L-101 34Z" fill="url(#ivory)" stroke="#c1b399" stroke-width="3"/>
+      <path d="M-110-139Q-55-148 20-141L24-96Q-42-85-109-94Z" fill="url(#flame)"/>
+      <path d="M-107 8Q-52 20 1 25Q101 33 151 11L153 31Q126 53 3 45L-52 32L-55 49H-108Z" fill="url(#dark)"/>
+      <path d="M-99-66Q-28-67-32-18L-21 17L-104 9Z" fill="#d2c7af"/>
+      <path d="M-94-60Q-44-65-40-18L-34 12" fill="none" stroke="#a49577" stroke-width="2" stroke-dasharray="6 6"/>
+      <g transform="translate(-14 -78) rotate(-14)">
+        <circle cx="0" cy="0" r="6" fill="#252621"/>
+        <path d="M0 0l38-8" fill="none" stroke="#934020" stroke-width="6"/>
+        <path d="M0-2l38-8" fill="none" stroke="#ff973f" stroke-width="3"/>
+      </g>
+      <g transform="translate(-10.9 -61) rotate(-18)">
+        <circle cx="0" cy="0" r="6" fill="#252621"/>
+        <path d="M0 0l38-8" fill="none" stroke="#934020" stroke-width="6"/>
+        <path d="M0-2l38-8" fill="none" stroke="#ff973f" stroke-width="3"/>
+      </g>
+      <g transform="translate(-1.5999999999999996 -44) rotate(-22)">
+        <circle cx="0" cy="0" r="6" fill="#252621"/>
+        <path d="M0 0l38-8" fill="none" stroke="#934020" stroke-width="6"/>
+        <path d="M0-2l38-8" fill="none" stroke="#ff973f" stroke-width="3"/>
+      </g>
+      <g transform="translate(13.900000000000002 -27) rotate(-26)">
+        <circle cx="0" cy="0" r="6" fill="#252621"/>
+        <path d="M0 0l38-8" fill="none" stroke="#934020" stroke-width="6"/>
+        <path d="M0-2l38-8" fill="none" stroke="#ff973f" stroke-width="3"/>
+      </g>
+      <g transform="translate(35.6 -10) rotate(-30)">
+        <circle cx="0" cy="0" r="6" fill="#252621"/>
+        <path d="M0 0l38-8" fill="none" stroke="#934020" stroke-width="6"/>
+        <path d="M0-2l38-8" fill="none" stroke="#ff973f" stroke-width="3"/>
+      </g>
+      <path d="M93 3q29-7 41 2" fill="none" stroke="#fffdf4" stroke-width="6"/>
+    </g>
+    <g id="calendar">
+      <g transform="translate(7 10)">
+        <g opacity="0.17">
+          <rect x="-94" y="-98" width="188" height="194" rx="16" fill="#301d12"/>
+        </g>
+      </g>
+      <rect x="-94" y="-98" width="188" height="194" rx="16" fill="url(#ivory)"/>
+      <rect x="-94" y="-106" width="188" height="189" rx="12" fill="url(#page)"/>
+      <path d="M-94-50v-44q0-12 12-12H82q12 0 12 12v44Z" fill="url(#flame)"/>
+      <g transform="translate(-63 -117)">
+        <rect x="-6" y="0" width="13" height="32" rx="6" fill="url(#dark)"/>
+      </g>
+      <g transform="translate(-21 -117)">
+        <rect x="-6" y="0" width="13" height="32" rx="6" fill="url(#dark)"/>
+      </g>
+      <g transform="translate(21 -117)">
+        <rect x="-6" y="0" width="13" height="32" rx="6" fill="url(#dark)"/>
+      </g>
+      <g transform="translate(63 -117)">
+        <rect x="-6" y="0" width="13" height="32" rx="6" fill="url(#dark)"/>
+      </g>
+    </g>
+    <g id="seedling">
+      <path d="M0 56Q9 15-2-26" fill="none" stroke="#546432" stroke-width="6"/>
+      <g transform="translate(2 17) rotate(-73) scale(1.4)">
+        <g transform="translate(0 0)">
+          <use href="#leaf"/>
+        </g>
+      </g>
+      <g transform="translate(3 -3) rotate(20) scale(1.3)">
+        <use href="#leaf"/>
+      </g>
+      <g transform="translate(-2 -14) rotate(-52) scale(0.78)">
+        <use href="#leaf"/>
+      </g>
+    </g>
+    <g id="brassKey">
+      <g transform="translate(7 10)">
+        <g opacity="0.17">
+          <circle cx="0" cy="0" r="51" fill="#301d12"/>
+          <rect x="-15" y="0" width="32" height="214" rx="3" fill="#301d12"/>
+        </g>
+      </g>
+      <rect x="-18" y="10" width="36" height="207" rx="6" fill="url(#gold)"/>
+      <path d="M8 167h40v15H37v17h14v21H10Z" fill="url(#brass)"/>
+      <path d="M-9 58v151" fill="none" stroke="#fff1a0" stroke-width="5"/>
+      <circle cx="0" cy="0" r="53" fill="url(#brass)" stroke="#a45d22" stroke-width="3"/>
+      <circle cx="0" cy="0" r="34" fill="#432d22" stroke="#fff0b4" stroke-width="5"/>
+      <circle cx="0" cy="0" r="26" fill="url(#gold)"/>
+    </g>
+    <g id="parcelLabel">
+      <g transform="translate(1 3)">
+        <g opacity="0.17">
+          <rect x="-65" y="-42" width="130" height="84" rx="6" fill="#301d12"/>
+        </g>
+      </g>
+      <rect x="-65" y="-42" width="130" height="84" rx="6" fill="url(#page)"/>
+      <text x="-1" y="-6" fill="#252621" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="740" font-size="33">5471</text>
+      <rect x="-56" y="4" width="1.6" height="22" fill="#252621"/>
+      <rect x="-52" y="4" width="3" height="23" fill="#252621"/>
+      <rect x="-48" y="4" width="1.6" height="24" fill="#252621"/>
+      <rect x="-44" y="4" width="1.6" height="22" fill="#252621"/>
+      <rect x="-40" y="4" width="1.6" height="23" fill="#252621"/>
+      <rect x="-36" y="4" width="1.6" height="24" fill="#252621"/>
+      <rect x="-32" y="4" width="3" height="22" fill="#252621"/>
+      <rect x="-28" y="4" width="1.6" height="23" fill="#252621"/>
+      <rect x="-24" y="4" width="1.6" height="24" fill="#252621"/>
+      <rect x="-20" y="4" width="1.6" height="22" fill="#252621"/>
+      <rect x="-16" y="4" width="1.6" height="23" fill="#252621"/>
+      <rect x="-12" y="4" width="3" height="24" fill="#252621"/>
+      <rect x="-8" y="4" width="1.6" height="22" fill="#252621"/>
+      <rect x="-4" y="4" width="1.6" height="23" fill="#252621"/>
+      <rect x="0" y="4" width="1.6" height="24" fill="#252621"/>
+      <rect x="4" y="4" width="1.6" height="22" fill="#252621"/>
+      <rect x="8" y="4" width="3" height="23" fill="#252621"/>
+      <rect x="12" y="4" width="1.6" height="24" fill="#252621"/>
+      <rect x="16" y="4" width="1.6" height="22" fill="#252621"/>
+      <rect x="20" y="4" width="1.6" height="23" fill="#252621"/>
+      <rect x="24" y="4" width="1.6" height="24" fill="#252621"/>
+      <rect x="28" y="4" width="3" height="22" fill="#252621"/>
+      <rect x="32" y="4" width="1.6" height="23" fill="#252621"/>
+      <rect x="36" y="4" width="1.6" height="24" fill="#252621"/>
+      <rect x="40" y="4" width="1.6" height="22" fill="#252621"/>
+      <rect x="44" y="4" width="1.6" height="23" fill="#252621"/>
+      <rect x="48" y="4" width="3" height="24" fill="#252621"/>
+      <rect x="52" y="4" width="1.6" height="22" fill="#252621"/>
+      <rect x="56" y="4" width="1.6" height="23" fill="#252621"/>
+    </g>
+    <g id="bat">
+      <path d="M-56-20Q-21-23-9-2L-6-14L1-7L10-15L10-1Q24-26 56-23Q46-12 44 2Q25-1 21 11Q10 5 1 24Q-7 6-21 12Q-25-3-43 4Q-43-11-56-20Z" fill="#171916"/>
+    </g>
+    <g id="batNight">
+      <g transform="translate(5 8)">
+        <g opacity="0.17">
+          <circle cx="0" cy="0" r="169" fill="#301d12"/>
+        </g>
+      </g>
+      <circle cx="0" cy="0" r="169" fill="url(#night)"/>
+      <circle cx="0" cy="0" r="159" fill="none" stroke="#779285" stroke-width="2"/>
+      <circle cx="70" cy="-85" r="47" fill="url(#moon)"/>
+      <circle cx="-113" cy="-123" r="1" fill="#fff1c5"/>
+      <circle cx="-84" cy="-66" r="2" fill="#fff1c5"/>
+      <circle cx="-55" cy="-120" r="3" fill="#fff1c5"/>
+      <circle cx="-26" cy="-63" r="1" fill="#fff1c5"/>
+      <circle cx="3" cy="-117" r="2" fill="#fff1c5"/>
+      <circle cx="32" cy="-60" r="3" fill="#fff1c5"/>
+      <circle cx="61" cy="-114" r="1" fill="#fff1c5"/>
+      <circle cx="90" cy="-57" r="2" fill="#fff1c5"/>
+      <circle cx="-102" cy="-111" r="3" fill="#fff1c5"/>
+      <circle cx="-73" cy="-54" r="1" fill="#fff1c5"/>
+      <circle cx="-44" cy="-108" r="2" fill="#fff1c5"/>
+      <circle cx="-15" cy="-51" r="3" fill="#fff1c5"/>
+      <circle cx="14" cy="-105" r="1" fill="#fff1c5"/>
+      <circle cx="43" cy="-48" r="2" fill="#fff1c5"/>
+      <circle cx="72" cy="-102" r="3" fill="#fff1c5"/>
+      <circle cx="101" cy="-45" r="1" fill="#fff1c5"/>
+      <circle cx="-91" cy="-99" r="2" fill="#fff1c5"/>
+      <circle cx="-62" cy="-42" r="3" fill="#fff1c5"/>
+      <g transform="translate(-72 -114) rotate(7) scale(0.55)">
+        <use href="#star"/>
+      </g>
+      <g transform="translate(18 -101) scale(0.45)">
+        <use href="#star"/>
+      </g>
+      <g transform="translate(75 -89) rotate(12) scale(0.73)">
+        <use href="#bat"/>
+      </g>
+      <g transform="translate(-142 -99) rotate(-21) scale(0.89)">
+        <use href="#bat"/>
+      </g>
+    </g>
+    <g id="paper">
+      <g transform="translate(7 10)">
+        <g opacity="0.17">
+          <rect x="-110" y="-143" width="220" height="286" rx="6" fill="#301d12"/>
+        </g>
+      </g>
+      <rect x="-110" y="-143" width="220" height="286" rx="6" fill="url(#page)"/>
+      <path d="M-80-143V143" fill="none" stroke="#ed826566" stroke-width="3"/>
+      <g transform="translate(-110 -92)">
+        <path d="M0 0H220" fill="none" stroke="#6898a334" stroke-width="2"/>
+      </g>
+      <g transform="translate(-110 -72)">
+        <path d="M0 0H220" fill="none" stroke="#6898a334" stroke-width="2"/>
+      </g>
+      <g transform="translate(-110 -52)">
+        <path d="M0 0H220" fill="none" stroke="#6898a334" stroke-width="2"/>
+      </g>
+      <g transform="translate(-110 -32)">
+        <path d="M0 0H220" fill="none" stroke="#6898a334" stroke-width="2"/>
+      </g>
+      <g transform="translate(-110 -12)">
+        <path d="M0 0H220" fill="none" stroke="#6898a334" stroke-width="2"/>
+      </g>
+      <g transform="translate(-110 8)">
+        <path d="M0 0H220" fill="none" stroke="#6898a334" stroke-width="2"/>
+      </g>
+      <g transform="translate(-110 28)">
+        <path d="M0 0H220" fill="none" stroke="#6898a334" stroke-width="2"/>
+      </g>
+      <g transform="translate(-110 48)">
+        <path d="M0 0H220" fill="none" stroke="#6898a334" stroke-width="2"/>
+      </g>
+      <g transform="translate(-110 68)">
+        <path d="M0 0H220" fill="none" stroke="#6898a334" stroke-width="2"/>
+      </g>
+      <g transform="translate(-110 88)">
+        <path d="M0 0H220" fill="none" stroke="#6898a334" stroke-width="2"/>
+      </g>
+      <g transform="translate(-110 108)">
+        <path d="M0 0H220" fill="none" stroke="#6898a334" stroke-width="2"/>
+      </g>
+    </g>
+    <g id="pen">
+      <g transform="translate(7 10)">
+        <g opacity="0.17">
+          <rect x="-15" y="-114" width="30" height="219" rx="9" fill="#301d12"/>
+        </g>
+      </g>
+      <rect x="-17" y="-121" width="34" height="214" rx="11" fill="url(#teal)"/>
+      <rect x="-18" y="-110" width="36" height="13" rx="2" fill="url(#brass)"/>
+      <rect x="-17" y="41" width="34" height="23" rx="4" fill="url(#dark)"/>
+      <path d="M-9 61H9L16 94L0 127L-16 94Z" fill="url(#brass)"/>
+      <path d="M0 89v37" fill="none" stroke="#573122" stroke-width="3"/>
+      <circle cx="0" cy="90" r="4" fill="#593827"/>
+      <path d="M-7-80V21" fill="none" stroke="#9ad4b9" stroke-width="3"/>
+    </g>
+    <g id="boule">
+      <g transform="translate(7 10)">
+        <g opacity="0.17">
+          <ellipse cx="0" cy="0" rx="143" ry="128" fill="#301d12"/>
+        </g>
+      </g>
+      <ellipse cx="0" cy="2" rx="143" ry="128" fill="url(#loaf)"/>
+      <ellipse cx="-1" cy="-6" rx="131" ry="112" fill="url(#dough)"/>
+      <g opacity="0.4">
+        <ellipse cx="0" cy="-4" rx="122" ry="98" fill="none" stroke="#fff2b0" stroke-width="3"/>
+      </g>
+      <g transform="translate(-3 -8) rotate(-45)">
+        <g transform="translate(0 -62) rotate(-4)">
+          <path d="M-70 0Q-48-17 68-11Q27 7-70 0" fill="#ffe4a3"/>
+          <path d="M-61 0Q-12-8 65-10" fill="none" stroke="#ba6321" stroke-width="3"/>
+        </g>
+        <g transform="translate(0 -32) rotate(-4)">
+          <path d="M-70 0Q-48-17 68-11Q27 7-70 0" fill="#ffe4a3"/>
+          <path d="M-61 0Q-12-8 65-10" fill="none" stroke="#ba6321" stroke-width="3"/>
+        </g>
+        <g transform="translate(0 -2) rotate(-4)">
+          <path d="M-70 0Q-48-17 68-11Q27 7-70 0" fill="#ffe4a3"/>
+          <path d="M-61 0Q-12-8 65-10" fill="none" stroke="#ba6321" stroke-width="3"/>
+        </g>
+        <g transform="translate(0 28) rotate(-4)">
+          <path d="M-70 0Q-48-17 68-11Q27 7-70 0" fill="#ffe4a3"/>
+          <path d="M-61 0Q-12-8 65-10" fill="none" stroke="#ba6321" stroke-width="3"/>
+        </g>
+        <g transform="translate(0 58) rotate(-4)">
+          <path d="M-70 0Q-48-17 68-11Q27 7-70 0" fill="#ffe4a3"/>
+          <path d="M-61 0Q-12-8 65-10" fill="none" stroke="#ba6321" stroke-width="3"/>
+        </g>
+      </g>
+      <g transform="translate(0 84)">
+        <ellipse cx="0" cy="0" rx="3" ry="7" fill="#bf682b"/>
+      </g>
+      <g transform="translate(73.99 -59.03) rotate(11)">
+        <ellipse cx="0" cy="0" rx="3" ry="7" fill="#ffe6a1"/>
+      </g>
+      <g transform="translate(-103.99 -1.04) rotate(22)">
+        <ellipse cx="0" cy="0" rx="3" ry="7" fill="#ffe6a1"/>
+      </g>
+      <g transform="translate(72.16 60.49) rotate(33)">
+        <ellipse cx="0" cy="0" rx="3" ry="7" fill="#bf682b"/>
+      </g>
+      <g transform="translate(2.58 -83.97) rotate(44)">
+        <ellipse cx="0" cy="0" rx="3" ry="7" fill="#ffe6a1"/>
+      </g>
+      <g transform="translate(-75.78 57.53) rotate(55)">
+        <ellipse cx="0" cy="0" rx="3" ry="7" fill="#ffe6a1"/>
+      </g>
+      <g transform="translate(103.93 3.12) rotate(66)">
+        <ellipse cx="0" cy="0" rx="3" ry="7" fill="#bf682b"/>
+      </g>
+      <g transform="translate(-70.28 -61.92) rotate(77)">
+        <ellipse cx="0" cy="0" rx="3" ry="7" fill="#ffe6a1"/>
+      </g>
+      <g transform="translate(-5.15 83.9) rotate(88)">
+        <ellipse cx="0" cy="0" rx="3" ry="7" fill="#ffe6a1"/>
+      </g>
+      <g transform="translate(77.52 -55.99) rotate(99)">
+        <ellipse cx="0" cy="0" rx="3" ry="7" fill="#bf682b"/>
+      </g>
+      <g transform="translate(-103.8 -5.2) rotate(110)">
+        <ellipse cx="0" cy="0" rx="3" ry="7" fill="#ffe6a1"/>
+      </g>
+      <g transform="translate(68.36 63.3) rotate(121)">
+        <ellipse cx="0" cy="0" rx="3" ry="7" fill="#ffe6a1"/>
+      </g>
+      <g transform="translate(7.72 -83.77) rotate(132)">
+        <ellipse cx="0" cy="0" rx="3" ry="7" fill="#bf682b"/>
+      </g>
+      <g transform="translate(-79.22 54.43) rotate(143)">
+        <ellipse cx="0" cy="0" rx="3" ry="7" fill="#ffe6a1"/>
+      </g>
+      <g transform="translate(103.61 7.28) rotate(154)">
+        <ellipse cx="0" cy="0" rx="3" ry="7" fill="#ffe6a1"/>
+      </g>
+      <g transform="translate(-66.4 -64.65) rotate(165)">
+        <ellipse cx="0" cy="0" rx="3" ry="7" fill="#bf682b"/>
+      </g>
+      <g transform="translate(-10.29 83.59) rotate(176)">
+        <ellipse cx="0" cy="0" rx="3" ry="7" fill="#ffe6a1"/>
+      </g>
+      <g transform="translate(80.86 -52.82) rotate(187)">
+        <ellipse cx="0" cy="0" rx="3" ry="7" fill="#ffe6a1"/>
+      </g>
+      <g transform="translate(-103.35 -9.35) rotate(198)">
+        <ellipse cx="0" cy="0" rx="3" ry="7" fill="#bf682b"/>
+      </g>
+      <g transform="translate(64.4 65.96) rotate(209)">
+        <ellipse cx="0" cy="0" rx="3" ry="7" fill="#ffe6a1"/>
+      </g>
+      <g transform="translate(12.85 -83.36) rotate(220)">
+        <ellipse cx="0" cy="0" rx="3" ry="7" fill="#ffe6a1"/>
+      </g>
+      <g transform="translate(-82.46 51.19) rotate(231)">
+        <ellipse cx="0" cy="0" rx="3" ry="7" fill="#bf682b"/>
+      </g>
+      <g transform="translate(103.04 11.41) rotate(242)">
+        <ellipse cx="0" cy="0" rx="3" ry="7" fill="#ffe6a1"/>
+      </g>
+      <g transform="translate(-62.35 -67.23) rotate(253)">
+        <ellipse cx="0" cy="0" rx="3" ry="7" fill="#ffe6a1"/>
+      </g>
+      <g transform="translate(-15.4 83.07) rotate(264)">
+        <ellipse cx="0" cy="0" rx="3" ry="7" fill="#bf682b"/>
+      </g>
+      <g transform="translate(84 -49.52) rotate(275)">
+        <ellipse cx="0" cy="0" rx="3" ry="7" fill="#ffe6a1"/>
+      </g>
+      <g transform="translate(-102.65 -13.47) rotate(286)">
+        <ellipse cx="0" cy="0" rx="3" ry="7" fill="#ffe6a1"/>
+      </g>
+      <g transform="translate(60.27 68.46) rotate(297)">
+        <ellipse cx="0" cy="0" rx="3" ry="7" fill="#bf682b"/>
+      </g>
+      <g transform="translate(17.95 -82.74) rotate(308)">
+        <ellipse cx="0" cy="0" rx="3" ry="7" fill="#ffe6a1"/>
+      </g>
+      <g transform="translate(-85.5 47.83) rotate(319)">
+        <ellipse cx="0" cy="0" rx="3" ry="7" fill="#ffe6a1"/>
+      </g>
+      <g transform="translate(102.21 15.52) rotate(330)">
+        <ellipse cx="0" cy="0" rx="3" ry="7" fill="#bf682b"/>
+      </g>
+      <g transform="translate(-58.15 -69.64) rotate(341)">
+        <ellipse cx="0" cy="0" rx="3" ry="7" fill="#ffe6a1"/>
+      </g>
+    </g>
+    <g id="keyboard">
+      <g transform="translate(7 10)">
+        <g opacity="0.17">
+          <rect x="-196" y="-84" width="392" height="181" rx="19" fill="#301d12"/>
+        </g>
+      </g>
+      <rect x="-196" y="-84" width="392" height="181" rx="19" fill="url(#dark)"/>
+      <rect x="-178" y="-61" width="356" height="137" rx="6" fill="#171a19"/>
+      <rect x="-172" y="-44" width="36" height="117" rx="4" fill="url(#ivory)"/>
+      <rect x="-134" y="-44" width="36" height="117" rx="4" fill="url(#ivory)"/>
+      <rect x="-96" y="-44" width="36" height="117" rx="4" fill="url(#ivory)"/>
+      <rect x="-58" y="-44" width="36" height="117" rx="4" fill="url(#ivory)"/>
+      <rect x="-20" y="-44" width="36" height="117" rx="4" fill="url(#ivory)"/>
+      <rect x="18" y="-44" width="36" height="117" rx="4" fill="url(#ivory)"/>
+      <rect x="56" y="-44" width="36" height="117" rx="4" fill="url(#ivory)"/>
+      <rect x="94" y="-44" width="36" height="117" rx="4" fill="url(#ivory)"/>
+      <rect x="132" y="-44" width="36" height="117" rx="4" fill="url(#ivory)"/>
+      <rect x="-145" y="-46" width="22" height="80" rx="3" fill="#171b1b"/>
+      <rect x="-143" y="-48" width="18" height="75" rx="3" fill="url(#dark)"/>
+      <rect x="-107" y="-46" width="22" height="80" rx="3" fill="#171b1b"/>
+      <rect x="-105" y="-48" width="18" height="75" rx="3" fill="url(#dark)"/>
+      <rect x="-31" y="-46" width="22" height="80" rx="3" fill="#171b1b"/>
+      <rect x="-29" y="-48" width="18" height="75" rx="3" fill="url(#dark)"/>
+      <rect x="7" y="-46" width="22" height="80" rx="3" fill="#171b1b"/>
+      <rect x="9" y="-48" width="18" height="75" rx="3" fill="url(#dark)"/>
+      <rect x="45" y="-46" width="22" height="80" rx="3" fill="#171b1b"/>
+      <rect x="47" y="-48" width="18" height="75" rx="3" fill="url(#dark)"/>
+      <rect x="121" y="-46" width="22" height="80" rx="3" fill="#171b1b"/>
+      <rect x="123" y="-48" width="18" height="75" rx="3" fill="url(#dark)"/>
+      <path d="M-172-51H167" fill="none" stroke="#ff7531" stroke-width="5"/>
+      <circle cx="-162" cy="-68" r="5" fill="#ff7e33"/>
+      <circle cx="-141" cy="-68" r="5" fill="#fdb653"/>
+      <circle cx="-120" cy="-68" r="5" fill="#96c272"/>
+    </g>
+    <g id="flange">
+      <rect x="-23" y="-43" width="46" height="86" rx="6" fill="url(#dark)"/>
+      <rect x="-19" y="-38" width="38" height="76" rx="5" fill="url(#steel)"/>
+      <path d="M-9-35V35M9-35V35" fill="none" stroke="#696f63" stroke-width="2"/>
+    </g>
+    <g id="flourBag">
+      <g transform="translate(7 10)">
+        <g opacity="0.17">
+          <path d="M-92-142H86L71-97Q112-24 112 89Q128 146 86 147H-94Q-125 139-110 96Q-125 31-73-97Z" fill="#301d12"/>
+        </g>
+      </g>
+      <path d="M-92-142H86L71-97Q112-24 112 89Q128 146 86 147H-94Q-125 139-110 96Q-125 31-73-97Z" fill="url(#page)"/>
+      <path d="M-85-117L-100-155L-54-149Q-17-138 7-153L83-154L96-117Z" fill="url(#wood)"/>
+      <path d="M-95-142Q0-167 94-139Q-5-130-95-142" fill="#fcf7e5"/>
+      <path d="M-83-108Q2-91 81-108" fill="none" stroke="#a65831" stroke-width="10"/>
+      <path d="M-83-111Q2-94 81-111" fill="none" stroke="#ec9e4b" stroke-width="4"/>
+      <path d="M-105 105Q0 126 107 105M-107 118Q0 139 107 118" fill="none" stroke="#ee6429" stroke-width="7"/>
+      <circle cx="0" cy="12" r="76" fill="url(#flame)"/>
+      <g transform="translate(2 14) scale(0.8)">
+        <use href="#wheat"/>
+      </g>
+    </g>
+    <g id="currant">
+      <circle cx="0" cy="0" r="22" fill="url(#jam)"/>
+      <ellipse cx="-8" cy="-9" rx="6" ry="4" fill="#ffbca5"/>
+      <path d="M2-19l7-7v6l10 4l-10 2Z" fill="#54352a"/>
+    </g>
+    <g id="staff">
+      <g transform="translate(-119 -29)">
+        <path d="M0 0H238" fill="none" stroke="#4d4536" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(-119 -15)">
+        <path d="M0 0H238" fill="none" stroke="#4d4536" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(-119 -1)">
+        <path d="M0 0H238" fill="none" stroke="#4d4536" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(-119 13)">
+        <path d="M0 0H238" fill="none" stroke="#4d4536" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(-119 27)">
+        <path d="M0 0H238" fill="none" stroke="#4d4536" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(-70 5) scale(0.85)">
+        <use href="#note"/>
+      </g>
+      <g transform="translate(12 -9) scale(0.82)">
+        <use href="#quaver"/>
+      </g>
+      <g transform="translate(88 9) rotate(-2) scale(0.75)">
+        <use href="#note"/>
+      </g>
+    </g>
+    <g id="bow">
+      <path d="M0-3L-23-15L-21 17L0 4L23 16L22-16Z" fill="url(#flame)"/>
+      <circle cx="0" cy="0" r="6" fill="url(#brass)"/>
+    </g>
+    <g id="grapes">
+      <path d="M0 4Q-4-45 33-72M5-34q-56-26-56 12q-1 24 18 10" fill="none" stroke="#775035" stroke-width="7"/>
+      <g transform="translate(7 -35) rotate(14) scale(1.6)">
+        <use href="#leaf"/>
+      </g>
+      <g transform="translate(7 -35) rotate(-86) scale(1.25)">
+        <use href="#leaf"/>
+      </g>
+      <g transform="translate(0 114)">
+        <circle cx="0" cy="0" r="24" fill="url(#grape)"/>
+      </g>
+      <g transform="translate(0 83)">
+        <circle cx="-19" cy="0" r="24" fill="url(#grape)"/>
+        <circle cx="19" cy="0" r="24" fill="url(#grape)"/>
+      </g>
+      <g transform="translate(0 52)">
+        <circle cx="-38" cy="0" r="24" fill="url(#grape)"/>
+        <circle cx="0" cy="0" r="24" fill="url(#grape)"/>
+        <circle cx="38" cy="0" r="24" fill="url(#grape)"/>
+      </g>
+      <g transform="translate(0 21)">
+        <circle cx="-57" cy="0" r="24" fill="url(#grape)"/>
+        <circle cx="-19" cy="0" r="24" fill="url(#grape)"/>
+        <circle cx="19" cy="0" r="24" fill="url(#grape)"/>
+        <circle cx="57" cy="0" r="24" fill="url(#grape)"/>
+      </g>
+      <g transform="translate(0 -10)">
+        <circle cx="-76" cy="0" r="24" fill="url(#grape)"/>
+        <circle cx="-38" cy="0" r="24" fill="url(#grape)"/>
+        <circle cx="0" cy="0" r="24" fill="url(#grape)"/>
+        <circle cx="38" cy="0" r="24" fill="url(#grape)"/>
+        <circle cx="76" cy="0" r="24" fill="url(#grape)"/>
+      </g>
+    </g>
+    <g id="basket">
+      <g transform="translate(7 10)">
+        <g opacity="0.17">
+          <path d="M-190 0L-150 145H150L190 0Z" fill="#301d12"/>
+        </g>
+      </g>
+      <path d="M-190 0L-150 145H150L190 0Z" fill="url(#wood)"/>
+      <g transform="translate(0 15) scale(1.09)">
+        <g transform="translate(-137 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(-99 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(-61 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(-23 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(15 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(53 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(91 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(129 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(-146 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(-109 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(-72 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(-35 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(2 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(39 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(76 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(113 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+      </g>
+      <g transform="translate(0 34) scale(1.0590000000000002)">
+        <g transform="translate(-137 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(-99 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(-61 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(-23 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(15 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(53 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(91 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(129 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(-128 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(-91 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(-54 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(-17 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(20 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(57 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(94 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(131 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+      </g>
+      <g transform="translate(0 53) scale(1.028)">
+        <g transform="translate(-137 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(-99 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(-61 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(-23 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(15 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(53 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(91 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(129 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(-146 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(-109 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(-72 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(-35 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(2 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(39 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(76 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(113 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+      </g>
+      <g transform="translate(0 72) scale(0.9970000000000001)">
+        <g transform="translate(-137 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(-99 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(-61 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(-23 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(15 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(53 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(91 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(129 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(-128 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(-91 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(-54 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(-17 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(20 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(57 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(94 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(131 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+      </g>
+      <g transform="translate(0 91) scale(0.9660000000000001)">
+        <g transform="translate(-137 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(-99 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(-61 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(-23 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(15 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(53 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(91 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(129 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(-146 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(-109 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(-72 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(-35 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(2 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(39 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(76 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(113 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+      </g>
+      <g transform="translate(0 110) scale(0.935)">
+        <g transform="translate(-137 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(-99 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(-61 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(-23 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(15 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(53 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(91 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(129 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(-128 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(-91 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(-54 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(-17 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(20 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(57 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(94 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(131 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+      </g>
+      <g transform="translate(0 129) scale(0.9040000000000001)">
+        <g transform="translate(-137 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(-99 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(-61 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(-23 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(15 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(53 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(91 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(129 -8)">
+          <rect x="0" y="0" width="13" height="19" rx="4" fill="#90522e"/>
+        </g>
+        <g transform="translate(-146 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(-109 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(-72 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(-35 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(2 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(39 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(76 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(113 0)">
+          <rect x="-15" y="-8" width="36" height="16" rx="5" fill="url(#wicker)" stroke="#b36a2b" stroke-width="1.4"/>
+        </g>
+      </g>
+      <rect x="-200" y="-8" width="400" height="29" rx="14" fill="url(#wicker)"/>
+      <rect x="-154" y="131" width="307" height="18" rx="8" fill="url(#wood)"/>
+      <path d="M-188 1H189" fill="none" stroke="#fff0b3" stroke-width="3" stroke-dasharray="6 6"/>
+    </g>
+    <g id="flake">
+      <g transform="translate(0 0)">
+        <path d="M0 0V-40M-9-33L0-24L9-33M-6-21L0-16L6-21" fill="none" stroke="#fff6e2" stroke-width="4"/>
+      </g>
+      <g transform="translate(0 0) rotate(60)">
+        <path d="M0 0V-40M-9-33L0-24L9-33M-6-21L0-16L6-21" fill="none" stroke="#fff6e2" stroke-width="4"/>
+      </g>
+      <g transform="translate(0 0) rotate(120)">
+        <path d="M0 0V-40M-9-33L0-24L9-33M-6-21L0-16L6-21" fill="none" stroke="#fff6e2" stroke-width="4"/>
+      </g>
+      <g transform="translate(0 0) rotate(180)">
+        <path d="M0 0V-40M-9-33L0-24L9-33M-6-21L0-16L6-21" fill="none" stroke="#fff6e2" stroke-width="4"/>
+      </g>
+      <g transform="translate(0 0) rotate(240)">
+        <path d="M0 0V-40M-9-33L0-24L9-33M-6-21L0-16L6-21" fill="none" stroke="#fff6e2" stroke-width="4"/>
+      </g>
+      <g transform="translate(0 0) rotate(300)">
+        <path d="M0 0V-40M-9-33L0-24L9-33M-6-21L0-16L6-21" fill="none" stroke="#fff6e2" stroke-width="4"/>
+      </g>
+    </g>
+    <g id="mitten">
+      <g transform="translate(7 10)">
+        <g opacity="0.17">
+          <path d="M-62 106L-80-64Q-77-142 1-143Q63-144 71-71L75-11Q97-63 121-41Q164 4 58 110Z" fill="#301d12"/>
+        </g>
+      </g>
+      <path d="M-62 106L-80-64Q-77-142 1-143Q63-144 71-71L75-11Q97-63 121-41Q164 4 58 110Z" fill="url(#flame)"/>
+      <path d="M-78-63H71M-69 53H104" fill="none" stroke="#ffc68b" stroke-width="7"/>
+      <g transform="translate(-64 -77)">
+        <path d="M0-9L7 0L0 9L-7 0Z" fill="#fffaf0"/>
+      </g>
+      <g transform="translate(-41 -77)">
+        <path d="M0-9L7 0L0 9L-7 0Z" fill="#fffaf0"/>
+      </g>
+      <g transform="translate(-18 -77)">
+        <path d="M0-9L7 0L0 9L-7 0Z" fill="#fffaf0"/>
+      </g>
+      <g transform="translate(5 -77)">
+        <path d="M0-9L7 0L0 9L-7 0Z" fill="#fffaf0"/>
+      </g>
+      <g transform="translate(28 -77)">
+        <path d="M0-9L7 0L0 9L-7 0Z" fill="#fffaf0"/>
+      </g>
+      <g transform="translate(51 -77)">
+        <path d="M0-9L7 0L0 9L-7 0Z" fill="#fffaf0"/>
+      </g>
+      <path d="M-67 68H88" fill="none" stroke="#ffecbf" stroke-width="5" stroke-dasharray="6 6"/>
+      <g transform="translate(-1 -3) rotate(2) scale(1.07)">
+        <use href="#flake"/>
+      </g>
+      <rect x="-70" y="92" width="139" height="49" rx="10" fill="url(#terra)"/>
+      <g transform="translate(-60 99)">
+        <path d="M0 0V34" fill="none" stroke="#ffaf64" stroke-width="4"/>
+      </g>
+      <g transform="translate(-48 99)">
+        <path d="M0 0V34" fill="none" stroke="#ffaf64" stroke-width="4"/>
+      </g>
+      <g transform="translate(-36 99)">
+        <path d="M0 0V34" fill="none" stroke="#ffaf64" stroke-width="4"/>
+      </g>
+      <g transform="translate(-24 99)">
+        <path d="M0 0V34" fill="none" stroke="#ffaf64" stroke-width="4"/>
+      </g>
+      <g transform="translate(-12 99)">
+        <path d="M0 0V34" fill="none" stroke="#ffaf64" stroke-width="4"/>
+      </g>
+      <g transform="translate(0 99)">
+        <path d="M0 0V34" fill="none" stroke="#ffaf64" stroke-width="4"/>
+      </g>
+      <g transform="translate(12 99)">
+        <path d="M0 0V34" fill="none" stroke="#ffaf64" stroke-width="4"/>
+      </g>
+      <g transform="translate(24 99)">
+        <path d="M0 0V34" fill="none" stroke="#ffaf64" stroke-width="4"/>
+      </g>
+      <g transform="translate(36 99)">
+        <path d="M0 0V34" fill="none" stroke="#ffaf64" stroke-width="4"/>
+      </g>
+      <g transform="translate(48 99)">
+        <path d="M0 0V34" fill="none" stroke="#ffaf64" stroke-width="4"/>
+      </g>
+      <g transform="translate(60 99)">
+        <path d="M0 0V34" fill="none" stroke="#ffaf64" stroke-width="4"/>
+      </g>
+      <path d="M77-9L55 12" fill="none" stroke="#b13812" stroke-width="4"/>
+    </g>
+    <g id="pail">
+      <path d="M-47-16Q-23-108 43-16" fill="none" stroke="#5e4639" stroke-width="6"/>
+      <path d="M-50-19L-37 52H38L49-19Z" fill="url(#steel)"/>
+      <ellipse cx="0" cy="50" rx="37" ry="8" fill="url(#glint)"/>
+      <ellipse cx="0" cy="-19" rx="52" ry="10" fill="url(#dark)"/>
+      <path d="M-41 27Q0 37 41 27" fill="none" stroke="#6c6d63" stroke-width="5"/>
+    </g>
+    <g id="azulejo">
+      <rect x="-71" y="-74" width="142" height="140" rx="8" fill="url(#page)"/>
+      <g transform="translate(0 -4)">
+        <path d="M-64-64Q-31-68-22-21Q-60-25-64-64" fill="url(#moss)"/>
+        <path d="M-56-55L-26-26L-47-39Z" fill="#ffe3ae"/>
+        <path d="M-37-61Q-5-62 0-23Q6-60 37-61L0-66Z" fill="url(#teal)"/>
+        <path d="M0-17C-49-33 0-66 0-40C0-66 49-33 0-17Z" fill="url(#moss)"/>
+        <circle cx="0" cy="-53" r="5" fill="url(#brass)"/>
+      </g>
+      <g transform="translate(0 -4) rotate(90)">
+        <path d="M-64-64Q-31-68-22-21Q-60-25-64-64" fill="url(#moss)"/>
+        <path d="M-56-55L-26-26L-47-39Z" fill="#ffe3ae"/>
+        <path d="M-37-61Q-5-62 0-23Q6-60 37-61L0-66Z" fill="url(#teal)"/>
+        <path d="M0-17C-49-33 0-66 0-40C0-66 49-33 0-17Z" fill="url(#moss)"/>
+        <circle cx="0" cy="-53" r="5" fill="url(#brass)"/>
+      </g>
+      <g transform="translate(0 -4) rotate(180)">
+        <path d="M-64-64Q-31-68-22-21Q-60-25-64-64" fill="url(#moss)"/>
+        <path d="M-56-55L-26-26L-47-39Z" fill="#ffe3ae"/>
+        <path d="M-37-61Q-5-62 0-23Q6-60 37-61L0-66Z" fill="url(#teal)"/>
+        <path d="M0-17C-49-33 0-66 0-40C0-66 49-33 0-17Z" fill="url(#moss)"/>
+        <circle cx="0" cy="-53" r="5" fill="url(#brass)"/>
+      </g>
+      <g transform="translate(0 -4) rotate(270)">
+        <path d="M-64-64Q-31-68-22-21Q-60-25-64-64" fill="url(#moss)"/>
+        <path d="M-56-55L-26-26L-47-39Z" fill="#ffe3ae"/>
+        <path d="M-37-61Q-5-62 0-23Q6-60 37-61L0-66Z" fill="url(#teal)"/>
+        <path d="M0-17C-49-33 0-66 0-40C0-66 49-33 0-17Z" fill="url(#moss)"/>
+        <circle cx="0" cy="-53" r="5" fill="url(#brass)"/>
+      </g>
+      <circle cx="0" cy="-4" r="23" fill="#356052"/>
+      <circle cx="0" cy="-4" r="17" fill="#fffae5"/>
+      <g transform="translate(0 -4)">
+        <ellipse cx="0" cy="-9" rx="3" ry="6" fill="#d87328"/>
+      </g>
+      <g transform="translate(0 -4) rotate(45)">
+        <ellipse cx="0" cy="-9" rx="3" ry="6" fill="#d87328"/>
+      </g>
+      <g transform="translate(0 -4) rotate(90)">
+        <ellipse cx="0" cy="-9" rx="3" ry="6" fill="#d87328"/>
+      </g>
+      <g transform="translate(0 -4) rotate(135)">
+        <ellipse cx="0" cy="-9" rx="3" ry="6" fill="#d87328"/>
+      </g>
+      <g transform="translate(0 -4) rotate(180)">
+        <ellipse cx="0" cy="-9" rx="3" ry="6" fill="#d87328"/>
+      </g>
+      <g transform="translate(0 -4) rotate(225)">
+        <ellipse cx="0" cy="-9" rx="3" ry="6" fill="#d87328"/>
+      </g>
+      <g transform="translate(0 -4) rotate(270)">
+        <ellipse cx="0" cy="-9" rx="3" ry="6" fill="#d87328"/>
+      </g>
+      <g transform="translate(0 -4) rotate(315)">
+        <ellipse cx="0" cy="-9" rx="3" ry="6" fill="#d87328"/>
+      </g>
+      <circle cx="0" cy="-4" r="6" fill="url(#brass)"/>
+    </g>
+    <g id="rug">
+      <g transform="translate(7 10)">
+        <g opacity="0.17">
+          <rect x="-135" y="-150" width="270" height="300" fill="#301d12"/>
+        </g>
+      </g>
+      <g transform="translate(0 -170)">
+        <g transform="translate(-126 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(-116 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(-106 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(-96 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(-86 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(-76 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(-66 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(-56 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(-46 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(-36 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(-26 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(-16 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(-6 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(4 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(14 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(24 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(34 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(44 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(54 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(64 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(74 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(84 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(94 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(104 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(114 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(124 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+      </g>
+      <g transform="translate(0 146)">
+        <g transform="translate(-126 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(-116 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(-106 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(-96 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(-86 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(-76 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(-66 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(-56 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(-46 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(-36 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(-26 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(-16 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(-6 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(4 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(14 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(24 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(34 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(44 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(54 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(64 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(74 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(84 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(94 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(104 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(114 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+        <g transform="translate(124 0)">
+          <path d="M0 0V27" fill="none" stroke="#bd8b54" stroke-width="6"/>
+        </g>
+      </g>
+      <rect x="-134" y="-147" width="268" height="294" rx="3" fill="url(#teal)"/>
+      <rect x="-111" y="-126" width="222" height="252" rx="4" fill="url(#rust)"/>
+      <rect x="-96" y="-110" width="192" height="220" rx="4" fill="url(#page)"/>
+      <g transform="translate(-120 -130)">
+        <g transform="translate(0 0)">
+          <path d="M0-8L6 0L0 8L-6 0Z" fill="#ffcf85"/>
+        </g>
+        <g transform="translate(0 26)">
+          <path d="M0-8L6 0L0 8L-6 0Z" fill="#ffcf85"/>
+        </g>
+        <g transform="translate(0 52)">
+          <path d="M0-8L6 0L0 8L-6 0Z" fill="#ffcf85"/>
+        </g>
+        <g transform="translate(0 78)">
+          <path d="M0-8L6 0L0 8L-6 0Z" fill="#ffcf85"/>
+        </g>
+        <g transform="translate(0 104)">
+          <path d="M0-8L6 0L0 8L-6 0Z" fill="#ffcf85"/>
+        </g>
+        <g transform="translate(0 130)">
+          <path d="M0-8L6 0L0 8L-6 0Z" fill="#ffcf85"/>
+        </g>
+        <g transform="translate(0 156)">
+          <path d="M0-8L6 0L0 8L-6 0Z" fill="#ffcf85"/>
+        </g>
+        <g transform="translate(0 182)">
+          <path d="M0-8L6 0L0 8L-6 0Z" fill="#ffcf85"/>
+        </g>
+        <g transform="translate(0 208)">
+          <path d="M0-8L6 0L0 8L-6 0Z" fill="#ffcf85"/>
+        </g>
+        <g transform="translate(0 234)">
+          <path d="M0-8L6 0L0 8L-6 0Z" fill="#ffcf85"/>
+        </g>
+        <g transform="translate(0 260)">
+          <path d="M0-8L6 0L0 8L-6 0Z" fill="#ffcf85"/>
+        </g>
+      </g>
+      <g transform="translate(120 -130)">
+        <g transform="translate(0 0)">
+          <path d="M0-8L6 0L0 8L-6 0Z" fill="#ffcf85"/>
+        </g>
+        <g transform="translate(0 26)">
+          <path d="M0-8L6 0L0 8L-6 0Z" fill="#ffcf85"/>
+        </g>
+        <g transform="translate(0 52)">
+          <path d="M0-8L6 0L0 8L-6 0Z" fill="#ffcf85"/>
+        </g>
+        <g transform="translate(0 78)">
+          <path d="M0-8L6 0L0 8L-6 0Z" fill="#ffcf85"/>
+        </g>
+        <g transform="translate(0 104)">
+          <path d="M0-8L6 0L0 8L-6 0Z" fill="#ffcf85"/>
+        </g>
+        <g transform="translate(0 130)">
+          <path d="M0-8L6 0L0 8L-6 0Z" fill="#ffcf85"/>
+        </g>
+        <g transform="translate(0 156)">
+          <path d="M0-8L6 0L0 8L-6 0Z" fill="#ffcf85"/>
+        </g>
+        <g transform="translate(0 182)">
+          <path d="M0-8L6 0L0 8L-6 0Z" fill="#ffcf85"/>
+        </g>
+        <g transform="translate(0 208)">
+          <path d="M0-8L6 0L0 8L-6 0Z" fill="#ffcf85"/>
+        </g>
+        <g transform="translate(0 234)">
+          <path d="M0-8L6 0L0 8L-6 0Z" fill="#ffcf85"/>
+        </g>
+        <g transform="translate(0 260)">
+          <path d="M0-8L6 0L0 8L-6 0Z" fill="#ffcf85"/>
+        </g>
+      </g>
+      <path d="M0-105L90 0L0 106L-90 0Z" fill="url(#teal)"/>
+      <path d="M0-76L61 0L0 76L-61 0Z" fill="url(#flame)"/>
+      <path d="M0-36L32 0L0 36L-32 0Z" fill="url(#page)"/>
+      <g transform="translate(-64 -77)">
+        <g transform="translate(0 0)">
+          <circle cx="0" cy="0" r="12" fill="url(#brass)"/>
+        </g>
+        <g transform="translate(0 151)">
+          <circle cx="0" cy="0" r="12" fill="url(#brass)"/>
+        </g>
+      </g>
+      <g transform="translate(66 -77)">
+        <g transform="translate(0 0)">
+          <circle cx="0" cy="0" r="12" fill="url(#brass)"/>
+        </g>
+        <g transform="translate(0 151)">
+          <circle cx="0" cy="0" r="12" fill="url(#brass)"/>
+        </g>
+      </g>
+    </g>
+  </defs>
+  <g class="art" id="ill-tea">
+    <title>Mira&#x2019;s ginger tea and Leon&#x2019;s jasmine tea</title>
+    <g transform="translate(351 133) rotate(-17) scale(1.05)">
+      <ellipse cx="9" cy="12" rx="116" ry="113" fill="#060605" opacity=".14"/>
+      <circle r="113" fill="url(#cream)"/>
+      <circle r="100" fill="none" stroke="#171712" stroke-opacity=".20" stroke-width="1.5"/>
+      <circle cy="3" r="79" fill="#251205" opacity=".63"/>
+      <rect x="47" y="-13" width="57" height="27" rx="13" fill="#22140833" transform="translate(1 5)"/>
+      <rect x="47" y="-15" width="57" height="29" rx="14" fill="#f3f0e2"/>
+      <rect x="64" y="-7" width="31" height="13" rx="6" fill="#28150e99"/>
+      <circle r="74" fill="#ede6db"/>
+      <circle r="70" fill="#fffdf3"/>
+      <circle r="63" fill="url(#tea)"/>
+      <path d="M-50 -19A54 54 0 0 1 -11 -52" fill="none" stroke="#ffdfad" stroke-opacity=".58" stroke-width="5" stroke-linecap="round"/>
+      <path d="M-32 19Q-10 42 -35 80T-11 125" stroke="#17171255" stroke-width="3" transform="translate(2 2)" fill="none"/>
+      <path d="M-32 19Q-10 42 -35 80T-11 125" stroke="#f5ebd0" stroke-width="2.1" fill="none"/>
+      <g transform="translate(-10,120) rotate(11.05)">
+        <path d="M-25 -9h50l12 12v31h-74V3Z" fill="#100f0e55" transform="translate(2 5)"/>
+        <path d="M-25 -9h50l12 12v31h-74V3Z" fill="#f9efcb"/>
+        <circle cy="-2" r="2.5" fill="#191916"/>
+        <text y="23" text-anchor="middle" fill="#191916" style="font:500 20px ui-monospace, monospace;letter-spacing:1px">LEON</text>
+      </g>
+      <g transform="translate(16 12) rotate(12)">
+        <ellipse cy="-11" ry="13" rx="6" fill="#fff4d8" transform="rotate(0)"/>
+        <ellipse cy="-11" ry="13" rx="6" fill="#fff4d8" transform="rotate(60)"/>
+        <ellipse cy="-11" ry="13" rx="6" fill="#fff4d8" transform="rotate(120)"/>
+        <ellipse cy="-11" ry="13" rx="6" fill="#fff4d8" transform="rotate(180)"/>
+        <ellipse cy="-11" ry="13" rx="6" fill="#fff4d8" transform="rotate(240)"/>
+        <ellipse cy="-11" ry="13" rx="6" fill="#fff4d8" transform="rotate(300)"/>
+        <circle r="5" fill="#ffc333"/>
+      </g>
+      <path d="M10 -6Q21 -43 -1 -43Q-16 -23 10 -6Z" fill="#afb757"/>
+    </g>
+    <g transform="translate(137 214) rotate(21) scale(1.12)">
+      <ellipse cx="9" cy="12" rx="116" ry="113" fill="#060605" opacity=".14"/>
+      <circle r="113" fill="url(#orange)"/>
+      <circle r="100" fill="none" stroke="#171712" stroke-opacity=".20" stroke-width="1.5"/>
+      <circle cy="3" r="79" fill="#251205" opacity=".63"/>
+      <rect x="47" y="-13" width="57" height="27" rx="13" fill="#22140833" transform="translate(1 5)"/>
+      <rect x="47" y="-15" width="57" height="29" rx="14" fill="#f3f0e2"/>
+      <rect x="64" y="-7" width="31" height="13" rx="6" fill="#28150e99"/>
+      <circle r="74" fill="#ede6db"/>
+      <circle r="70" fill="#fffdf3"/>
+      <circle r="63" fill="url(#tea)"/>
+      <path d="M-50 -19A54 54 0 0 1 -11 -52" fill="none" stroke="#ffdfad" stroke-opacity=".58" stroke-width="5" stroke-linecap="round"/>
+      <path d="M-32 19Q-10 42 -35 80T-11 125" stroke="#17171255" stroke-width="3" transform="translate(2 2)" fill="none"/>
+      <path d="M-32 19Q-10 42 -35 80T-11 125" stroke="#f5ebd0" stroke-width="2.1" fill="none"/>
+      <g transform="translate(-10,120) rotate(-13.65)">
+        <path d="M-25 -9h50l12 12v31h-74V3Z" fill="#100f0e55" transform="translate(2 5)"/>
+        <path d="M-25 -9h50l12 12v31h-74V3Z" fill="#ff7339"/>
+        <circle cy="-2" r="2.5" fill="#191916"/>
+        <text y="23" text-anchor="middle" fill="#191916" style="font:500 20px ui-monospace, monospace;letter-spacing:1px">MIRA</text>
+      </g>
+      <g transform="translate(19 -12) rotate(-23)" stroke="#d88a36" fill="#f9da7a" stroke-width="2">
+        <path d="M-17 -2 Q-15 -28 0 -19L14 -23Q32 -16 18 2Q10 10 -5 16Q-22 16 -17 -2Z"/>
+        <path d="M-5 20Q-2 2 17 4Q36 4 25 25Q13 38 3 35Q-8 32 -5 20Z"/>
+      </g>
+    </g>
+  </g>
+  <g class="art" id="ill-soup">
+    <title>A crossed-out bowl of tomato soup beside two bread rolls on a checked napkin</title>
+    <g transform="translate(166 170) scale(1.0735294117647058)">
+      <g transform="translate(7 10)">
+        <g opacity="0.17">
+          <circle cx="0" cy="0" r="136" fill="#301d12"/>
+        </g>
+      </g>
+      <circle cx="0" cy="0" r="136" fill="url(#ivory)"/>
+      <circle cx="0" cy="0" r="123" fill="none" stroke="#c3b9a2" stroke-width="2"/>
+      <circle cx="0" cy="0" r="108" fill="url(#page)" stroke="#b8a78d" stroke-width="2"/>
+    </g>
+    <g transform="translate(166 170)">
+      <circle cx="0" cy="2" r="111" fill="#4b2314"/>
+      <circle cx="0" cy="-1" r="109" fill="url(#tomato)"/>
+      <path d="M-86-27C-67-88 27-93 55-50C105 21 21 72-36 40C-99 4-36-63 7-36Q52-5 5 10" fill="none" stroke="#ffd6a9" stroke-width="8"/>
+      <path d="M69 51Q45 80-9 81" fill="none" stroke="#ffb665" stroke-width="4"/>
+      <circle cx="-73" cy="-50" r="2" fill="#993114"/>
+      <circle cx="-30" cy="-19" r="3" fill="#993114"/>
+      <circle cx="13" cy="12" r="4" fill="#993114"/>
+      <circle cx="-72" cy="43" r="2" fill="#993114"/>
+      <circle cx="-29" cy="74" r="3" fill="#993114"/>
+      <circle cx="14" cy="-21" r="4" fill="#993114"/>
+      <circle cx="-71" cy="10" r="2" fill="#993114"/>
+      <g transform="translate(-9 3) rotate(2) scale(0.81)">
+        <use href="#leaf"/>
+      </g>
+      <g transform="translate(-8 5) rotate(-99) scale(0.8)">
+        <use href="#leaf"/>
+      </g>
+      <g transform="translate(-6 5) rotate(80) scale(0.72)">
+        <use href="#leaf"/>
+      </g>
+    </g>
+    <g transform="translate(166 170) rotate(-33)">
+      <g transform="translate(1 4)">
+        <g opacity="0.17">
+          <rect x="-142" y="-13" width="285" height="26" rx="13" fill="#301d12"/>
+        </g>
+      </g>
+      <rect x="-141" y="-14" width="282" height="27" rx="13" fill="#fff3db"/>
+      <rect x="-136" y="-10" width="272" height="18" rx="9" fill="url(#flame)"/>
+    </g>
+    <g transform="translate(367 227) rotate(14) scale(0.91)">
+      <use href="#cloth"/>
+    </g>
+    <g transform="translate(365 164) rotate(-19) scale(1.08)">
+      <use href="#roll"/>
+    </g>
+    <g transform="translate(356 261) rotate(8) scale(1.08)">
+      <use href="#roll"/>
+    </g>
+    <g transform="translate(254 365) rotate(-43) scale(0.92)">
+      <use href="#sprig"/>
+    </g>
+  </g>
+  <g class="art" id="ill-classes">
+    <title>A terracotta pot for Kit and a loom with orange and teal yarn for Grace</title>
+    <g transform="translate(334 175) rotate(12)">
+      <g transform="translate(7 10)">
+        <g opacity="0.17">
+          <rect x="-113" y="-135" width="226" height="270" rx="9" fill="#301d12"/>
+        </g>
+      </g>
+      <rect x="-108" y="-136" width="216" height="272" rx="7" fill="url(#wood)"/>
+      <rect x="-93" y="-123" width="186" height="246" rx="2" fill="#50372b"/>
+      <g transform="translate(-84 -133)">
+        <path d="M0 0v266" fill="none" stroke="#fff0d4" stroke-width="3"/>
+      </g>
+      <g transform="translate(-72 -133)">
+        <path d="M0 0v266" fill="none" stroke="#fff0d4" stroke-width="3"/>
+      </g>
+      <g transform="translate(-60 -133)">
+        <path d="M0 0v266" fill="none" stroke="#fff0d4" stroke-width="3"/>
+      </g>
+      <g transform="translate(-48 -133)">
+        <path d="M0 0v266" fill="none" stroke="#fff0d4" stroke-width="3"/>
+      </g>
+      <g transform="translate(-36 -133)">
+        <path d="M0 0v266" fill="none" stroke="#fff0d4" stroke-width="3"/>
+      </g>
+      <g transform="translate(-24 -133)">
+        <path d="M0 0v266" fill="none" stroke="#fff0d4" stroke-width="3"/>
+      </g>
+      <g transform="translate(-12 -133)">
+        <path d="M0 0v266" fill="none" stroke="#fff0d4" stroke-width="3"/>
+      </g>
+      <g transform="translate(0 -133)">
+        <path d="M0 0v266" fill="none" stroke="#fff0d4" stroke-width="3"/>
+      </g>
+      <g transform="translate(12 -133)">
+        <path d="M0 0v266" fill="none" stroke="#fff0d4" stroke-width="3"/>
+      </g>
+      <g transform="translate(24 -133)">
+        <path d="M0 0v266" fill="none" stroke="#fff0d4" stroke-width="3"/>
+      </g>
+      <g transform="translate(36 -133)">
+        <path d="M0 0v266" fill="none" stroke="#fff0d4" stroke-width="3"/>
+      </g>
+      <g transform="translate(48 -133)">
+        <path d="M0 0v266" fill="none" stroke="#fff0d4" stroke-width="3"/>
+      </g>
+      <g transform="translate(60 -133)">
+        <path d="M0 0v266" fill="none" stroke="#fff0d4" stroke-width="3"/>
+      </g>
+      <g transform="translate(72 -133)">
+        <path d="M0 0v266" fill="none" stroke="#fff0d4" stroke-width="3"/>
+      </g>
+      <g transform="translate(84 -133)">
+        <path d="M0 0v266" fill="none" stroke="#fff0d4" stroke-width="3"/>
+      </g>
+      <rect x="-92" y="85" width="184" height="10" rx="4" fill="#e56831"/>
+      <rect x="-92" y="75" width="184" height="10" rx="4" fill="#e56831"/>
+      <rect x="-92" y="65" width="184" height="10" rx="4" fill="#e56831"/>
+      <rect x="-92" y="55" width="184" height="10" rx="4" fill="#f79f4d"/>
+      <rect x="-92" y="45" width="184" height="10" rx="4" fill="#f79f4d"/>
+      <rect x="-92" y="35" width="184" height="10" rx="4" fill="#f79f4d"/>
+      <rect x="-92" y="25" width="184" height="10" rx="4" fill="#ffdb93"/>
+      <rect x="-92" y="15" width="184" height="10" rx="4" fill="#ffdb93"/>
+      <rect x="-92" y="5" width="184" height="10" rx="4" fill="#ffdb93"/>
+      <rect x="-92" y="-5" width="184" height="10" rx="4" fill="#ffedc5"/>
+      <rect x="-92" y="-15" width="184" height="10" rx="4" fill="#ffedc5"/>
+      <rect x="-92" y="-25" width="184" height="10" rx="4" fill="#ffedc5"/>
+      <rect x="-92" y="-35" width="184" height="10" rx="4" fill="#509789"/>
+      <rect x="-92" y="-45" width="184" height="10" rx="4" fill="#509789"/>
+      <rect x="-92" y="-55" width="184" height="10" rx="4" fill="#509789"/>
+      <rect x="-92" y="-65" width="184" height="10" rx="4" fill="#377875"/>
+      <rect x="-92" y="-75" width="184" height="10" rx="4" fill="#377875"/>
+      <g opacity="0.32">
+        <g transform="translate(-84 -74)">
+          <path d="M0 0v170" fill="none" stroke="#fff9e5" stroke-width="3" stroke-dasharray="6 6"/>
+        </g>
+        <g transform="translate(-72 -74)">
+          <path d="M0 0v170" fill="none" stroke="#fff9e5" stroke-width="3" stroke-dasharray="6 6"/>
+        </g>
+        <g transform="translate(-60 -74)">
+          <path d="M0 0v170" fill="none" stroke="#fff9e5" stroke-width="3" stroke-dasharray="6 6"/>
+        </g>
+        <g transform="translate(-48 -74)">
+          <path d="M0 0v170" fill="none" stroke="#fff9e5" stroke-width="3" stroke-dasharray="6 6"/>
+        </g>
+        <g transform="translate(-36 -74)">
+          <path d="M0 0v170" fill="none" stroke="#fff9e5" stroke-width="3" stroke-dasharray="6 6"/>
+        </g>
+        <g transform="translate(-24 -74)">
+          <path d="M0 0v170" fill="none" stroke="#fff9e5" stroke-width="3" stroke-dasharray="6 6"/>
+        </g>
+        <g transform="translate(-12 -74)">
+          <path d="M0 0v170" fill="none" stroke="#fff9e5" stroke-width="3" stroke-dasharray="6 6"/>
+        </g>
+        <g transform="translate(0 -74)">
+          <path d="M0 0v170" fill="none" stroke="#fff9e5" stroke-width="3" stroke-dasharray="6 6"/>
+        </g>
+        <g transform="translate(12 -74)">
+          <path d="M0 0v170" fill="none" stroke="#fff9e5" stroke-width="3" stroke-dasharray="6 6"/>
+        </g>
+        <g transform="translate(24 -74)">
+          <path d="M0 0v170" fill="none" stroke="#fff9e5" stroke-width="3" stroke-dasharray="6 6"/>
+        </g>
+        <g transform="translate(36 -74)">
+          <path d="M0 0v170" fill="none" stroke="#fff9e5" stroke-width="3" stroke-dasharray="6 6"/>
+        </g>
+        <g transform="translate(48 -74)">
+          <path d="M0 0v170" fill="none" stroke="#fff9e5" stroke-width="3" stroke-dasharray="6 6"/>
+        </g>
+        <g transform="translate(60 -74)">
+          <path d="M0 0v170" fill="none" stroke="#fff9e5" stroke-width="3" stroke-dasharray="6 6"/>
+        </g>
+        <g transform="translate(72 -74)">
+          <path d="M0 0v170" fill="none" stroke="#fff9e5" stroke-width="3" stroke-dasharray="6 6"/>
+        </g>
+        <g transform="translate(84 -74)">
+          <path d="M0 0v170" fill="none" stroke="#fff9e5" stroke-width="3" stroke-dasharray="6 6"/>
+        </g>
+      </g>
+      <g transform="translate(-84 -130)">
+        <circle cx="0" cy="0" r="3" fill="#64472c"/>
+      </g>
+      <g transform="translate(-72 -130)">
+        <circle cx="0" cy="0" r="3" fill="#64472c"/>
+      </g>
+      <g transform="translate(-60 -130)">
+        <circle cx="0" cy="0" r="3" fill="#64472c"/>
+      </g>
+      <g transform="translate(-48 -130)">
+        <circle cx="0" cy="0" r="3" fill="#64472c"/>
+      </g>
+      <g transform="translate(-36 -130)">
+        <circle cx="0" cy="0" r="3" fill="#64472c"/>
+      </g>
+      <g transform="translate(-24 -130)">
+        <circle cx="0" cy="0" r="3" fill="#64472c"/>
+      </g>
+      <g transform="translate(-12 -130)">
+        <circle cx="0" cy="0" r="3" fill="#64472c"/>
+      </g>
+      <g transform="translate(0 -130)">
+        <circle cx="0" cy="0" r="3" fill="#64472c"/>
+      </g>
+      <g transform="translate(12 -130)">
+        <circle cx="0" cy="0" r="3" fill="#64472c"/>
+      </g>
+      <g transform="translate(24 -130)">
+        <circle cx="0" cy="0" r="3" fill="#64472c"/>
+      </g>
+      <g transform="translate(36 -130)">
+        <circle cx="0" cy="0" r="3" fill="#64472c"/>
+      </g>
+      <g transform="translate(48 -130)">
+        <circle cx="0" cy="0" r="3" fill="#64472c"/>
+      </g>
+      <g transform="translate(60 -130)">
+        <circle cx="0" cy="0" r="3" fill="#64472c"/>
+      </g>
+      <g transform="translate(72 -130)">
+        <circle cx="0" cy="0" r="3" fill="#64472c"/>
+      </g>
+      <g transform="translate(84 -130)">
+        <circle cx="0" cy="0" r="3" fill="#64472c"/>
+      </g>
+      <g transform="translate(18 -77) rotate(-15)">
+        <path d="M-112 0Q-15-35 111 1Q25 37-112 0" fill="url(#wood)" stroke="#935c2f" stroke-width="2"/>
+        <rect x="-55" y="-13" width="110" height="27" rx="7" fill="url(#teal)"/>
+        <g transform="translate(-49 -13)">
+          <path d="M0 0v26" fill="none" stroke="#a7ddc6" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(-39.5 -13)">
+          <path d="M0 0v26" fill="none" stroke="#a7ddc6" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(-30 -13)">
+          <path d="M0 0v26" fill="none" stroke="#a7ddc6" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(-20.5 -13)">
+          <path d="M0 0v26" fill="none" stroke="#a7ddc6" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(-11 -13)">
+          <path d="M0 0v26" fill="none" stroke="#a7ddc6" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(-1.5 -13)">
+          <path d="M0 0v26" fill="none" stroke="#a7ddc6" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(8 -13)">
+          <path d="M0 0v26" fill="none" stroke="#a7ddc6" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(17.5 -13)">
+          <path d="M0 0v26" fill="none" stroke="#a7ddc6" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(27 -13)">
+          <path d="M0 0v26" fill="none" stroke="#a7ddc6" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(36.5 -13)">
+          <path d="M0 0v26" fill="none" stroke="#a7ddc6" stroke-width="1.4"/>
+        </g>
+        <g transform="translate(46 -13)">
+          <path d="M0 0v26" fill="none" stroke="#a7ddc6" stroke-width="1.4"/>
+        </g>
+      </g>
+    </g>
+    <path d="M382 113Q473 70 477 204T409 325" fill="none" stroke="#47746e" stroke-width="4"/>
+    <g transform="translate(387 321) rotate(7)">
+      <g transform="translate(2 4)">
+        <g opacity="0.17">
+          <rect x="-59" y="-24" width="118" height="48" rx="8" fill="#301d12"/>
+        </g>
+      </g>
+      <rect x="-59" y="-24" width="118" height="48" rx="8" fill="url(#page)"/>
+      <text x="0" y="7" fill="#27241d" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="650" font-size="20">GRACE</text>
+    </g>
+    <g transform="translate(136 244) rotate(-8)">
+      <g transform="translate(7 10)">
+        <g opacity="0.17">
+          <ellipse cx="4" cy="92" rx="99" ry="31" fill="#301d12"/>
+        </g>
+      </g>
+      <ellipse cx="0" cy="83" rx="118" ry="36" fill="url(#wood)"/>
+      <ellipse cx="0" cy="74" rx="114" ry="37" fill="#ffe0a2"/>
+      <ellipse cx="0" cy="72" rx="95" ry="24" fill="none" stroke="#c58e54" stroke-width="2"/>
+      <path d="M-56-99C-46-50-116-44-99 8Q-92 82-47 85H47Q92 82 99 8C115-44 46-50 56-99Z" fill="url(#terra)"/>
+      <path d="M-99-11Q0 21 99-11M-98 17Q0 49 98 17" fill="none" stroke="#ffe5a7" stroke-width="8"/>
+      <ellipse cx="0" cy="-99" rx="61" ry="19" fill="#ffba7d"/>
+      <ellipse cx="0" cy="-100" rx="48" ry="12" fill="#733422"/>
+      <path d="M-73-48Q-21-25 73-48" fill="none" stroke="#ffb068" stroke-width="4"/>
+      <g transform="translate(-16 101) rotate(-3)">
+        <g transform="translate(2 4)">
+          <g opacity="0.17">
+            <rect x="-39" y="-24" width="78" height="48" rx="8" fill="#301d12"/>
+          </g>
+        </g>
+        <rect x="-39" y="-24" width="78" height="48" rx="8" fill="url(#page)"/>
+        <text x="0" y="7" fill="#27241d" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="650" font-size="20">KIT</text>
+      </g>
+    </g>
+  </g>
+  <g class="art" id="ill-ice">
+    <title>A white ice skate with orange laces in front of a Thursday calendar page</title>
+    <g transform="translate(346 158) rotate(12)">
+      <g transform="translate(0 0)">
+        <use href="#calendar"/>
+      </g>
+      <text x="0" y="33" fill="#252621" text-anchor="middle" font-family="system-ui" font-weight="800" font-size="64">THU</text>
+    </g>
+    <g transform="translate(161 232) rotate(-16) scale(1.15)">
+      <use href="#skate"/>
+    </g>
+    <g transform="translate(71 70) rotate(10) scale(1.34)">
+      <use href="#star"/>
+    </g>
+    <g transform="translate(434 290) rotate(15) scale(1.6)">
+      <use href="#star"/>
+    </g>
+    <g transform="translate(395 337) rotate(-9) scale(0.82)">
+      <use href="#star"/>
+    </g>
+  </g>
+  <g class="art" id="ill-allotment">
+    <title>Three garden packets marked 1, 2 and 4, with peas, a seedling and a reel of twine</title>
+    <g transform="translate(139 172) rotate(-17)">
+      <g transform="translate(7 10)">
+        <g opacity="0.17">
+          <rect x="-88" y="-115" width="176" height="230" rx="8" fill="#301d12"/>
+        </g>
+      </g>
+      <rect x="-88" y="-115" width="176" height="230" rx="8" fill="url(#page)"/>
+      <rect x="-76" y="-63" width="152" height="162" rx="5" fill="url(#moss)"/>
+      <path d="M-87-94H86" fill="none" stroke="#bda980" stroke-width="2"/>
+      <g transform="translate(-76 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(-67 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(-58 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(-49 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(-40 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(-31 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(-22 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(-13 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(-4 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(5 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(14 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(23 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(32 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(41 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(50 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(59 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(68 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(77 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(-6 8) rotate(31)">
+        <path d="M-27 56Q-72-9-5-67Q44 14-27 75Z" fill="#465e2b"/>
+        <circle cx="-9" cy="-41" r="14" fill="url(#pea)" stroke="#d2db75" stroke-width="1"/>
+        <circle cx="-14" cy="-15" r="14" fill="url(#pea)" stroke="#d2db75" stroke-width="1"/>
+        <circle cx="-19" cy="11" r="14" fill="url(#pea)" stroke="#d2db75" stroke-width="1"/>
+        <circle cx="-24" cy="37" r="14" fill="url(#pea)" stroke="#d2db75" stroke-width="1"/>
+      </g>
+      <circle cx="-47" cy="-59" r="28" fill="url(#flame)"/>
+      <text x="-47" y="-49" fill="#fffdf6" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="740" font-size="30">1</text>
+    </g>
+    <g transform="translate(246 209)">
+      <g transform="translate(7 10)">
+        <g opacity="0.17">
+          <rect x="-88" y="-115" width="176" height="230" rx="8" fill="#301d12"/>
+        </g>
+      </g>
+      <rect x="-88" y="-115" width="176" height="230" rx="8" fill="url(#page)"/>
+      <rect x="-76" y="-63" width="152" height="162" rx="5" fill="url(#teal)"/>
+      <path d="M-87-94H86" fill="none" stroke="#bda980" stroke-width="2"/>
+      <g transform="translate(-76 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(-67 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(-58 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(-49 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(-40 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(-31 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(-22 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(-13 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(-4 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(5 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(14 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(23 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(32 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(41 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(50 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(59 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(68 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(77 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(9 8)">
+        <g transform="translate(0 0)">
+          <use href="#seedling"/>
+        </g>
+        <path d="M-48 24H43L30 76H-36Z" fill="url(#terra)"/>
+        <rect x="-53" y="20" width="100" height="14" rx="4" fill="url(#flame)"/>
+      </g>
+      <circle cx="-47" cy="-59" r="28" fill="url(#flame)"/>
+      <text x="-47" y="-49" fill="#fffdf6" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="740" font-size="30">2</text>
+    </g>
+    <g transform="translate(366 223) rotate(14)">
+      <g transform="translate(7 10)">
+        <g opacity="0.17">
+          <rect x="-88" y="-115" width="176" height="230" rx="8" fill="#301d12"/>
+        </g>
+      </g>
+      <rect x="-88" y="-115" width="176" height="230" rx="8" fill="url(#page)"/>
+      <rect x="-76" y="-63" width="152" height="162" rx="5" fill="url(#brass)"/>
+      <path d="M-87-94H86" fill="none" stroke="#bda980" stroke-width="2"/>
+      <g transform="translate(-76 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(-67 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(-58 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(-49 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(-40 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(-31 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(-22 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(-13 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(-4 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(5 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(14 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(23 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(32 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(41 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(50 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(59 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(68 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(77 -108)">
+        <path d="M0 0v9" fill="none" stroke="#aaa189" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(4 9) rotate(-21)">
+        <rect x="-39" y="-45" width="78" height="101" rx="5" fill="url(#brown)"/>
+        <rect x="-48" y="-53" width="96" height="11" rx="4" fill="url(#wood)"/>
+        <rect x="-48" y="56" width="96" height="11" rx="4" fill="url(#wood)"/>
+        <g transform="translate(-41 -36)">
+          <rect x="0" y="0" width="82" height="8" rx="4" fill="#ffe0a2" stroke="#b67b39" stroke-width="1.5"/>
+        </g>
+        <g transform="translate(-41 -28)">
+          <rect x="0" y="0" width="82" height="8" rx="4" fill="#ffe0a2" stroke="#b67b39" stroke-width="1.5"/>
+        </g>
+        <g transform="translate(-41 -20)">
+          <rect x="0" y="0" width="82" height="8" rx="4" fill="#ffe0a2" stroke="#b67b39" stroke-width="1.5"/>
+        </g>
+        <g transform="translate(-41 -12)">
+          <rect x="0" y="0" width="82" height="8" rx="4" fill="#ffe0a2" stroke="#b67b39" stroke-width="1.5"/>
+        </g>
+        <g transform="translate(-41 -4)">
+          <rect x="0" y="0" width="82" height="8" rx="4" fill="#ffe0a2" stroke="#b67b39" stroke-width="1.5"/>
+        </g>
+        <g transform="translate(-41 4)">
+          <rect x="0" y="0" width="82" height="8" rx="4" fill="#ffe0a2" stroke="#b67b39" stroke-width="1.5"/>
+        </g>
+        <g transform="translate(-41 12)">
+          <rect x="0" y="0" width="82" height="8" rx="4" fill="#ffe0a2" stroke="#b67b39" stroke-width="1.5"/>
+        </g>
+        <g transform="translate(-41 20)">
+          <rect x="0" y="0" width="82" height="8" rx="4" fill="#ffe0a2" stroke="#b67b39" stroke-width="1.5"/>
+        </g>
+        <g transform="translate(-41 28)">
+          <rect x="0" y="0" width="82" height="8" rx="4" fill="#ffe0a2" stroke="#b67b39" stroke-width="1.5"/>
+        </g>
+        <g transform="translate(-41 36)">
+          <rect x="0" y="0" width="82" height="8" rx="4" fill="#ffe0a2" stroke="#b67b39" stroke-width="1.5"/>
+        </g>
+        <g transform="translate(-41 44)">
+          <rect x="0" y="0" width="82" height="8" rx="4" fill="#ffe0a2" stroke="#b67b39" stroke-width="1.5"/>
+        </g>
+        <path d="M-35-32L37 30L-25 34Q-78 46-61 91T-106 115" fill="none" stroke="#fff3bb" stroke-width="5"/>
+      </g>
+      <circle cx="-47" cy="-59" r="28" fill="url(#flame)"/>
+      <text x="-47" y="-49" fill="#fffdf6" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="740" font-size="30">4</text>
+    </g>
+  </g>
+  <g class="art" id="ill-lift">
+    <title>A brass key with an orange room 78 fob beside silver lift doors</title>
+    <g transform="translate(332 172) rotate(8)">
+      <g transform="translate(7 10)">
+        <g opacity="0.17">
+          <rect x="-117" y="-133" width="230" height="270" rx="8" fill="#301d12"/>
+        </g>
+      </g>
+      <rect x="-112" y="-133" width="224" height="266" rx="10" fill="url(#dark)"/>
+      <rect x="-100" y="-122" width="200" height="238" rx="8" fill="url(#steel)"/>
+      <rect x="-78" y="-104" width="156" height="220" rx="1" fill="url(#dark)"/>
+      <rect x="-72" y="-98" width="69" height="214" rx="1" fill="url(#glint)"/>
+      <rect x="3" y="-98" width="69" height="214" rx="1" fill="url(#glint)"/>
+      <path d="M-113 116H110L121 132H-123Z" fill="url(#steel)"/>
+      <g transform="translate(133 0)">
+        <rect x="-16" y="-42" width="33" height="83" rx="4" fill="url(#dark)"/>
+        <path d="M-10-9L0-27L10-9Z" fill="#ff6726"/>
+        <path d="M-10 8L0 27L10 8Z" fill="#fffaf0"/>
+      </g>
+    </g>
+    <g transform="translate(157 117) rotate(25) scale(1.04)">
+      <use href="#brassKey"/>
+    </g>
+    <g transform="translate(216 265) rotate(-12)">
+      <g transform="translate(7 10)">
+        <g opacity="0.17">
+          <ellipse cx="0" cy="0" rx="70" ry="95" fill="#301d12"/>
+        </g>
+      </g>
+      <path d="M0-102Q33-105 43-73L74 0L42 73Q25 103 0 103Q-28 103-45 72L-75 0L-43-72Q-30-102 0-102Z" fill="url(#flame)" stroke="#af3b15" stroke-width="4"/>
+      <path d="M0-89Q22-89 32-64L61 0L31 64Q18 89 0 89Q-24 89-34 60L-61 0L-31-63Q-21-89 0-89Z" fill="none" stroke="#ffd493" stroke-width="3"/>
+      <text x="0" y="22" fill="#fffaf0" text-anchor="middle" font-family="system-ui" font-weight="800" font-size="65">78</text>
+      <circle cx="0" cy="-65" r="11" fill="#72401b" stroke="url(#brass)" stroke-width="5"/>
+      <g transform="translate(1 55) scale(0.7)">
+        <use href="#star"/>
+      </g>
+    </g>
+    <path d="M214 202Q220 136 160 103T149 132" fill="none" stroke="#77421a" stroke-width="9"/>
+    <path d="M214 202Q220 136 160 103T149 132" fill="none" stroke="#ffdc83" stroke-width="5"/>
+  </g>
+  <g class="art" id="ill-parcel">
+    <title>A kraft parcel sealed with orange tape and a shipping label numbered 5471</title>
+    <g transform="translate(251 187) rotate(-6)">
+      <g transform="translate(8 14)">
+        <g opacity="0.17">
+          <path d="M-183-76L0-163L185-74V91L0 177L-183 88Z" fill="#301d12"/>
+        </g>
+      </g>
+      <path d="M-183-76L0-163L185-74V91L0 177L-183 88Z" fill="url(#wood)"/>
+      <path d="M-183-76L0 10V177L-183 88Z" fill="#d78a42"/>
+      <path d="M0 10L185-74V91L0 177Z" fill="#b36633"/>
+      <path d="M-183-76L0-163L185-74L0 11Z" fill="#f5bc70"/>
+      <path d="M-116-109L-68-131L119-44L69-21Z" fill="#ff823c"/>
+      <path d="M69-21L119-44V19L110 18L101 28L91 27L80 39L69 36Z" fill="#dc4614"/>
+      <path d="M-183-76L0 11L184-74M0 11V174" fill="none" stroke="#ffe4a8" stroke-width="3"/>
+      <path d="M-92-118L92-33" fill="none" stroke="#653622" stroke-width="2"/>
+      <g transform="matrix(.98 .46 0 .99 -89 47)">
+        <g transform="translate(0 0)">
+          <use href="#parcelLabel"/>
+        </g>
+      </g>
+      <g transform="translate(80 89) skewY(-24)">
+        <path d="M-27-13L-16-30L-4-13H-11V9H-21V-13ZM5-13L16-30L28-13H21V9H11V-13Z" fill="#66371b"/>
+        <path d="M-30 19H31" fill="none" stroke="#66371b" stroke-width="5"/>
+      </g>
+    </g>
+    <g transform="translate(448 80) rotate(7) scale(1.35)">
+      <use href="#star"/>
+    </g>
+    <g transform="translate(405 39) rotate(-5) scale(0.74)">
+      <use href="#star"/>
+    </g>
+  </g>
+  <g class="art" id="ill-boathouse">
+    <title>An orange boathouse and a rowing boat under a moon with two bats</title>
+    <g transform="translate(259 199) rotate(-6) scale(1.01)">
+      <g transform="translate(0 0)">
+        <use href="#batNight"/>
+      </g>
+      <g transform="translate(0 90)">
+        <path d="M-127 0q28 -8 51 0t45 0t45 0" fill="none" stroke="#94cfc2" stroke-width="4"/>
+      </g>
+      <g transform="translate(0 103)">
+        <path d="M-110 0q28 -8 51 0t45 0t45 0" fill="none" stroke="#94cfc2" stroke-width="4"/>
+      </g>
+      <g transform="translate(0 116)">
+        <path d="M-93 0q28 -8 51 0t45 0t45 0" fill="none" stroke="#94cfc2" stroke-width="4"/>
+      </g>
+      <g transform="translate(0 129)">
+        <path d="M-76 0q28 -8 51 0t45 0t45 0" fill="none" stroke="#94cfc2" stroke-width="4"/>
+      </g>
+      <g transform="translate(0 142)">
+        <path d="M-59 0q28 -8 51 0t45 0t45 0" fill="none" stroke="#94cfc2" stroke-width="4"/>
+      </g>
+      <g transform="translate(-19 25)">
+        <path d="M-98-30L0-108L98-30V59H-98Z" fill="url(#flame)"/>
+        <g transform="translate(-88 -36)">
+          <path d="M0 0v93" fill="none" stroke="#bb4016" stroke-width="2"/>
+        </g>
+        <g transform="translate(-72 -36)">
+          <path d="M0 0v93" fill="none" stroke="#bb4016" stroke-width="2"/>
+        </g>
+        <g transform="translate(-56 -36)">
+          <path d="M0 0v93" fill="none" stroke="#bb4016" stroke-width="2"/>
+        </g>
+        <g transform="translate(-40 -36)">
+          <path d="M0 0v93" fill="none" stroke="#bb4016" stroke-width="2"/>
+        </g>
+        <g transform="translate(-24 -36)">
+          <path d="M0 0v93" fill="none" stroke="#bb4016" stroke-width="2"/>
+        </g>
+        <g transform="translate(-8 -36)">
+          <path d="M0 0v93" fill="none" stroke="#bb4016" stroke-width="2"/>
+        </g>
+        <g transform="translate(8 -36)">
+          <path d="M0 0v93" fill="none" stroke="#bb4016" stroke-width="2"/>
+        </g>
+        <g transform="translate(24 -36)">
+          <path d="M0 0v93" fill="none" stroke="#bb4016" stroke-width="2"/>
+        </g>
+        <g transform="translate(40 -36)">
+          <path d="M0 0v93" fill="none" stroke="#bb4016" stroke-width="2"/>
+        </g>
+        <g transform="translate(56 -36)">
+          <path d="M0 0v93" fill="none" stroke="#bb4016" stroke-width="2"/>
+        </g>
+        <g transform="translate(72 -36)">
+          <path d="M0 0v93" fill="none" stroke="#bb4016" stroke-width="2"/>
+        </g>
+        <g transform="translate(88 -36)">
+          <path d="M0 0v93" fill="none" stroke="#bb4016" stroke-width="2"/>
+        </g>
+        <path d="M-126-36L0-132L126-36L113-19L0-106L-115-19Z" fill="#fff8d9"/>
+        <path d="M-127-42L0-138L127-42" fill="none" stroke="#281f1b" stroke-width="5"/>
+        <circle cx="0" cy="-57" r="16" fill="url(#brass)" stroke="#fff4d2" stroke-width="6"/>
+        <rect x="-58" y="-26" width="116" height="88" rx="2" fill="#272a26" stroke="#fff4d2" stroke-width="7"/>
+        <path d="M-50 24Q0 33 51 24L39 49Q0 68-39 49Z" fill="url(#ivory)"/>
+        <path d="M-44 36H42" fill="none" stroke="#f16825" stroke-width="6"/>
+        <g transform="translate(-87 39)">
+          <rect x="0" y="0" width="12" height="56" rx="3" fill="url(#wood)"/>
+        </g>
+        <g transform="translate(87 39)">
+          <rect x="0" y="0" width="12" height="56" rx="3" fill="url(#wood)"/>
+        </g>
+      </g>
+      <g transform="translate(165 -4) rotate(21) scale(0.93)">
+        <use href="#bat"/>
+      </g>
+    </g>
+  </g>
+  <g class="art" id="ill-bandstand">
+    <title>Bats above a lit bandstand with a copper roof and cream railings</title>
+    <g transform="translate(255 195) rotate(5)">
+      <g transform="translate(0 0)">
+        <use href="#batNight"/>
+      </g>
+      <g transform="translate(0 24)">
+        <rect x="-128" y="68" width="256" height="22" rx="6" fill="url(#flame)"/>
+        <rect x="-105" y="88" width="210" height="14" rx="5" fill="url(#ivory)"/>
+        <g transform="translate(-98 -41)">
+          <rect x="0" y="0" width="10" height="115" rx="3" fill="url(#ivory)"/>
+          <rect x="-4" y="50" width="18" height="18" rx="4" fill="url(#brass)"/>
+        </g>
+        <g transform="translate(-36 -41)">
+          <rect x="0" y="0" width="10" height="115" rx="3" fill="url(#ivory)"/>
+          <rect x="-4" y="50" width="18" height="18" rx="4" fill="url(#brass)"/>
+        </g>
+        <g transform="translate(26 -41)">
+          <rect x="0" y="0" width="10" height="115" rx="3" fill="url(#ivory)"/>
+          <rect x="-4" y="50" width="18" height="18" rx="4" fill="url(#brass)"/>
+        </g>
+        <g transform="translate(88 -41)">
+          <rect x="0" y="0" width="10" height="115" rx="3" fill="url(#ivory)"/>
+          <rect x="-4" y="50" width="18" height="18" rx="4" fill="url(#brass)"/>
+        </g>
+        <g transform="translate(-95 30)">
+          <path d="M0 0v35" fill="none" stroke="#ffe5a7" stroke-width="4"/>
+        </g>
+        <g transform="translate(-83 30)">
+          <path d="M0 0v35" fill="none" stroke="#ffe5a7" stroke-width="4"/>
+        </g>
+        <g transform="translate(-71 30)">
+          <path d="M0 0v35" fill="none" stroke="#ffe5a7" stroke-width="4"/>
+        </g>
+        <g transform="translate(-59 30)">
+          <path d="M0 0v35" fill="none" stroke="#ffe5a7" stroke-width="4"/>
+        </g>
+        <g transform="translate(-47 30)">
+          <path d="M0 0v35" fill="none" stroke="#ffe5a7" stroke-width="4"/>
+        </g>
+        <g transform="translate(-35 30)">
+          <path d="M0 0v35" fill="none" stroke="#ffe5a7" stroke-width="4"/>
+        </g>
+        <g transform="translate(-23 30)">
+          <path d="M0 0v35" fill="none" stroke="#ffe5a7" stroke-width="4"/>
+        </g>
+        <g transform="translate(-11 30)">
+          <path d="M0 0v35" fill="none" stroke="#ffe5a7" stroke-width="4"/>
+        </g>
+        <g transform="translate(1 30)">
+          <path d="M0 0v35" fill="none" stroke="#ffe5a7" stroke-width="4"/>
+        </g>
+        <g transform="translate(13 30)">
+          <path d="M0 0v35" fill="none" stroke="#ffe5a7" stroke-width="4"/>
+        </g>
+        <g transform="translate(25 30)">
+          <path d="M0 0v35" fill="none" stroke="#ffe5a7" stroke-width="4"/>
+        </g>
+        <g transform="translate(37 30)">
+          <path d="M0 0v35" fill="none" stroke="#ffe5a7" stroke-width="4"/>
+        </g>
+        <g transform="translate(49 30)">
+          <path d="M0 0v35" fill="none" stroke="#ffe5a7" stroke-width="4"/>
+        </g>
+        <g transform="translate(61 30)">
+          <path d="M0 0v35" fill="none" stroke="#ffe5a7" stroke-width="4"/>
+        </g>
+        <g transform="translate(73 30)">
+          <path d="M0 0v35" fill="none" stroke="#ffe5a7" stroke-width="4"/>
+        </g>
+        <g transform="translate(85 30)">
+          <path d="M0 0v35" fill="none" stroke="#ffe5a7" stroke-width="4"/>
+        </g>
+        <g transform="translate(97 30)">
+          <path d="M0 0v35" fill="none" stroke="#ffe5a7" stroke-width="4"/>
+        </g>
+        <path d="M-99 31H98" fill="none" stroke="#fff7d9" stroke-width="8"/>
+        <path d="M-135-42L-92-68Q-3-83 0-123Q23-76 90-68L135-42Z" fill="url(#flame)"/>
+        <path d="M-94-48L0-116L94-48M0-117V-45" fill="none" stroke="#b83f18" stroke-width="3"/>
+        <rect x="-137" y="-50" width="274" height="16" rx="6" fill="url(#brass)"/>
+        <circle cx="0" cy="-124" r="8" fill="url(#brass)"/>
+        <path d="M-93-32Q-61 12-29-32Q0 12 31-32Q63 12 95-32" fill="none" stroke="#f8eaca" stroke-width="4"/>
+      </g>
+      <g transform="translate(-161 38) rotate(-30) scale(0.94)">
+        <use href="#bat"/>
+      </g>
+    </g>
+  </g>
+  <g class="art" id="ill-verse">
+    <title>A little orange worm crawling across a French poem beside a fountain pen</title>
+    <g transform="translate(237 193) rotate(-12) scale(1.08)">
+      <g transform="translate(0 0)">
+        <use href="#paper"/>
+      </g>
+      <text x="-5" y="-54" fill="#252621" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="56">vers</text>
+      <path d="M-67-40Q-1-50 67-38" fill="none" stroke="#ef6a25" stroke-width="5"/>
+      <path d="M-66 -14q8 -11 16 -1t15 -1t17 0t17 0t18 1t21 -2" fill="none" stroke="#837366" stroke-width="3"/>
+      <path d="M-66 8q8 -11 16 -1t15 -1t17 0t17 0t18 1t21 -2" fill="none" stroke="#837366" stroke-width="3"/>
+      <path d="M-66 30q8 -11 16 -1t15 -1t17 0t17 0t18 1t21 -2" fill="none" stroke="#837366" stroke-width="3"/>
+    </g>
+    <g transform="translate(74 204) rotate(-8)">
+      <g transform="translate(7 10)">
+        <g opacity="0.17">
+          <path d="M-11 0Q-48 20-26 52T16 104Q63 138 89 88T157 92Q179 144 232 85" fill="none" stroke="#301d12" stroke-width="39"/>
+        </g>
+      </g>
+      <path d="M-11 0Q-48 20-26 52T16 104Q63 138 89 88T157 92Q179 144 232 85" fill="none" stroke="#c84c2b" stroke-width="40"/>
+      <path d="M-11 0Q-48 20-26 52T16 104Q63 138 89 88T157 92Q179 144 232 85" fill="none" stroke="#ff8c56" stroke-width="34"/>
+      <path d="M-11 0Q-48 20-26 52T16 104Q63 138 89 88T157 92Q179 144 232 85" fill="none" stroke="#ffba7d" stroke-width="14"/>
+      <path d="M-11 0Q-48 20-26 52T16 104Q63 138 89 88T157 92Q179 144 232 85" fill="none" stroke="#dd6c45" stroke-width="23" stroke-dasharray="6 6"/>
+      <circle cx="0" cy="0" r="34" fill="url(#flame)"/>
+      <circle cx="-9" cy="-7" r="11" fill="#fffaf0"/>
+      <circle cx="13" cy="-9" r="11" fill="#fffaf0"/>
+      <circle cx="-4" cy="-9" r="5" fill="#252621"/>
+      <circle cx="17" cy="-11" r="5" fill="#252621"/>
+      <path d="M-4 14q10 9 21-1" fill="none" stroke="#62341d" stroke-width="4"/>
+    </g>
+    <g transform="translate(396 202) rotate(18) scale(1.21)">
+      <use href="#pen"/>
+    </g>
+  </g>
+  <g class="art" id="ill-sourdough">
+    <title>A golden scored sourdough loaf on a bread board tagged Cem</title>
+    <g transform="translate(233 196) rotate(-14)">
+      <g transform="translate(7 10)">
+        <g opacity="0.17">
+          <rect x="-182" y="-151" width="364" height="302" rx="47" fill="#301d12"/>
+        </g>
+      </g>
+      <rect x="-182" y="-151" width="364" height="302" rx="47" fill="url(#wood)"/>
+      <rect x="142" y="-35" width="129" height="70" rx="26" fill="url(#wood)"/>
+      <circle cx="241" cy="0" r="19" fill="#74411e"/>
+      <circle cx="241" cy="-3" r="15" fill="#eae8de"/>
+      <rect x="-165" y="-135" width="330" height="270" rx="37" fill="none" stroke="#ad662a" stroke-width="3"/>
+      <g transform="translate(112 -6) rotate(15) scale(1.45)">
+        <use href="#wheat"/>
+      </g>
+      <g transform="translate(132 33) rotate(16) scale(1.35)">
+        <use href="#wheat"/>
+      </g>
+      <g transform="translate(-30 -6) rotate(12) scale(0.94)">
+        <use href="#boule"/>
+      </g>
+    </g>
+    <g transform="translate(341 307) rotate(12) scale(1.2)">
+      <g transform="translate(2 4)">
+        <g opacity="0.17">
+          <rect x="-62" y="-24" width="124" height="48" rx="8" fill="#301d12"/>
+        </g>
+      </g>
+      <rect x="-62" y="-24" width="124" height="48" rx="8" fill="url(#page)"/>
+      <text x="0" y="7" fill="#27241d" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="650" font-size="20">CEM</text>
+    </g>
+  </g>
+  <g class="art" id="ill-choir">
+    <title>Piano keys and an orange Wednesday calendar for choir rehearsal</title>
+    <g transform="translate(300 144) rotate(12)">
+      <g transform="translate(0 0)">
+        <use href="#calendar"/>
+      </g>
+      <text x="1" y="34" fill="#252621" text-anchor="middle" font-family="system-ui" font-weight="710" font-size="74">WO</text>
+    </g>
+    <g transform="translate(222 253) rotate(-9) scale(0.98)">
+      <use href="#keyboard"/>
+    </g>
+    <g transform="translate(131 102) rotate(-10) scale(1.19)">
+      <use href="#note"/>
+    </g>
+    <g transform="translate(423 234) rotate(19) scale(1.27)">
+      <use href="#quaver"/>
+    </g>
+    <g transform="translate(76 59) rotate(-18) scale(1.12)">
+      <use href="#star"/>
+    </g>
+  </g>
+  <g class="art" id="ill-pump">
+    <title>A rattling water pump with a pressure gauge and a drop of water</title>
+    <g transform="translate(193 199) rotate(-8)">
+      <g transform="translate(6 10)">
+        <g opacity="0.17">
+          <path d="M-142 66H169Q203 66 203 32V-79" fill="none" stroke="#301d12" stroke-width="64"/>
+        </g>
+      </g>
+      <path d="M-142 66H169Q203 66 203 32V-79" fill="none" stroke="#66706b" stroke-width="61"/>
+      <path d="M-142 66H169Q203 66 203 32V-79" fill="none" stroke="#b9c9c4" stroke-width="53"/>
+      <path d="M-142 66H169Q203 66 203 32V-79" fill="none" stroke="#e7efe4" stroke-width="33"/>
+      <path d="M-142 66H169Q203 66 203 32V-79" fill="none" stroke="#b5c5bd" stroke-width="20"/>
+      <g transform="translate(-115 66)">
+        <use href="#flange"/>
+      </g>
+      <g transform="translate(203 -52) rotate(90)">
+        <use href="#flange"/>
+      </g>
+      <rect x="-43" y="-114" width="86" height="197" rx="17" fill="url(#steel)"/>
+      <rect x="-129" y="121" width="258" height="37" rx="8" fill="url(#dark)"/>
+      <rect x="-85" y="68" width="170" height="75" rx="20" fill="url(#teal)"/>
+      <circle cx="0" cy="30" r="104" fill="url(#dark)"/>
+      <circle cx="0" cy="28" r="95" fill="url(#flame)"/>
+      <circle cx="0" cy="28" r="78" fill="url(#terra)"/>
+      <g transform="translate(0 28)">
+        <circle cx="0" cy="-83" r="9" fill="url(#steel)" stroke="#6c4638" stroke-width="2"/>
+        <path d="M-4-83H4" fill="none" stroke="#644534" stroke-width="2"/>
+      </g>
+      <g transform="translate(0 28) rotate(45)">
+        <circle cx="0" cy="-83" r="9" fill="url(#steel)" stroke="#6c4638" stroke-width="2"/>
+        <path d="M-4-83H4" fill="none" stroke="#644534" stroke-width="2"/>
+      </g>
+      <g transform="translate(0 28) rotate(90)">
+        <circle cx="0" cy="-83" r="9" fill="url(#steel)" stroke="#6c4638" stroke-width="2"/>
+        <path d="M-4-83H4" fill="none" stroke="#644534" stroke-width="2"/>
+      </g>
+      <g transform="translate(0 28) rotate(135)">
+        <circle cx="0" cy="-83" r="9" fill="url(#steel)" stroke="#6c4638" stroke-width="2"/>
+        <path d="M-4-83H4" fill="none" stroke="#644534" stroke-width="2"/>
+      </g>
+      <g transform="translate(0 28) rotate(180)">
+        <circle cx="0" cy="-83" r="9" fill="url(#steel)" stroke="#6c4638" stroke-width="2"/>
+        <path d="M-4-83H4" fill="none" stroke="#644534" stroke-width="2"/>
+      </g>
+      <g transform="translate(0 28) rotate(225)">
+        <circle cx="0" cy="-83" r="9" fill="url(#steel)" stroke="#6c4638" stroke-width="2"/>
+        <path d="M-4-83H4" fill="none" stroke="#644534" stroke-width="2"/>
+      </g>
+      <g transform="translate(0 28) rotate(270)">
+        <circle cx="0" cy="-83" r="9" fill="url(#steel)" stroke="#6c4638" stroke-width="2"/>
+        <path d="M-4-83H4" fill="none" stroke="#644534" stroke-width="2"/>
+      </g>
+      <g transform="translate(0 28) rotate(315)">
+        <circle cx="0" cy="-83" r="9" fill="url(#steel)" stroke="#6c4638" stroke-width="2"/>
+        <path d="M-4-83H4" fill="none" stroke="#644534" stroke-width="2"/>
+      </g>
+      <g transform="translate(0 28)">
+        <circle cx="0" cy="0" r="56" fill="#2b4543"/>
+        <g transform="translate(0 0)">
+          <path d="M0 0Q-38-16-21-46Q2-46 6-37Q-4-26 0 0" fill="url(#teal)"/>
+        </g>
+        <g transform="translate(0 0) rotate(60)">
+          <path d="M0 0Q-38-16-21-46Q2-46 6-37Q-4-26 0 0" fill="url(#teal)"/>
+        </g>
+        <g transform="translate(0 0) rotate(120)">
+          <path d="M0 0Q-38-16-21-46Q2-46 6-37Q-4-26 0 0" fill="url(#teal)"/>
+        </g>
+        <g transform="translate(0 0) rotate(180)">
+          <path d="M0 0Q-38-16-21-46Q2-46 6-37Q-4-26 0 0" fill="url(#teal)"/>
+        </g>
+        <g transform="translate(0 0) rotate(240)">
+          <path d="M0 0Q-38-16-21-46Q2-46 6-37Q-4-26 0 0" fill="url(#teal)"/>
+        </g>
+        <g transform="translate(0 0) rotate(300)">
+          <path d="M0 0Q-38-16-21-46Q2-46 6-37Q-4-26 0 0" fill="url(#teal)"/>
+        </g>
+        <circle cx="0" cy="0" r="17" fill="url(#gold)"/>
+      </g>
+      <g transform="translate(-6 -106)">
+        <circle cx="0" cy="0" r="65" fill="url(#dark)"/>
+        <circle cx="0" cy="0" r="57" fill="url(#ivory)"/>
+        <circle cx="0" cy="0" r="49" fill="url(#page)"/>
+        <g transform="translate(0 0) rotate(-120)">
+          <path d="M0-42v9" fill="none" stroke="#252621" stroke-width="3"/>
+        </g>
+        <g transform="translate(0 0) rotate(-100)">
+          <path d="M0-42v9" fill="none" stroke="#252621" stroke-width="3"/>
+        </g>
+        <g transform="translate(0 0) rotate(-80)">
+          <path d="M0-42v9" fill="none" stroke="#252621" stroke-width="3"/>
+        </g>
+        <g transform="translate(0 0) rotate(-60)">
+          <path d="M0-42v9" fill="none" stroke="#252621" stroke-width="3"/>
+        </g>
+        <g transform="translate(0 0) rotate(-40)">
+          <path d="M0-42v9" fill="none" stroke="#252621" stroke-width="3"/>
+        </g>
+        <g transform="translate(0 0) rotate(-20)">
+          <path d="M0-42v9" fill="none" stroke="#252621" stroke-width="3"/>
+        </g>
+        <g transform="translate(0 0)">
+          <path d="M0-42v9" fill="none" stroke="#252621" stroke-width="3"/>
+        </g>
+        <g transform="translate(0 0) rotate(20)">
+          <path d="M0-42v9" fill="none" stroke="#252621" stroke-width="3"/>
+        </g>
+        <g transform="translate(0 0) rotate(40)">
+          <path d="M0-42v9" fill="none" stroke="#252621" stroke-width="3"/>
+        </g>
+        <g transform="translate(0 0) rotate(60)">
+          <path d="M0-42v9" fill="none" stroke="#252621" stroke-width="3"/>
+        </g>
+        <g transform="translate(0 0) rotate(80)">
+          <path d="M0-42v9" fill="none" stroke="#e54d19" stroke-width="3"/>
+        </g>
+        <g transform="translate(0 0) rotate(100)">
+          <path d="M0-42v9" fill="none" stroke="#e54d19" stroke-width="3"/>
+        </g>
+        <g transform="translate(0 0) rotate(120)">
+          <path d="M0-42v9" fill="none" stroke="#e54d19" stroke-width="3"/>
+        </g>
+        <path d="M-9 9L25-19" fill="none" stroke="#e44c1f" stroke-width="5"/>
+        <circle cx="0" cy="0" r="6" fill="#252621"/>
+      </g>
+    </g>
+    <g transform="translate(422 279) rotate(12)">
+      <path d="M0-54Q61 9 30 37C1 65-39 44-39 11Q-39-5 0-54" fill="url(#teal)"/>
+      <path d="M-23 4Q-33 23-10 33" fill="none" stroke="#afe7dd" stroke-width="5"/>
+    </g>
+    <path d="M55 108l26 24M34 157l32 8M321 56l-21 39M361 101l-31 16" fill="none" stroke="#e85b22" stroke-width="9"/>
+  </g>
+  <g class="art" id="ill-glaze">
+    <title>Glaze tiles in ivory, amber and olive. The olive tile is the intended choice.</title>
+    <g transform="translate(116 155) rotate(-14)">
+      <g transform="translate(5 8)">
+        <g opacity="0.17">
+          <rect x="-79" y="-80" width="158" height="160" rx="14" fill="#301d12"/>
+        </g>
+      </g>
+      <rect x="-80" y="-79" width="160" height="164" rx="14" fill="#876852"/>
+      <rect x="-80" y="-84" width="160" height="159" rx="13" fill="url(#ivory)"/>
+      <rect x="-71" y="-74" width="142" height="140" rx="9" fill="none" stroke="#fff4db88" stroke-width="3"/>
+      <g opacity="0.29">
+        <path d="M-70-65Q-70-75-54-75H68L-70 16Z" fill="#fffaf0"/>
+      </g>
+      <text x="0" y="105" fill="#27241d" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="650" font-size="19">IVORY</text>
+    </g>
+    <g transform="translate(250 193) rotate(2)">
+      <g transform="translate(5 8)">
+        <g opacity="0.17">
+          <rect x="-79" y="-80" width="158" height="160" rx="14" fill="#301d12"/>
+        </g>
+      </g>
+      <rect x="-80" y="-79" width="160" height="164" rx="14" fill="#876852"/>
+      <rect x="-80" y="-84" width="160" height="159" rx="13" fill="url(#brass)"/>
+      <rect x="-71" y="-74" width="142" height="140" rx="9" fill="none" stroke="#fff4db88" stroke-width="3"/>
+      <g opacity="0.29">
+        <path d="M-70-65Q-70-75-54-75H68L-70 16Z" fill="#fffaf0"/>
+      </g>
+      <text x="0" y="105" fill="#27241d" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="650" font-size="19">AMBER</text>
+    </g>
+    <g transform="translate(389 213) rotate(15)">
+      <g transform="translate(5 8)">
+        <g opacity="0.17">
+          <rect x="-79" y="-80" width="158" height="160" rx="14" fill="#301d12"/>
+        </g>
+      </g>
+      <rect x="-80" y="-79" width="160" height="164" rx="14" fill="#876852"/>
+      <rect x="-80" y="-84" width="160" height="159" rx="13" fill="url(#moss)"/>
+      <rect x="-71" y="-74" width="142" height="140" rx="9" fill="none" stroke="#fff4db88" stroke-width="3"/>
+      <g opacity="0.29">
+        <path d="M-70-65Q-70-75-54-75H68L-70 16Z" fill="#fffaf0"/>
+      </g>
+      <text x="0" y="105" fill="#27241d" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="650" font-size="19">OLIVE</text>
+    </g>
+    <g transform="translate(386 207) rotate(15)">
+      <path d="M-34-5l24 23l44-53" fill="none" stroke="#fffae9" stroke-width="12"/>
+    </g>
+    <g transform="translate(102 48) rotate(-11)">
+      <path d="M-16-22L16 9M-16 9L16-22" fill="none" stroke="#d25423" stroke-width="10"/>
+    </g>
+  </g>
+  <g class="art" id="ill-flour">
+    <title>A flour sack with a wheat emblem and a label for &#x421;&#x442;&#x43E;&#x44F;&#x43D;</title>
+    <g transform="translate(217 191) rotate(-8) scale(1.08)">
+      <g transform="translate(0 0)">
+        <use href="#flourBag"/>
+      </g>
+    </g>
+    <g transform="translate(346 176) rotate(15) scale(1.72)">
+      <use href="#wheat"/>
+    </g>
+    <g transform="translate(412 204) rotate(27) scale(1.48)">
+      <use href="#wheat"/>
+    </g>
+    <g transform="translate(358 309) rotate(9) scale(1.26)">
+      <g transform="translate(2 4)">
+        <g opacity="0.17">
+          <rect x="-59" y="-24" width="118" height="48" rx="8" fill="#301d12"/>
+        </g>
+      </g>
+      <rect x="-59" y="-24" width="118" height="48" rx="8" fill="url(#page)"/>
+      <text x="0" y="7" fill="#27241d" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="650" font-size="20">&#x421;&#x422;&#x41E;&#x42F;&#x41D;</text>
+    </g>
+  </g>
+  <g class="art" id="ill-sail">
+    <title>An orange and ivory sailboat on blue waves with a spare lifebuoy</title>
+    <circle cx="147" cy="114" r="49" fill="url(#brass)"/>
+    <g transform="translate(235 202) rotate(8)">
+      <path d="M0-177V83" fill="none" stroke="#79472b" stroke-width="9"/>
+      <path d="M-12-163L-12 30Q-132 23-170 46Q-138-66-12-163Z" fill="url(#page)"/>
+      <path d="M-12-110Q-85-56-124-4L-154 12Q-113-53-12-142Z" fill="url(#flame)"/>
+      <path d="M10-144Q35-40 20 16L161 22Z" fill="url(#flame)"/>
+      <path d="M-154 66H166Q134 121 72 122H-110Z" fill="url(#teal)"/>
+      <path d="M-159 48H181L166 75H-148Z" fill="url(#wood)"/>
+      <path d="M-124 92H135" fill="none" stroke="#faf5db" stroke-width="5"/>
+      <path d="M0-176H79L57-160L79-144H0Z" fill="url(#flame)"/>
+    </g>
+    <g transform="translate(247 307) rotate(-2)">
+      <g transform="translate(0 0)">
+        <path d="M-201 0q28-16 58 0t58 0t58 0t58 0t58 0t58 0" fill="none" stroke="#468b85" stroke-width="6"/>
+      </g>
+      <g transform="translate(33 25)">
+        <path d="M-201 0q28-16 58 0t58 0t58 0t58 0t58 0t58 0" fill="none" stroke="#468b85" stroke-width="6"/>
+      </g>
+      <g transform="translate(66 50)">
+        <path d="M-201 0q28-16 58 0t58 0t58 0t58 0t58 0t58 0" fill="none" stroke="#468b85" stroke-width="6"/>
+      </g>
+    </g>
+    <g transform="translate(398 262) rotate(24)">
+      <g transform="translate(4 7)">
+        <g opacity="0.17">
+          <circle cx="0" cy="0" r="65" fill="#301d12"/>
+        </g>
+      </g>
+      <circle cx="0" cy="0" r="65" fill="#3e6e66"/>
+      <circle cx="0" cy="0" r="50" fill="none" stroke="url(#page)" stroke-width="30"/>
+      <g transform="translate(0 0)">
+        <path d="M-17-62Q0-67 17-62L9-34Q0-36-9-34Z" fill="#ff702e"/>
+      </g>
+      <g transform="translate(0 0) rotate(90)">
+        <path d="M-17-62Q0-67 17-62L9-34Q0-36-9-34Z" fill="#ff702e"/>
+      </g>
+      <g transform="translate(0 0) rotate(180)">
+        <path d="M-17-62Q0-67 17-62L9-34Q0-36-9-34Z" fill="#ff702e"/>
+      </g>
+      <g transform="translate(0 0) rotate(270)">
+        <path d="M-17-62Q0-67 17-62L9-34Q0-36-9-34Z" fill="#ff702e"/>
+      </g>
+    </g>
+  </g>
+  <g class="art" id="ill-scoop">
+    <title>A metal scoop loaded with flour beside wheat and a Radim label</title>
+    <g transform="translate(309 184) rotate(9) scale(1.1)">
+      <g transform="translate(0 0)">
+        <use href="#cloth"/>
+      </g>
+    </g>
+    <g transform="translate(355 173) rotate(29) scale(1.6)">
+      <use href="#wheat"/>
+    </g>
+    <g transform="translate(400 206) rotate(24) scale(1.36)">
+      <use href="#wheat"/>
+    </g>
+    <g transform="translate(139 198) rotate(-24)">
+      <g transform="translate(7 10)">
+        <g opacity="0.17">
+          <rect x="-74" y="-49" width="148" height="185" rx="42" fill="#301d12"/>
+          <rect x="-21" y="-179" width="40" height="161" rx="13" fill="#301d12"/>
+        </g>
+      </g>
+      <rect x="-24" y="-182" width="48" height="163" rx="16" fill="url(#wood)"/>
+      <circle cx="0" cy="-159" r="8" fill="#8f5429"/>
+      <rect x="-79" y="-70" width="158" height="200" rx="43" fill="url(#steel)"/>
+      <path d="M-64-37Q-58-69 0-58Q57-61 64-34V103Q0 126-64 103Z" fill="#b1895b"/>
+      <path d="M-62-6Q-27-69 30-45Q62-37 65 9V100Q0 121-65 101Z" fill="url(#page)"/>
+      <g transform="translate(-23 -15) rotate(-24)">
+        <use href="#flour"/>
+      </g>
+    </g>
+    <g transform="translate(277 297) rotate(-10) scale(1.21)">
+      <g transform="translate(2 4)">
+        <g opacity="0.17">
+          <rect x="-61.5" y="-24" width="123" height="48" rx="8" fill="#301d12"/>
+        </g>
+      </g>
+      <rect x="-61.5" y="-24" width="123" height="48" rx="8" fill="url(#flame)"/>
+      <text x="0" y="7" fill="#27241d" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="650" font-size="20">RADIM</text>
+    </g>
+  </g>
+  <g class="art" id="ill-jelly">
+    <title>A red jelly jar labelled Bj&#xF8;rn, with a gingham cover and fresh currants</title>
+    <g transform="translate(224 202) rotate(-9)">
+      <g transform="translate(7 10)">
+        <g opacity="0.17">
+          <rect x="-115" y="-113" width="231" height="275" rx="45" fill="#301d12"/>
+        </g>
+      </g>
+      <rect x="-119" y="-118" width="238" height="276" rx="44" fill="url(#glint)" stroke="#8e8372" stroke-width="3"/>
+      <rect x="-111" y="-102" width="222" height="247" rx="36" fill="url(#jam)"/>
+      <g opacity="0.4">
+        <path d="M-97-55V102M96-19V111" fill="none" stroke="#ffdcc0" stroke-width="8"/>
+      </g>
+      <rect x="-113" y="-13" width="226" height="94" rx="5" fill="url(#page)"/>
+      <path d="M-112-3H111M-112 70H111" fill="none" stroke="#d54126" stroke-width="3"/>
+      <text x="0" y="47" fill="#27241d" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="650" font-size="43">BJ&#xD8;RN</text>
+      <rect x="-102" y="-145" width="204" height="62" rx="12" fill="url(#brass)"/>
+      <path d="M-101-138Q-93-163-62-159L74-159Q103-158 107-124L146-62Q127-50 113-58T72-51Q48-36 25-53Q0-29-33-52Q-67-35-81-59Q-111-44-138-58Z" fill="url(#page)"/>
+      <g opacity="0.5">
+        <path d="M-80-150l-22 92" fill="none" stroke="#f16142" stroke-width="17"/>
+        <path d="M-49-150l-14 92" fill="none" stroke="#f16142" stroke-width="17"/>
+        <path d="M-18-150l-6 92" fill="none" stroke="#f16142" stroke-width="17"/>
+        <path d="M13-150l2 92" fill="none" stroke="#f16142" stroke-width="17"/>
+        <path d="M44-150l10 92" fill="none" stroke="#f16142" stroke-width="17"/>
+        <path d="M75-150l18 92" fill="none" stroke="#f16142" stroke-width="17"/>
+        <path d="M-101-132H100M-118-100H116M-128-70H125" fill="none" stroke="#f16142" stroke-width="15"/>
+      </g>
+      <rect x="-109" y="-127" width="219" height="24" rx="10" fill="url(#rust)"/>
+      <path d="M-103-122H103" fill="none" stroke="#ffd39a" stroke-width="3"/>
+    </g>
+    <g transform="translate(363 277) rotate(19) scale(1.53)">
+      <use href="#sprig"/>
+    </g>
+    <g transform="translate(367 283) rotate(-7) scale(1.28)">
+      <use href="#currant"/>
+    </g>
+    <g transform="translate(348 310) rotate(5) scale(1.04)">
+      <use href="#currant"/>
+    </g>
+    <g transform="translate(406 312) rotate(30) scale(1.2)">
+      <use href="#currant"/>
+    </g>
+    <g transform="translate(141 336) rotate(-55) scale(0.92)">
+      <use href="#currant"/>
+    </g>
+  </g>
+  <g class="art" id="ill-score">
+    <title>Three staves of music beside a conductor&#x2019;s orange-handled baton</title>
+    <g transform="translate(212 197) rotate(-9)">
+      <g transform="translate(7 10)">
+        <g opacity="0.17">
+          <rect x="-145" y="-154" width="290" height="310" rx="10" fill="#301d12"/>
+        </g>
+      </g>
+      <rect x="-145" y="-157" width="290" height="310" rx="8" fill="url(#page)"/>
+      <rect x="-152" y="-158" width="21" height="312" rx="6" fill="url(#flame)"/>
+      <g transform="translate(-139 -129)">
+        <circle cx="0" cy="0" r="5" fill="#784226"/>
+      </g>
+      <g transform="translate(-139 -77)">
+        <circle cx="0" cy="0" r="5" fill="#784226"/>
+      </g>
+      <g transform="translate(-139 -25)">
+        <circle cx="0" cy="0" r="5" fill="#784226"/>
+      </g>
+      <g transform="translate(-139 27)">
+        <circle cx="0" cy="0" r="5" fill="#784226"/>
+      </g>
+      <g transform="translate(-139 79)">
+        <circle cx="0" cy="0" r="5" fill="#784226"/>
+      </g>
+      <g transform="translate(-139 131)">
+        <circle cx="0" cy="0" r="5" fill="#784226"/>
+      </g>
+      <g transform="translate(3 -90)">
+        <g transform="translate(0 0)">
+          <use href="#staff"/>
+        </g>
+      </g>
+      <g transform="translate(3 3)">
+        <g transform="translate(0 0)">
+          <use href="#staff"/>
+        </g>
+      </g>
+      <g transform="translate(3 96)">
+        <g transform="translate(0 0)">
+          <use href="#staff"/>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(394 210) rotate(22)">
+      <g transform="translate(7 8)">
+        <g opacity="0.17">
+          <path d="M-2-170H5L11 115H-10Z" fill="#301d12"/>
+        </g>
+      </g>
+      <path d="M-2-170H4L11 115H-10Z" fill="url(#brass)" stroke="#a17342" stroke-width="1.7"/>
+      <rect x="-16" y="46" width="32" height="115" rx="16" fill="url(#terra)"/>
+      <rect x="-17" y="52" width="34" height="11" rx="3" fill="url(#dark)"/>
+      <rect x="-17" y="69" width="34" height="6" rx="3" fill="url(#gold)"/>
+    </g>
+  </g>
+  <g class="art" id="ill-kite">
+    <title>An orange kite on a string of bows and a wooden reel</title>
+    <path d="M230 317C274 405 469 350 381 235" fill="none" stroke="#97603d" stroke-width="4"/>
+    <g transform="translate(276 350) rotate(18) scale(0.84)">
+      <use href="#bow"/>
+    </g>
+    <g transform="translate(335 355) rotate(-7) scale(0.88)">
+      <use href="#bow"/>
+    </g>
+    <g transform="translate(394 329) rotate(-45)">
+      <use href="#bow"/>
+    </g>
+    <g transform="translate(165 165) rotate(-23)">
+      <g transform="translate(7 10)">
+        <g opacity="0.17">
+          <path d="M0-145L133-55L0 165L-132-55Z" fill="#301d12"/>
+        </g>
+      </g>
+      <path d="M0-145L133-55L0 165L-132-55Z" fill="url(#page)"/>
+      <path d="M0-145L133-55H0V165L-132-55H0Z" fill="url(#flame)"/>
+      <path d="M0-145V165M-132-55H133" fill="none" stroke="#945435" stroke-width="3"/>
+      <path d="M0-135L123-52L0 152L-122-53Z" fill="none" stroke="#884c29" stroke-width="2" stroke-dasharray="6 6"/>
+    </g>
+    <g transform="translate(392 188) rotate(28)">
+      <g transform="translate(7 10)">
+        <g opacity="0.17">
+          <rect x="-70" y="-92" width="140" height="183" rx="12" fill="#301d12"/>
+        </g>
+      </g>
+      <rect x="-55" y="-78" width="112" height="159" rx="15" fill="url(#ivory)"/>
+      <g transform="translate(-55 -64)">
+        <path d="M0 0q59 6 111-5" fill="none" stroke="#c8af88" stroke-width="5"/>
+      </g>
+      <g transform="translate(-55 -55)">
+        <path d="M0 0q59 6 111-5" fill="none" stroke="#c8af88" stroke-width="5"/>
+      </g>
+      <g transform="translate(-55 -46)">
+        <path d="M0 0q59 6 111-5" fill="none" stroke="#c8af88" stroke-width="5"/>
+      </g>
+      <g transform="translate(-55 -37)">
+        <path d="M0 0q59 6 111-5" fill="none" stroke="#c8af88" stroke-width="5"/>
+      </g>
+      <g transform="translate(-55 -28)">
+        <path d="M0 0q59 6 111-5" fill="none" stroke="#c8af88" stroke-width="5"/>
+      </g>
+      <g transform="translate(-55 -19)">
+        <path d="M0 0q59 6 111-5" fill="none" stroke="#c8af88" stroke-width="5"/>
+      </g>
+      <g transform="translate(-55 -10)">
+        <path d="M0 0q59 6 111-5" fill="none" stroke="#c8af88" stroke-width="5"/>
+      </g>
+      <g transform="translate(-55 -1)">
+        <path d="M0 0q59 6 111-5" fill="none" stroke="#c8af88" stroke-width="5"/>
+      </g>
+      <g transform="translate(-55 8)">
+        <path d="M0 0q59 6 111-5" fill="none" stroke="#c8af88" stroke-width="5"/>
+      </g>
+      <g transform="translate(-55 17)">
+        <path d="M0 0q59 6 111-5" fill="none" stroke="#c8af88" stroke-width="5"/>
+      </g>
+      <g transform="translate(-55 26)">
+        <path d="M0 0q59 6 111-5" fill="none" stroke="#c8af88" stroke-width="5"/>
+      </g>
+      <g transform="translate(-55 35)">
+        <path d="M0 0q59 6 111-5" fill="none" stroke="#c8af88" stroke-width="5"/>
+      </g>
+      <g transform="translate(-55 44)">
+        <path d="M0 0q59 6 111-5" fill="none" stroke="#c8af88" stroke-width="5"/>
+      </g>
+      <g transform="translate(-55 53)">
+        <path d="M0 0q59 6 111-5" fill="none" stroke="#c8af88" stroke-width="5"/>
+      </g>
+      <g transform="translate(-55 62)">
+        <path d="M0 0q59 6 111-5" fill="none" stroke="#c8af88" stroke-width="5"/>
+      </g>
+      <g transform="translate(-71 -90)">
+        <rect x="0" y="0" width="142" height="31" rx="9" fill="url(#wood)"/>
+        <path d="M8 8H132" fill="none" stroke="#ffd097" stroke-width="3"/>
+      </g>
+      <g transform="translate(-71 58)">
+        <rect x="0" y="0" width="142" height="31" rx="9" fill="url(#wood)"/>
+        <path d="M8 8H132" fill="none" stroke="#ffd097" stroke-width="3"/>
+      </g>
+      <path d="M-52 3L50-44M-54-16L52 37M-54-49L53 8" fill="none" stroke="#fff7de" stroke-width="5"/>
+    </g>
+    <path d="M278 60q52-31 77-19M315 79q34-18 50-16" fill="none" stroke="#61978d" stroke-width="6"/>
+  </g>
+  <g class="art" id="ill-harvest">
+    <title>Bunches of purple grapes tumbling out of a wooden crate</title>
+    <g transform="translate(244 251) rotate(-9)">
+      <g transform="translate(7 10)">
+        <g opacity="0.17">
+          <rect x="-171" y="-77" width="341" height="174" rx="6" fill="#301d12"/>
+        </g>
+      </g>
+      <rect x="-177" y="-102" width="354" height="197" rx="6" fill="url(#brown)"/>
+      <g transform="translate(-70 -125) rotate(5) scale(1.1)">
+        <use href="#grapes"/>
+      </g>
+      <g transform="translate(82 -95) rotate(-10) scale(1.1)">
+        <use href="#grapes"/>
+      </g>
+      <g transform="translate(-178 -61)">
+        <rect x="0" y="0" width="354" height="50" rx="5" fill="url(#wicker)"/>
+        <path d="M8 5H343" fill="none" stroke="#ffe0a088" stroke-width="2"/>
+        <g transform="translate(15 24)">
+          <circle cx="0" cy="0" r="5" fill="url(#brown)"/>
+        </g>
+        <g transform="translate(335 24)">
+          <circle cx="0" cy="0" r="5" fill="url(#brown)"/>
+        </g>
+      </g>
+      <g transform="translate(-178 -5)">
+        <rect x="0" y="0" width="354" height="50" rx="5" fill="url(#wicker)"/>
+        <path d="M8 5H343" fill="none" stroke="#ffe0a088" stroke-width="2"/>
+        <g transform="translate(15 24)">
+          <circle cx="0" cy="0" r="5" fill="url(#brown)"/>
+        </g>
+        <g transform="translate(335 24)">
+          <circle cx="0" cy="0" r="5" fill="url(#brown)"/>
+        </g>
+      </g>
+      <g transform="translate(-178 51)">
+        <rect x="0" y="0" width="354" height="50" rx="5" fill="url(#wicker)"/>
+        <path d="M8 5H343" fill="none" stroke="#ffe0a088" stroke-width="2"/>
+        <g transform="translate(15 24)">
+          <circle cx="0" cy="0" r="5" fill="url(#brown)"/>
+        </g>
+        <g transform="translate(335 24)">
+          <circle cx="0" cy="0" r="5" fill="url(#brown)"/>
+        </g>
+      </g>
+      <g transform="translate(-140 -69)">
+        <rect x="0" y="0" width="42" height="190" rx="6" fill="url(#wood)"/>
+        <g transform="translate(22 31)">
+          <circle cx="0" cy="0" r="5" fill="url(#dark)"/>
+        </g>
+        <g transform="translate(22 96)">
+          <circle cx="0" cy="0" r="5" fill="url(#dark)"/>
+        </g>
+        <g transform="translate(22 161)">
+          <circle cx="0" cy="0" r="5" fill="url(#dark)"/>
+        </g>
+      </g>
+      <g transform="translate(98 -69)">
+        <rect x="0" y="0" width="42" height="190" rx="6" fill="url(#wood)"/>
+        <g transform="translate(22 31)">
+          <circle cx="0" cy="0" r="5" fill="url(#dark)"/>
+        </g>
+        <g transform="translate(22 96)">
+          <circle cx="0" cy="0" r="5" fill="url(#dark)"/>
+        </g>
+        <g transform="translate(22 161)">
+          <circle cx="0" cy="0" r="5" fill="url(#dark)"/>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(361 203) rotate(-25) scale(1.07)">
+      <use href="#grapes"/>
+    </g>
+  </g>
+  <g class="art" id="ill-basket">
+    <title>A woven basket brimming with fresh bread and a tag for Kata</title>
+    <g transform="translate(248 212) rotate(7)">
+      <path d="M-155 9Q-117-284 31-156Q114-120 146 16" fill="none" stroke="#ac6332" stroke-width="21"/>
+      <path d="M-155 9Q-117-284 31-156Q114-120 146 16" fill="none" stroke="#edaf63" stroke-width="9"/>
+      <g transform="translate(-80 -42) rotate(-37) scale(1.04)">
+        <use href="#baguette"/>
+      </g>
+      <g transform="translate(-18 -43) rotate(-15) scale(0.93)">
+        <use href="#baguette"/>
+      </g>
+      <g transform="translate(74 -15) rotate(-24) scale(1.08)">
+        <use href="#roll"/>
+      </g>
+      <g transform="translate(-53 -10) rotate(-15) scale(0.85)">
+        <use href="#roll"/>
+      </g>
+      <g transform="translate(0 0)">
+        <use href="#basket"/>
+      </g>
+      <g transform="translate(69 78) rotate(-16) scale(1.35)">
+        <g transform="translate(2 4)">
+          <g opacity="0.17">
+            <rect x="-52.5" y="-24" width="105" height="48" rx="8" fill="#301d12"/>
+          </g>
+        </g>
+        <rect x="-52.5" y="-24" width="105" height="48" rx="8" fill="url(#page)"/>
+        <text x="0" y="7" fill="#27241d" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="650" font-size="20">KATA</text>
+      </g>
+    </g>
+  </g>
+  <g class="art" id="ill-wheel">
+    <title>A turquoise vase with gold rings on a potter&#x2019;s wheel</title>
+    <g transform="translate(249 301)">
+      <ellipse cx="7" cy="38" rx="148" ry="34" fill="#50341a38"/>
+      <rect x="-118" y="-13" width="236" height="48" rx="20" fill="url(#terra)"/>
+      <ellipse cx="0" cy="29" rx="116" ry="32" fill="url(#terra)"/>
+      <ellipse cx="0" cy="2" rx="172" ry="46" fill="url(#steel)" stroke="#736454" stroke-width="2"/>
+      <ellipse cx="0" cy="-10" rx="172" ry="46" fill="url(#ivory)" stroke="#786455" stroke-width="2"/>
+      <ellipse cx="0" cy="-10" rx="143" ry="34" fill="none" stroke="#c0a789" stroke-width="4"/>
+      <ellipse cx="0" cy="-10" rx="101" ry="28" fill="none" stroke="#c0a789" stroke-width="3"/>
+    </g>
+    <g transform="translate(248 180)">
+      <g transform="scale(1 1)">
+        <path d="M34-75C129-125 164-43 80 13" fill="none" stroke="#2a5b51" stroke-width="23"/>
+        <path d="M34-76C129-124 159-43 78 13" fill="none" stroke="url(#teal)" stroke-width="15"/>
+      </g>
+      <g transform="scale(-1 1)">
+        <path d="M34-75C129-125 164-43 80 13" fill="none" stroke="#2a5b51" stroke-width="23"/>
+        <path d="M34-76C129-124 159-43 78 13" fill="none" stroke="url(#teal)" stroke-width="15"/>
+      </g>
+      <path d="M-65-139H65Q45-77 79-43C130 0 49 69 57 112Q0 130-57 112C-48 61-130 1-79-43Q-48-76-65-139Z" fill="url(#pot)"/>
+      <ellipse cx="0" cy="-137" rx="68" ry="17" fill="url(#teal)"/>
+      <ellipse cx="0" cy="-139" rx="55" ry="12" fill="#183d3d"/>
+      <path d="M-60-120Q0-101 60-120M-88-22Q0 12 88-22M-91-12Q0 21 91-12M-55 100Q0 117 55 100" fill="none" stroke="#f6b360" stroke-width="6"/>
+      <g opacity="0.5">
+        <path d="M-30-96Q-30-62-53-37" fill="none" stroke="#c9edc9" stroke-width="10"/>
+      </g>
+      <g transform="translate(-72 8) rotate(15)">
+        <path d="M0-12L8 4L0 21L-8 4Z" fill="#f5dd9c"/>
+      </g>
+      <g transform="translate(-48 18) rotate(10)">
+        <path d="M0-12L8 4L0 21L-8 4Z" fill="#f5dd9c"/>
+      </g>
+      <g transform="translate(-24 24) rotate(5)">
+        <path d="M0-12L8 4L0 21L-8 4Z" fill="#f5dd9c"/>
+      </g>
+      <g transform="translate(0 26)">
+        <path d="M0-12L8 4L0 21L-8 4Z" fill="#f5dd9c"/>
+      </g>
+      <g transform="translate(24 24) rotate(-5)">
+        <path d="M0-12L8 4L0 21L-8 4Z" fill="#f5dd9c"/>
+      </g>
+      <g transform="translate(48 18) rotate(-10)">
+        <path d="M0-12L8 4L0 21L-8 4Z" fill="#f5dd9c"/>
+      </g>
+      <g transform="translate(72 8) rotate(-15)">
+        <path d="M0-12L8 4L0 21L-8 4Z" fill="#f5dd9c"/>
+      </g>
+    </g>
+    <path d="M66 288q-19 25 43 48M387 257q69 16 54 54" fill="none" stroke="#e26427" stroke-width="6"/>
+    <g transform="translate(90 72) rotate(8) scale(1.3)">
+      <use href="#star"/>
+    </g>
+    <g transform="translate(393 56) rotate(11)">
+      <use href="#star"/>
+    </g>
+  </g>
+  <g class="art" id="ill-tempo">
+    <title>An orange wooden metronome with a swinging brass weight</title>
+    <g transform="translate(218 201) rotate(3)">
+      <g transform="translate(7 10)">
+        <g opacity="0.17">
+          <path d="M-30-166H30L146 144H-146Z" fill="#301d12"/>
+        </g>
+      </g>
+      <g transform="translate(-93 115)">
+        <rect x="0" y="0" width="41" height="48" rx="8" fill="url(#dark)"/>
+      </g>
+      <g transform="translate(55 115)">
+        <rect x="0" y="0" width="41" height="48" rx="8" fill="url(#dark)"/>
+      </g>
+      <path d="M-47-154Q-44-168-36-168H36Q43-168 48-154L144 129H-144Z" fill="url(#wood)"/>
+      <path d="M-34-146H34L97 63H-98Z" fill="url(#dark)"/>
+      <path d="M-25-130H24L31 49H-32Z" fill="url(#page)"/>
+      <g transform="translate(-20 -120)">
+        <path d="M0 0H35" fill="none" stroke="#252621" stroke-width="3"/>
+      </g>
+      <g transform="translate(-20 -108)">
+        <path d="M0 0H19" fill="none" stroke="#252621" stroke-width="3"/>
+      </g>
+      <g transform="translate(-20 -96)">
+        <path d="M0 0H19" fill="none" stroke="#252621" stroke-width="3"/>
+      </g>
+      <g transform="translate(-20 -84)">
+        <path d="M0 0H35" fill="none" stroke="#252621" stroke-width="3"/>
+      </g>
+      <g transform="translate(-20 -72)">
+        <path d="M0 0H19" fill="none" stroke="#252621" stroke-width="3"/>
+      </g>
+      <g transform="translate(-20 -60)">
+        <path d="M0 0H19" fill="none" stroke="#252621" stroke-width="3"/>
+      </g>
+      <g transform="translate(-20 -48)">
+        <path d="M0 0H35" fill="none" stroke="#252621" stroke-width="3"/>
+      </g>
+      <g transform="translate(-20 -36)">
+        <path d="M0 0H19" fill="none" stroke="#252621" stroke-width="3"/>
+      </g>
+      <g transform="translate(-20 -24)">
+        <path d="M0 0H19" fill="none" stroke="#252621" stroke-width="3"/>
+      </g>
+      <g transform="translate(-20 -12)">
+        <path d="M0 0H35" fill="none" stroke="#252621" stroke-width="3"/>
+      </g>
+      <g transform="translate(-20 0)">
+        <path d="M0 0H19" fill="none" stroke="#252621" stroke-width="3"/>
+      </g>
+      <g transform="translate(-20 12)">
+        <path d="M0 0H19" fill="none" stroke="#252621" stroke-width="3"/>
+      </g>
+      <g transform="translate(-20 24)">
+        <path d="M0 0H35" fill="none" stroke="#252621" stroke-width="3"/>
+      </g>
+      <g transform="translate(-20 36)">
+        <path d="M0 0H19" fill="none" stroke="#252621" stroke-width="3"/>
+      </g>
+      <rect x="-143" y="80" width="286" height="62" rx="7" fill="url(#brown)"/>
+      <rect x="-142" y="119" width="284" height="17" rx="5" fill="url(#gold)"/>
+      <g transform="translate(0 66) rotate(-23)">
+        <g transform="translate(7 10)">
+          <g opacity="0.17">
+            <rect x="-7" y="-229" width="14" height="254" rx="5" fill="#301d12"/>
+          </g>
+        </g>
+        <rect x="-8" y="-229" width="16" height="254" rx="6" fill="url(#steel)"/>
+        <path d="M-24-150H24L18-112H-18Z" fill="url(#brass)" stroke="#a87533" stroke-width="2"/>
+        <path d="M-17-140H17" fill="none" stroke="#fff1af" stroke-width="4"/>
+      </g>
+      <circle cx="0" cy="68" r="19" fill="url(#gold)"/>
+      <circle cx="0" cy="68" r="10" fill="url(#dark)"/>
+    </g>
+    <g transform="translate(359 119) rotate(16) scale(1.2)">
+      <use href="#quaver"/>
+    </g>
+    <g transform="translate(408 217) rotate(9) scale(1.03)">
+      <use href="#note"/>
+    </g>
+    <path d="M52 119q12-23 32-32M77 130q11-20 23-26" fill="none" stroke="#f0672e" stroke-width="6"/>
+  </g>
+  <g class="art" id="ill-mittens">
+    <title>Two orange knitted mittens with snowflakes joined by a long string</title>
+    <path d="M166 292C85 406 314 395 249 312S468 246 388 302" fill="none" stroke="#954b28" stroke-width="6"/>
+    <g transform="translate(139 173) rotate(-20) scale(0.99)">
+      <use href="#mitten"/>
+    </g>
+    <g transform="translate(355 165) rotate(23)">
+      <g transform="scale(-1 1)">
+        <g transform="translate(0 0)">
+          <use href="#mitten"/>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(243 64) rotate(10) scale(1.5)">
+      <use href="#star"/>
+    </g>
+    <g transform="translate(223 96) rotate(-12)">
+      <use href="#star"/>
+    </g>
+    <g transform="translate(463 185) rotate(4) scale(0.86)">
+      <use href="#star"/>
+    </g>
+  </g>
+  <g class="art" id="ill-tote">
+    <title>Loaves peeking out of a cream canvas bag with Rita&#x2019;s name in orange</title>
+    <g transform="translate(259 225) rotate(-9)">
+      <g transform="translate(7 10)">
+        <g opacity="0.17">
+          <path d="M-145-90H144L120 136H-115Z" fill="#301d12"/>
+        </g>
+      </g>
+      <path d="M-90-73V-118Q-85-254 21-163Q59-129 66-59" fill="none" stroke="#c9aa76" stroke-width="26"/>
+      <rect x="-146" y="-89" width="292" height="169" rx="6" fill="url(#brown)"/>
+      <g transform="translate(59 -77) rotate(33) scale(1.01)">
+        <use href="#roll"/>
+      </g>
+      <g transform="translate(-60 -33) rotate(-17) scale(1.07)">
+        <use href="#roll"/>
+      </g>
+      <path d="M-153-73Q-1-56 153-73L132 130Q2 155-132 130Z" fill="url(#page)"/>
+      <path d="M-144-61Q0-46 144-61L125 119Q0 143-125 119Z" fill="none" stroke="#b99062" stroke-width="2" stroke-dasharray="6 6"/>
+      <path d="M-87-32C-89-197 87-197 87-32" fill="none" stroke="#e7c698" stroke-width="23"/>
+      <path d="M-89-32C-88-195 85-195 88-32" fill="none" stroke="#fff1cb" stroke-width="8"/>
+      <circle cx="0" cy="43" r="73" fill="url(#flame)"/>
+      <text x="0" y="52" fill="#fff6d8" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="650" font-size="41">RITA</text>
+      <path d="M-45 68Q5 82 44 66" fill="none" stroke="#ffd69f" stroke-width="4"/>
+    </g>
+    <g transform="translate(58 121) rotate(-12) scale(1.8)">
+      <use href="#star"/>
+    </g>
+    <g transform="translate(99 83) rotate(-8) scale(1.18)">
+      <use href="#star"/>
+    </g>
+    <g transform="translate(434 298) rotate(14) scale(1.35)">
+      <use href="#star"/>
+    </g>
+  </g>
+  <g class="art" id="ill-well">
+    <title>A stone well with a tiled red roof and a silver bucket</title>
+    <g transform="translate(98 340) rotate(-36) scale(1.25)">
+      <use href="#sprig"/>
+    </g>
+    <g transform="translate(232 206)">
+      <ellipse cx="0" cy="126" rx="150" ry="37" fill="#918063"/>
+      <g transform="translate(0 102)">
+        <rect x="-149" y="-14" width="298" height="35" rx="12" fill="url(#ivory)" stroke="#a48c6a" stroke-width="2"/>
+        <g transform="translate(-105 -11)">
+          <path d="M0 0V29" fill="none" stroke="#aa9578" stroke-width="4"/>
+        </g>
+        <g transform="translate(-36 -11)">
+          <path d="M0 0V29" fill="none" stroke="#aa9578" stroke-width="4"/>
+        </g>
+        <g transform="translate(33 -11)">
+          <path d="M0 0V29" fill="none" stroke="#aa9578" stroke-width="4"/>
+        </g>
+        <g transform="translate(102 -11)">
+          <path d="M0 0V29" fill="none" stroke="#aa9578" stroke-width="4"/>
+        </g>
+      </g>
+      <g transform="translate(0 75)">
+        <rect x="-149" y="-14" width="298" height="35" rx="12" fill="url(#ivory)" stroke="#a48c6a" stroke-width="2"/>
+        <g transform="translate(-120 -11)">
+          <path d="M0 0V29" fill="none" stroke="#aa9578" stroke-width="4"/>
+        </g>
+        <g transform="translate(-51 -11)">
+          <path d="M0 0V29" fill="none" stroke="#aa9578" stroke-width="4"/>
+        </g>
+        <g transform="translate(18 -11)">
+          <path d="M0 0V29" fill="none" stroke="#aa9578" stroke-width="4"/>
+        </g>
+        <g transform="translate(87 -11)">
+          <path d="M0 0V29" fill="none" stroke="#aa9578" stroke-width="4"/>
+        </g>
+      </g>
+      <g transform="translate(0 48)">
+        <rect x="-149" y="-14" width="298" height="35" rx="12" fill="url(#ivory)" stroke="#a48c6a" stroke-width="2"/>
+        <g transform="translate(-105 -11)">
+          <path d="M0 0V29" fill="none" stroke="#aa9578" stroke-width="4"/>
+        </g>
+        <g transform="translate(-36 -11)">
+          <path d="M0 0V29" fill="none" stroke="#aa9578" stroke-width="4"/>
+        </g>
+        <g transform="translate(33 -11)">
+          <path d="M0 0V29" fill="none" stroke="#aa9578" stroke-width="4"/>
+        </g>
+        <g transform="translate(102 -11)">
+          <path d="M0 0V29" fill="none" stroke="#aa9578" stroke-width="4"/>
+        </g>
+      </g>
+      <g transform="translate(0 21)">
+        <rect x="-149" y="-14" width="298" height="35" rx="12" fill="url(#ivory)" stroke="#a48c6a" stroke-width="2"/>
+        <g transform="translate(-120 -11)">
+          <path d="M0 0V29" fill="none" stroke="#aa9578" stroke-width="4"/>
+        </g>
+        <g transform="translate(-51 -11)">
+          <path d="M0 0V29" fill="none" stroke="#aa9578" stroke-width="4"/>
+        </g>
+        <g transform="translate(18 -11)">
+          <path d="M0 0V29" fill="none" stroke="#aa9578" stroke-width="4"/>
+        </g>
+        <g transform="translate(87 -11)">
+          <path d="M0 0V29" fill="none" stroke="#aa9578" stroke-width="4"/>
+        </g>
+      </g>
+      <ellipse cx="0" cy="9" rx="151" ry="35" fill="url(#page)" stroke="#ae9b7d" stroke-width="2"/>
+      <ellipse cx="0" cy="9" rx="122" ry="24" fill="url(#dark)"/>
+      <g transform="translate(-128 -104)">
+        <rect x="0" y="0" width="39" height="138" rx="4" fill="url(#wood)"/>
+        <path d="M8 5V121" fill="none" stroke="#f0b768" stroke-width="3"/>
+      </g>
+      <g transform="translate(81 -104)">
+        <rect x="0" y="0" width="39" height="138" rx="4" fill="url(#wood)"/>
+        <path d="M8 5V121" fill="none" stroke="#f0b768" stroke-width="3"/>
+      </g>
+      <rect x="-152" y="-58" width="307" height="23" rx="6" fill="url(#brown)"/>
+      <g transform="translate(-33 -62)">
+        <rect x="0" y="0" width="8" height="32" rx="4" fill="url(#brass)"/>
+      </g>
+      <g transform="translate(-24 -62)">
+        <rect x="0" y="0" width="8" height="32" rx="4" fill="url(#brass)"/>
+      </g>
+      <g transform="translate(-15 -62)">
+        <rect x="0" y="0" width="8" height="32" rx="4" fill="url(#brass)"/>
+      </g>
+      <g transform="translate(-6 -62)">
+        <rect x="0" y="0" width="8" height="32" rx="4" fill="url(#brass)"/>
+      </g>
+      <g transform="translate(3 -62)">
+        <rect x="0" y="0" width="8" height="32" rx="4" fill="url(#brass)"/>
+      </g>
+      <g transform="translate(12 -62)">
+        <rect x="0" y="0" width="8" height="32" rx="4" fill="url(#brass)"/>
+      </g>
+      <g transform="translate(21 -62)">
+        <rect x="0" y="0" width="8" height="32" rx="4" fill="url(#brass)"/>
+      </g>
+      <g transform="translate(30 -62)">
+        <rect x="0" y="0" width="8" height="32" rx="4" fill="url(#brass)"/>
+      </g>
+      <path d="M-27-36V27" fill="none" stroke="#d59633" stroke-width="7"/>
+      <path d="M-167-94L-86-178H82L168-94Z" fill="url(#flame)"/>
+      <rect x="-168" y="-100" width="28" height="21" rx="10" fill="url(#terra)"/>
+      <rect x="-140" y="-100" width="28" height="21" rx="10" fill="url(#rust)"/>
+      <rect x="-112" y="-100" width="28" height="21" rx="10" fill="url(#terra)"/>
+      <rect x="-84" y="-100" width="28" height="21" rx="10" fill="url(#rust)"/>
+      <rect x="-56" y="-100" width="28" height="21" rx="10" fill="url(#terra)"/>
+      <rect x="-28" y="-100" width="28" height="21" rx="10" fill="url(#rust)"/>
+      <rect x="0" y="-100" width="28" height="21" rx="10" fill="url(#terra)"/>
+      <rect x="28" y="-100" width="28" height="21" rx="10" fill="url(#rust)"/>
+      <rect x="56" y="-100" width="28" height="21" rx="10" fill="url(#terra)"/>
+      <rect x="84" y="-100" width="28" height="21" rx="10" fill="url(#rust)"/>
+      <rect x="112" y="-100" width="28" height="21" rx="10" fill="url(#terra)"/>
+      <rect x="140" y="-100" width="28" height="21" rx="10" fill="url(#rust)"/>
+      <path d="M-92-172H88M-128-136H128" fill="none" stroke="#ffa765" stroke-width="5"/>
+      <path d="M158-47V-9H185" fill="none" stroke="#895731" stroke-width="11"/>
+    </g>
+    <g transform="translate(397 299) rotate(14) scale(1.2)">
+      <use href="#pail"/>
+    </g>
+    <g transform="translate(468 330) rotate(-10) scale(0.83)">
+      <use href="#sprig"/>
+    </g>
+  </g>
+  <g class="art" id="ill-tile">
+    <title>A green floral azulejo centred between blue and brown tile samples</title>
+    <g transform="translate(142 149) rotate(-20) scale(1.26)">
+      <g transform="translate(5 8)">
+        <g opacity="0.17">
+          <rect x="-79" y="-80" width="158" height="160" rx="14" fill="#301d12"/>
+        </g>
+      </g>
+      <rect x="-80" y="-79" width="160" height="164" rx="14" fill="#876852"/>
+      <rect x="-80" y="-84" width="160" height="159" rx="13" fill="url(#teal)"/>
+      <rect x="-71" y="-74" width="142" height="140" rx="9" fill="none" stroke="#fff4db88" stroke-width="3"/>
+      <g opacity="0.29">
+        <path d="M-70-65Q-70-75-54-75H68L-70 16Z" fill="#fffaf0"/>
+      </g>
+      <g opacity="0.4">
+        <g transform="translate(0 0)">
+          <use href="#azulejo"/>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(363 147) rotate(17) scale(1.26)">
+      <g transform="translate(5 8)">
+        <g opacity="0.17">
+          <rect x="-79" y="-80" width="158" height="160" rx="14" fill="#301d12"/>
+        </g>
+      </g>
+      <rect x="-80" y="-79" width="160" height="164" rx="14" fill="#876852"/>
+      <rect x="-80" y="-84" width="160" height="159" rx="13" fill="url(#brown)"/>
+      <rect x="-71" y="-74" width="142" height="140" rx="9" fill="none" stroke="#fff4db88" stroke-width="3"/>
+      <g opacity="0.29">
+        <path d="M-70-65Q-70-75-54-75H68L-70 16Z" fill="#fffaf0"/>
+      </g>
+      <g opacity="0.4">
+        <g transform="translate(0 0)">
+          <use href="#azulejo"/>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(253 232) rotate(5) scale(1.64)">
+      <g transform="translate(5 8)">
+        <g opacity="0.17">
+          <rect x="-79" y="-80" width="158" height="160" rx="14" fill="#301d12"/>
+        </g>
+      </g>
+      <rect x="-80" y="-79" width="160" height="164" rx="14" fill="#876852"/>
+      <rect x="-80" y="-84" width="160" height="159" rx="13" fill="url(#moss)"/>
+      <rect x="-71" y="-74" width="142" height="140" rx="9" fill="none" stroke="#fff4db88" stroke-width="3"/>
+      <g opacity="0.29">
+        <path d="M-70-65Q-70-75-54-75H68L-70 16Z" fill="#fffaf0"/>
+      </g>
+      <g transform="translate(0 0)">
+        <use href="#azulejo"/>
+      </g>
+    </g>
+  </g>
+  <g class="art" id="ill-print">
+    <title>An orange vase decorated with a daisy and a magnified fingerprint</title>
+    <g transform="translate(216 188) rotate(-10)">
+      <g transform="translate(7 10)">
+        <g opacity="0.17">
+          <path d="M-65-143H65Q45-92 103-53C180-8 124 117 74 148H-75C-131 103-184-6-103-53Q-52-90-65-143Z" fill="#301d12"/>
+        </g>
+      </g>
+      <path d="M-65-143H65Q45-92 103-53C180-8 124 117 74 148H-75C-131 103-184-6-103-53Q-52-90-65-143Z" fill="url(#terra)"/>
+      <ellipse cx="0" cy="-143" rx="68" ry="17" fill="url(#rust)"/>
+      <ellipse cx="0" cy="-145" rx="54" ry="10" fill="#7e311f"/>
+      <path d="M-60-120Q0-108 61-120M-79-77Q0-64 78-77M-105 116Q0 135 105 116M-90 131Q0 149 90 131" fill="none" stroke="#ffda88" stroke-width="6"/>
+      <g transform="translate(2 26)">
+        <g transform="translate(0 0)">
+          <path d="M0-9Q-36-46 0-83Q33-44 0-9Z" fill="url(#page)"/>
+          <path d="M0-57V-12" fill="none" stroke="#dc982d" stroke-width="3"/>
+        </g>
+        <g transform="translate(0 0) rotate(30)">
+          <path d="M0-9Q-36-46 0-83Q33-44 0-9Z" fill="url(#page)"/>
+          <path d="M0-57V-12" fill="none" stroke="#dc982d" stroke-width="3"/>
+        </g>
+        <g transform="translate(0 0) rotate(60)">
+          <path d="M0-9Q-36-46 0-83Q33-44 0-9Z" fill="url(#page)"/>
+          <path d="M0-57V-12" fill="none" stroke="#dc982d" stroke-width="3"/>
+        </g>
+        <g transform="translate(0 0) rotate(90)">
+          <path d="M0-9Q-36-46 0-83Q33-44 0-9Z" fill="url(#page)"/>
+          <path d="M0-57V-12" fill="none" stroke="#dc982d" stroke-width="3"/>
+        </g>
+        <g transform="translate(0 0) rotate(120)">
+          <path d="M0-9Q-36-46 0-83Q33-44 0-9Z" fill="url(#page)"/>
+          <path d="M0-57V-12" fill="none" stroke="#dc982d" stroke-width="3"/>
+        </g>
+        <g transform="translate(0 0) rotate(150)">
+          <path d="M0-9Q-36-46 0-83Q33-44 0-9Z" fill="url(#page)"/>
+          <path d="M0-57V-12" fill="none" stroke="#dc982d" stroke-width="3"/>
+        </g>
+        <g transform="translate(0 0) rotate(180)">
+          <path d="M0-9Q-36-46 0-83Q33-44 0-9Z" fill="url(#page)"/>
+          <path d="M0-57V-12" fill="none" stroke="#dc982d" stroke-width="3"/>
+        </g>
+        <g transform="translate(0 0) rotate(210)">
+          <path d="M0-9Q-36-46 0-83Q33-44 0-9Z" fill="url(#page)"/>
+          <path d="M0-57V-12" fill="none" stroke="#dc982d" stroke-width="3"/>
+        </g>
+        <g transform="translate(0 0) rotate(240)">
+          <path d="M0-9Q-36-46 0-83Q33-44 0-9Z" fill="url(#page)"/>
+          <path d="M0-57V-12" fill="none" stroke="#dc982d" stroke-width="3"/>
+        </g>
+        <g transform="translate(0 0) rotate(270)">
+          <path d="M0-9Q-36-46 0-83Q33-44 0-9Z" fill="url(#page)"/>
+          <path d="M0-57V-12" fill="none" stroke="#dc982d" stroke-width="3"/>
+        </g>
+        <g transform="translate(0 0) rotate(300)">
+          <path d="M0-9Q-36-46 0-83Q33-44 0-9Z" fill="url(#page)"/>
+          <path d="M0-57V-12" fill="none" stroke="#dc982d" stroke-width="3"/>
+        </g>
+        <g transform="translate(0 0) rotate(330)">
+          <path d="M0-9Q-36-46 0-83Q33-44 0-9Z" fill="url(#page)"/>
+          <path d="M0-57V-12" fill="none" stroke="#dc982d" stroke-width="3"/>
+        </g>
+        <circle cx="0" cy="0" r="33" fill="url(#brass)"/>
+        <circle cx="0" cy="0" r="19" fill="url(#terra)"/>
+      </g>
+    </g>
+    <g transform="translate(391 248) rotate(14)">
+      <g transform="translate(7 10)">
+        <g opacity="0.17">
+          <circle cx="0" cy="0" r="86" fill="#301d12"/>
+        </g>
+      </g>
+      <circle cx="0" cy="0" r="86" fill="url(#page)" stroke="#aa6e42" stroke-width="4"/>
+      <g transform="translate(0 -5) scale(1.1)">
+        <path d="M-41 10C-43-54 32-74 47-5Q49 24 61 24M-40 23Q-42 33-49 42" fill="none" stroke="#bd582f" stroke-width="4"/>
+      </g>
+      <g transform="translate(0 -5) scale(0.9600000000000001)">
+        <path d="M-41 10C-43-54 32-74 47-5Q49 24 61 24M-40 23Q-42 33-49 42" fill="none" stroke="#bd582f" stroke-width="4"/>
+      </g>
+      <g transform="translate(0 -5) scale(0.8200000000000001)">
+        <path d="M-41 10C-43-54 32-74 47-5Q49 24 61 24M-40 23Q-42 33-49 42" fill="none" stroke="#bd582f" stroke-width="4"/>
+      </g>
+      <g transform="translate(0 -5) scale(0.68)">
+        <path d="M-41 10C-43-54 32-74 47-5Q49 24 61 24M-40 23Q-42 33-49 42" fill="none" stroke="#bd582f" stroke-width="4"/>
+      </g>
+      <g transform="translate(0 -5) scale(0.54)">
+        <path d="M-41 10C-43-54 32-74 47-5Q49 24 61 24M-40 23Q-42 33-49 42" fill="none" stroke="#bd582f" stroke-width="4"/>
+      </g>
+      <g transform="translate(0 -5) scale(0.4)">
+        <path d="M-41 10C-43-54 32-74 47-5Q49 24 61 24M-40 23Q-42 33-49 42" fill="none" stroke="#bd582f" stroke-width="4"/>
+      </g>
+      <path d="M14 4Q13 37 53 43M1 3Q2 48 36 52M-11 20Q-11 45 11 57M-23 27Q-22 49-9 59M-32 41L-30 52" fill="none" stroke="#bd582f" stroke-width="4"/>
+    </g>
+    <g transform="translate(343 65) rotate(-10) scale(1.42)">
+      <use href="#star"/>
+    </g>
+    <g transform="translate(387 99) rotate(10)">
+      <use href="#star"/>
+    </g>
+  </g>
+  <g class="art" id="ill-cloak">
+    <title>A burgundy cloak with a ruby clasp hanging from a wooden hanger</title>
+    <g transform="translate(248 192) rotate(-5)">
+      <g transform="translate(7 10)">
+        <g opacity="0.17">
+          <path d="M-75-86Q0-155 73-86L175 121Q61 194-178 133Z" fill="#301d12"/>
+        </g>
+      </g>
+      <path d="M-27-138C-22-190 42-160 20-134L2-114V-98" fill="none" stroke="#ac6c36" stroke-width="9"/>
+      <path d="M-175-45L-20-103H20L175-45L169-22L0-69L-170-22Z" fill="url(#wood)"/>
+      <path d="M-88-85Q-128 24-191 127Q-72 187 179 132Q102 27 88-85Z" fill="url(#berry)"/>
+      <path d="M-174 119Q-21 166 166 122" fill="none" stroke="#ffc779" stroke-width="5"/>
+      <path d="M0-76Q-35 42-80 148L-23 156L0 140L24 156L78 148Q19 27 0-76" fill="#5f1c2f"/>
+      <path d="M-97-89Q-125 52-140 151L-91 163L-16-50L-4-72Q-66-78-97-89" fill="url(#berry)"/>
+      <path d="M94-74L153 152L99 163Q44 13 0-71" fill="url(#berry)"/>
+      <path d="M-93-96Q-26-61 0-68Q55-71 91-98L125-23Q63 7 0-52Q-60 0-131-20Z" fill="url(#ivory)"/>
+      <path d="M-105-24Q-61-19-7-58M12-57Q59-7 108-28" fill="none" stroke="#b99873" stroke-width="3" stroke-dasharray="6 6"/>
+      <circle cx="0" cy="-57" r="20" fill="url(#brass)"/>
+      <circle cx="0" cy="-57" r="12" fill="url(#jam)"/>
+      <g transform="translate(-128 99) rotate(3)">
+        <use href="#star"/>
+      </g>
+      <g transform="translate(-48 113.30500674173425) rotate(3)">
+        <use href="#star"/>
+      </g>
+      <g transform="translate(32 114.45805625603658) rotate(3)">
+        <use href="#star"/>
+      </g>
+      <g transform="translate(112 101.39904013701775) rotate(3)">
+        <use href="#star"/>
+      </g>
+    </g>
+  </g>
+  <g class="art" id="ill-mill">
+    <title>Windmill sails above two stalks of wheat</title>
+    <g transform="translate(238 197)">
+      <ellipse cx="14" cy="167" rx="157" ry="24" fill="#4b351233"/>
+      <path d="M-85-41H81L117 165Q0 183-116 165Z" fill="url(#page)" stroke="#c89860" stroke-width="2"/>
+      <path d="M18-29H82L114 164L26 174Z" fill="#bea67877"/>
+      <path d="M-93-43Q-73-122-9-124Q74-120 94-43Z" fill="url(#flame)"/>
+      <rect x="-113" y="-46" width="226" height="11" rx="5" fill="url(#brown)"/>
+      <rect x="-31" y="81" width="62" height="90" rx="31" fill="url(#teal)"/>
+      <rect x="-32" y="114" width="64" height="59" fill="url(#teal)"/>
+      <circle cx="16" cy="123" r="5" fill="url(#brass)"/>
+      <g transform="translate(-65 36)">
+        <rect x="0" y="0" width="30" height="36" rx="4" fill="url(#dark)"/>
+        <path d="M0 17H30M15 0V36" fill="none" stroke="#e6c38b" stroke-width="4"/>
+      </g>
+      <g transform="translate(34 36)">
+        <rect x="0" y="0" width="30" height="36" rx="4" fill="url(#dark)"/>
+        <path d="M0 17H30M15 0V36" fill="none" stroke="#e6c38b" stroke-width="4"/>
+      </g>
+      <g transform="translate(0 -24) rotate(-35)">
+        <g transform="translate(7 10)">
+          <g opacity="0.17">
+            <g transform="translate(0 0)">
+              <rect x="-8" y="-174" width="57" height="140" rx="4" fill="#301d12"/>
+            </g>
+            <g transform="translate(0 0) rotate(90)">
+              <rect x="-8" y="-174" width="57" height="140" rx="4" fill="#301d12"/>
+            </g>
+            <g transform="translate(0 0) rotate(180)">
+              <rect x="-8" y="-174" width="57" height="140" rx="4" fill="#301d12"/>
+            </g>
+            <g transform="translate(0 0) rotate(270)">
+              <rect x="-8" y="-174" width="57" height="140" rx="4" fill="#301d12"/>
+            </g>
+          </g>
+        </g>
+        <g transform="translate(0 0)">
+          <rect x="0" y="-175" width="44" height="129" rx="4" fill="url(#wicker)"/>
+          <rect x="5" y="-168" width="34" height="114" fill="url(#page)"/>
+          <rect x="-7" y="-179" width="13" height="182" rx="4" fill="url(#brown)"/>
+          <g transform="translate(3 -170)">
+            <path d="M0 0H38" fill="none" stroke="#b96429" stroke-width="3"/>
+          </g>
+          <g transform="translate(3 -151)">
+            <path d="M0 0H38" fill="none" stroke="#b96429" stroke-width="3"/>
+          </g>
+          <g transform="translate(3 -132)">
+            <path d="M0 0H38" fill="none" stroke="#b96429" stroke-width="3"/>
+          </g>
+          <g transform="translate(3 -113)">
+            <path d="M0 0H38" fill="none" stroke="#b96429" stroke-width="3"/>
+          </g>
+          <g transform="translate(3 -94)">
+            <path d="M0 0H38" fill="none" stroke="#b96429" stroke-width="3"/>
+          </g>
+          <g transform="translate(3 -75)">
+            <path d="M0 0H38" fill="none" stroke="#b96429" stroke-width="3"/>
+          </g>
+          <g transform="translate(3 -56)">
+            <path d="M0 0H38" fill="none" stroke="#b96429" stroke-width="3"/>
+          </g>
+          <path d="M22-170V-55" fill="none" stroke="#b96429" stroke-width="3"/>
+        </g>
+        <g transform="translate(0 0) rotate(90)">
+          <rect x="0" y="-175" width="44" height="129" rx="4" fill="url(#wicker)"/>
+          <rect x="5" y="-168" width="34" height="114" fill="url(#page)"/>
+          <rect x="-7" y="-179" width="13" height="182" rx="4" fill="url(#brown)"/>
+          <g transform="translate(3 -170)">
+            <path d="M0 0H38" fill="none" stroke="#b96429" stroke-width="3"/>
+          </g>
+          <g transform="translate(3 -151)">
+            <path d="M0 0H38" fill="none" stroke="#b96429" stroke-width="3"/>
+          </g>
+          <g transform="translate(3 -132)">
+            <path d="M0 0H38" fill="none" stroke="#b96429" stroke-width="3"/>
+          </g>
+          <g transform="translate(3 -113)">
+            <path d="M0 0H38" fill="none" stroke="#b96429" stroke-width="3"/>
+          </g>
+          <g transform="translate(3 -94)">
+            <path d="M0 0H38" fill="none" stroke="#b96429" stroke-width="3"/>
+          </g>
+          <g transform="translate(3 -75)">
+            <path d="M0 0H38" fill="none" stroke="#b96429" stroke-width="3"/>
+          </g>
+          <g transform="translate(3 -56)">
+            <path d="M0 0H38" fill="none" stroke="#b96429" stroke-width="3"/>
+          </g>
+          <path d="M22-170V-55" fill="none" stroke="#b96429" stroke-width="3"/>
+        </g>
+        <g transform="translate(0 0) rotate(180)">
+          <rect x="0" y="-175" width="44" height="129" rx="4" fill="url(#wicker)"/>
+          <rect x="5" y="-168" width="34" height="114" fill="url(#page)"/>
+          <rect x="-7" y="-179" width="13" height="182" rx="4" fill="url(#brown)"/>
+          <g transform="translate(3 -170)">
+            <path d="M0 0H38" fill="none" stroke="#b96429" stroke-width="3"/>
+          </g>
+          <g transform="translate(3 -151)">
+            <path d="M0 0H38" fill="none" stroke="#b96429" stroke-width="3"/>
+          </g>
+          <g transform="translate(3 -132)">
+            <path d="M0 0H38" fill="none" stroke="#b96429" stroke-width="3"/>
+          </g>
+          <g transform="translate(3 -113)">
+            <path d="M0 0H38" fill="none" stroke="#b96429" stroke-width="3"/>
+          </g>
+          <g transform="translate(3 -94)">
+            <path d="M0 0H38" fill="none" stroke="#b96429" stroke-width="3"/>
+          </g>
+          <g transform="translate(3 -75)">
+            <path d="M0 0H38" fill="none" stroke="#b96429" stroke-width="3"/>
+          </g>
+          <g transform="translate(3 -56)">
+            <path d="M0 0H38" fill="none" stroke="#b96429" stroke-width="3"/>
+          </g>
+          <path d="M22-170V-55" fill="none" stroke="#b96429" stroke-width="3"/>
+        </g>
+        <g transform="translate(0 0) rotate(270)">
+          <rect x="0" y="-175" width="44" height="129" rx="4" fill="url(#wicker)"/>
+          <rect x="5" y="-168" width="34" height="114" fill="url(#page)"/>
+          <rect x="-7" y="-179" width="13" height="182" rx="4" fill="url(#brown)"/>
+          <g transform="translate(3 -170)">
+            <path d="M0 0H38" fill="none" stroke="#b96429" stroke-width="3"/>
+          </g>
+          <g transform="translate(3 -151)">
+            <path d="M0 0H38" fill="none" stroke="#b96429" stroke-width="3"/>
+          </g>
+          <g transform="translate(3 -132)">
+            <path d="M0 0H38" fill="none" stroke="#b96429" stroke-width="3"/>
+          </g>
+          <g transform="translate(3 -113)">
+            <path d="M0 0H38" fill="none" stroke="#b96429" stroke-width="3"/>
+          </g>
+          <g transform="translate(3 -94)">
+            <path d="M0 0H38" fill="none" stroke="#b96429" stroke-width="3"/>
+          </g>
+          <g transform="translate(3 -75)">
+            <path d="M0 0H38" fill="none" stroke="#b96429" stroke-width="3"/>
+          </g>
+          <g transform="translate(3 -56)">
+            <path d="M0 0H38" fill="none" stroke="#b96429" stroke-width="3"/>
+          </g>
+          <path d="M22-170V-55" fill="none" stroke="#b96429" stroke-width="3"/>
+        </g>
+        <circle cx="0" cy="0" r="23" fill="url(#gold)"/>
+        <circle cx="0" cy="0" r="13" fill="url(#dark)"/>
+      </g>
+    </g>
+    <g transform="translate(112 275) rotate(-25) scale(1.15)">
+      <use href="#wheat"/>
+    </g>
+    <g transform="translate(386 265) rotate(24) scale(1.18)">
+      <use href="#wheat"/>
+    </g>
+    <g transform="translate(425 272) rotate(37) scale(1.09)">
+      <use href="#wheat"/>
+    </g>
+  </g>
+  <g class="art" id="ill-tune">
+    <title>A silver tuning fork vibrating over a row of piano keys</title>
+    <g transform="translate(298 255) rotate(-11) scale(0.86)">
+      <use href="#keyboard"/>
+    </g>
+    <g transform="translate(259 204) rotate(-31)">
+      <g transform="translate(7 10)">
+        <g opacity="0.17">
+          <path d="M-55-151V-33a55 55 0 0 0 110 0V-151M0 23V165" fill="none" stroke="#301d12" stroke-width="29"/>
+        </g>
+      </g>
+      <path d="M-55-151V-33a55 55 0 0 0 110 0V-151M0 23V165" fill="none" stroke="#66675b" stroke-width="28"/>
+      <path d="M-55-151V-33a55 55 0 0 0 110 0V-151M0 23V165" fill="none" stroke="url(#steel)" stroke-width="24"/>
+      <path d="M-60-145V-39M50-145V-39M-6 44V145" fill="none" stroke="#fffbee" stroke-width="5"/>
+      <circle cx="0" cy="162" r="20" fill="url(#glint)"/>
+      <g transform="scale(1 1)">
+        <path d="M90-139Q104-110 90-83M111-158Q136-110 111-65" fill="none" stroke="#f06d31" stroke-width="7"/>
+      </g>
+      <g transform="scale(-1 1)">
+        <path d="M90-139Q104-110 90-83M111-158Q136-110 111-65" fill="none" stroke="#f06d31" stroke-width="7"/>
+      </g>
+    </g>
+    <g transform="translate(398 81) rotate(11) scale(1.1)">
+      <use href="#note"/>
+    </g>
+    <g transform="translate(92 258) rotate(-10) scale(1.04)">
+      <use href="#quaver"/>
+    </g>
+  </g>
+  <g class="art" id="ill-tapestry">
+    <title>A brass key with an In&#xE9;s tag over a patterned tapestry</title>
+    <g transform="translate(192 195) rotate(-10) scale(0.98)">
+      <use href="#rug"/>
+    </g>
+    <g transform="translate(377 106) rotate(24) scale(1.12)">
+      <use href="#brassKey"/>
+    </g>
+    <path d="M371 118C392 139 439 118 414 186" fill="none" stroke="#955230" stroke-width="5"/>
+    <g transform="translate(397 210) rotate(-9) scale(1.34)">
+      <g transform="translate(2 4)">
+        <g opacity="0.17">
+          <rect x="-52.5" y="-24" width="105" height="48" rx="8" fill="#301d12"/>
+        </g>
+      </g>
+      <rect x="-52.5" y="-24" width="105" height="48" rx="8" fill="url(#page)"/>
+      <text x="0" y="7" fill="#27241d" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="650" font-size="20">IN&#xC9;S</text>
+    </g>
+  </g>
+  <g class="art" id="ill-rental">
+    <title>A pair of white rental skates and an orange Tuesday ticket</title>
+    <g transform="translate(252 76) rotate(1)">
+      <g transform="translate(7 10)">
+        <g opacity="0.17">
+          <rect x="-104" y="-55" width="208" height="110" rx="14" fill="#301d12"/>
+        </g>
+      </g>
+      <rect x="-104" y="-55" width="208" height="110" rx="14" fill="url(#flame)"/>
+      <rect x="-95" y="-46" width="190" height="92" rx="11" fill="none" stroke="#fff8df" stroke-width="3"/>
+      <text x="0" y="17" fill="#fffaf0" text-anchor="middle" font-family="system-ui" font-weight="800" font-size="60">TUE</text>
+    </g>
+    <g transform="translate(143 247) rotate(11) scale(0.89)">
+      <g transform="scale(-1 1)">
+        <g transform="translate(0 0)">
+          <use href="#skate"/>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(360 239) rotate(-11) scale(0.89)">
+      <use href="#skate"/>
+    </g>
+    <g transform="translate(53 106) rotate(13) scale(0.74)">
+      <use href="#flake"/>
+    </g>
+    <g transform="translate(439 76) rotate(15) scale(1.31)">
+      <use href="#star"/>
+    </g>
+  </g>
+  <g class="art" id="ill-bakery">
+    <title>A bakery with a striped orange awning, wheat sign and fresh rolls</title>
+    <g transform="translate(248 194) rotate(-5)">
+      <g transform="translate(7 10)">
+        <g opacity="0.17">
+          <rect x="-161" y="-102" width="322" height="257" rx="8" fill="#301d12"/>
+        </g>
+      </g>
+      <rect x="-161" y="-109" width="322" height="263" rx="7" fill="url(#wood)"/>
+      <rect x="-149" y="-45" width="177" height="151" rx="6" fill="url(#page)"/>
+      <rect x="-138" y="-36" width="155" height="128" rx="4" fill="url(#teal)"/>
+      <g transform="translate(-138 -16)">
+        <rect x="0" y="0" width="155" height="13" rx="2" fill="url(#brown)"/>
+        <g transform="translate(41 -20) scale(0.4)">
+          <use href="#roll"/>
+        </g>
+        <g transform="translate(113 -20) scale(0.38)">
+          <use href="#roll"/>
+        </g>
+      </g>
+      <g transform="translate(-138 49)">
+        <rect x="0" y="0" width="155" height="13" rx="2" fill="url(#brown)"/>
+        <g transform="translate(41 -20) scale(0.4)">
+          <use href="#roll"/>
+        </g>
+        <g transform="translate(113 -20) scale(0.38)">
+          <use href="#roll"/>
+        </g>
+      </g>
+      <rect x="47" y="-50" width="98" height="204" rx="5" fill="url(#teal)"/>
+      <rect x="57" y="-37" width="78" height="130" rx="5" fill="url(#sky)"/>
+      <path d="M57 81L135 5V-12L57 59Z" fill="#ffffffa8"/>
+      <circle cx="67" cy="109" r="7" fill="url(#gold)"/>
+      <rect x="-181" y="148" width="362" height="13" rx="5" fill="url(#ivory)"/>
+      <rect x="-131" y="-162" width="262" height="78" rx="11" fill="url(#dark)"/>
+      <g transform="translate(-73 -131) rotate(-35) scale(0.31)">
+        <use href="#wheat"/>
+      </g>
+      <g transform="translate(73 -131) rotate(35) scale(0.31)">
+        <use href="#wheat"/>
+      </g>
+      <g transform="translate(0 -131) rotate(90) scale(0.32)">
+        <use href="#baguette"/>
+      </g>
+      <g transform="translate(-164 -100)">
+        <path d="M-20 0H21V61a21 21 0 0 1-41 0Z" fill="url(#flame)"/>
+        <path d="M-18 50H18" fill="none" stroke="#da5524" stroke-width="4"/>
+      </g>
+      <g transform="translate(-123 -100)">
+        <path d="M-20 0H21V61a21 21 0 0 1-41 0Z" fill="url(#page)"/>
+        <path d="M-18 50H18" fill="none" stroke="#d4caac" stroke-width="4"/>
+      </g>
+      <g transform="translate(-82 -100)">
+        <path d="M-20 0H21V61a21 21 0 0 1-41 0Z" fill="url(#flame)"/>
+        <path d="M-18 50H18" fill="none" stroke="#da5524" stroke-width="4"/>
+      </g>
+      <g transform="translate(-41 -100)">
+        <path d="M-20 0H21V61a21 21 0 0 1-41 0Z" fill="url(#page)"/>
+        <path d="M-18 50H18" fill="none" stroke="#d4caac" stroke-width="4"/>
+      </g>
+      <g transform="translate(0 -100)">
+        <path d="M-20 0H21V61a21 21 0 0 1-41 0Z" fill="url(#flame)"/>
+        <path d="M-18 50H18" fill="none" stroke="#da5524" stroke-width="4"/>
+      </g>
+      <g transform="translate(41 -100)">
+        <path d="M-20 0H21V61a21 21 0 0 1-41 0Z" fill="url(#page)"/>
+        <path d="M-18 50H18" fill="none" stroke="#d4caac" stroke-width="4"/>
+      </g>
+      <g transform="translate(82 -100)">
+        <path d="M-20 0H21V61a21 21 0 0 1-41 0Z" fill="url(#flame)"/>
+        <path d="M-18 50H18" fill="none" stroke="#da5524" stroke-width="4"/>
+      </g>
+      <g transform="translate(123 -100)">
+        <path d="M-20 0H21V61a21 21 0 0 1-41 0Z" fill="url(#page)"/>
+        <path d="M-18 50H18" fill="none" stroke="#d4caac" stroke-width="4"/>
+      </g>
+      <g transform="translate(164 -100)">
+        <path d="M-20 0H21V61a21 21 0 0 1-41 0Z" fill="url(#flame)"/>
+        <path d="M-18 50H18" fill="none" stroke="#da5524" stroke-width="4"/>
+      </g>
+    </g>
+    <g transform="translate(62 370) rotate(-33) scale(0.99)">
+      <use href="#sprig"/>
+    </g>
+    <g transform="translate(447 333) rotate(10) scale(1.31)">
+      <use href="#sprig"/>
+    </g>
+  </g>
+</svg>

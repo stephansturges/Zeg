@@ -122,14 +122,19 @@ The separate manual build workflow performs checks only.
 
 The [product page](https://stephansturges.github.io/Zeg/) is a static
 copy of [Site](../Site). Run `python3 -m http.server --bind 127.0.0.1 --directory Site`
-from the repository root to preview it. The Fn key plays a scripted
-example. The Quick and Smart comparison uses captured outputs from the
+from the repository root to preview it. Tapping the orange Fn key cycles through
+16 scripted messages in nine languages. The Quick and Smart comparison uses captured outputs from the
 release editor on synthetic transcripts. The video shows the actual overlay, and the menu and setup
 screens use sample settings. The fonts are served locally with their
 [Inter Tight](../Site/assets/fonts/Inter-Tight-OFL.txt) and
 [IBM Plex Mono](../Site/assets/fonts/IBM-Plex-Mono-OFL.txt) licenses.
 
-The [scored examples](../Site/assets/edits.json) come from [Smart Mode Eval](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/blob/0fc3fb12b9efc301b6168337d28048c7710e9db7/metrics/examples.json). They have a separate source from the Mac demo. Check the selection against the case IDs and both recorded outputs, including any warning. The long example offers a shorter excerpt and the full text. Preserve the [dataset credit](SMART_MODE.md#check-the-receipts). Refresh the content hashes on asset URLs in `index.html` when changing the files.
+The [scored examples](../Site/assets/edits.json) come from [Smart Mode Eval](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/blob/0fc3fb12b9efc301b6168337d28048c7710e9db7/metrics/examples.json). They have a separate source from the Mac demo. Match each illustration and caption to the case ID. Check both recorded outputs, including any warning. The long example offers a shorter excerpt and the full text. Preserve the [dataset credit](SMART_MODE.md#check-the-receipts). Refresh the content hashes on asset URLs in `index.html` when changing the files.
+
+The [progress graph](../Site/edits.js) uses the `match` and `raw_match` columns from
+`metrics/panels.csv` and `metrics/choices.csv` in that same revision. Keep the two
+branches from D distinct. Check the graph with both scoring options and switch
+between examples in WebKit. It can reuse stale SVG artwork on a fragment change.
 
 Before publishing a new version, update the release links, size, signing
 status and checksum in the site and install guide. Verify the download

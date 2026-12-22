@@ -20,9 +20,9 @@
   <link rel="icon" type="image/svg+xml" href="assets/zeg.svg">
   <link rel="preload" href="assets/fonts/inter-tight-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-tight-italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=b4414eb8a4">
-  <script defer src="app.js?v=1629deec07"></script>
-  <script defer src="edits.js?v=677466af53"></script>
+  <link rel="stylesheet" href="style.css?v=76985eb07e">
+  <script defer src="app.js?v=41e8d8d130"></script>
+  <script defer src="edits.js?v=97a233a349"></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to content</a>
@@ -57,20 +57,21 @@
       </div>
       <div class="hero-art">
         <svg class="sound" viewBox="0 0 850 320" aria-hidden="true"><use href="assets/sound.svg#sound"/></svg>
-        <button class="key" type="button" disabled aria-label="Replay a simulated dictation. No microphone used.">
+        <button id="demo-key" class="key" type="button" disabled aria-label="Play another scripted dictation. No microphone used.">
           <img src="assets/fn.webp" width="1480" height="1480" fetchpriority="high" alt="An orange Mac Fn key">
         </button>
-        <div class="demo-caption" aria-hidden="true">Tap to replay
+        <label class="demo-caption" for="demo-key" aria-hidden="true">Tap for more
           <svg width="61" height="41" viewBox="0 0 61 41"><path d="M58 2C54 17 42 39 5 31M16 23 4 31l11 8"/></svg>
-        </div>
+        </label>
         <div class="bubble" aria-hidden="true">
           <div class="trace">
             <svg class="icon"><use href="#mic"/></svg>
             <svg class="levels" viewBox="0 0 316 21" preserveAspectRatio="none"><use href="assets/sound.svg#meter"/></svg>
             <strong class="armed">Smart Mode on <svg class="icon"><use href="#spark"/></svg></strong>
           </div>
-          <div class="words">Let’s meet by the old apple tree on Saturday morning. I’ll bring the coffee and a picnic blanket.</div>
+          <div class="words"><div>1. Charge the moon buggy</div><div>2. Pack two spacesuits</div><div>3. Call Mum when we land</div></div>
         </div>
+        <span id="demo-example" class="sr-only" role="status" aria-atomic="true"></span>
         <button type="button" class="dismiss" hidden aria-label="Dismiss simulated dictation"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
       </div>
     </section>
@@ -88,6 +89,7 @@
           <p>Across three rounds we trained on <a href="https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Training">9,830,400 examples</a>, including repeats, synthetic dictations and a small set of reviewed public edits. What Zeg learned fits in a <strong>20 MB adapter</strong> for S1-mini. It works in airplane mode.</p>
           <div class="training-links">
             <a href="#edits">Compare 35 edits ↓</a>
+            <a href="#climb">See the scores ↓</a>
             <a href="https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA">Model ↗</a>
             <a href="https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval">Evaluation ↗</a>
           </div>
@@ -169,21 +171,21 @@
     <section class="edits" id="edits" data-examples="assets/edits.json?v=7842ba5a9f" aria-labelledby="edit-title">
       <div class="frame">
         <div class="tea-test">
-          <div class="tea-intro">
+          <div class="tea-intro" id="edit-story">
             <p class="label"><span class="dot"></span>Inside the evaluation</p>
             <h2 id="edit-title">Two teas.<br>One <em>tiny</em> model.</h2>
-            <img src="assets/tea.svg" alt="Mira’s ginger tea and Leon’s jasmine tea" width="510" height="399" loading="lazy">
-            <p>Mira changes her order. Leon doesn’t. How hard can it be? Ask Zeg 0.1.2.</p>
+            <img id="edit-art" src="assets/edit-art.svg?v=f7bad28d91#ill-tea" alt="Mira’s ginger tea and Leon’s jasmine tea" width="510" height="399" loading="lazy">
+            <p id="edit-copy">Mira changes her order. Leon doesn’t. How hard can it be? Ask Zeg 0.1.2.</p>
             <p class="edit-jumps" hidden>Try <a href="?edit=7672#edits" data-row="7672">a list</a>, <a href="?edit=3774#edits" data-row="3774">a French poem</a>, <a href="?edit=6765#edits" data-row="6765">a 498-word ramble</a> or <a href="?edit=64#edits" data-row="64">a spectacular miss</a>.</p>
           </div>
           <div class="edit-player" role="group" aria-label="Compare recorded Smart Mode examples">
             <div class="edit-controls" hidden>
               <div class="picker">
-                <select id="edit-picker" aria-label="Choose a scored example" aria-controls="edit-body"></select>
+                <select id="edit-picker" aria-label="Choose a scored example" aria-controls="edit-story edit-body"></select>
                 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
               </div>
-              <button type="button" class="earlier" aria-label="Previous example" aria-controls="edit-body"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
-              <button type="button" class="later" aria-label="Next example" aria-controls="edit-body"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+              <button type="button" class="earlier" aria-label="Previous example" aria-controls="edit-story edit-body"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+              <button type="button" class="later" aria-label="Next example" aria-controls="edit-story edit-body"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
             </div>
             <div id="edit-body">
               <button type="button" id="read-all" aria-expanded="false" aria-controls="edit-source edit-old edit-new" hidden>Read the full edit</button>
@@ -213,18 +215,50 @@
           </div>
         </div>
         <p class="fineprint">35 handpicked examples in 25 languages. Tap a version to see its recorded output. We ran synthetic transcripts through Smart Mode on NVIDIA hardware with Zeg’s output checks. Wording can vary on your Mac. <a href="https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval">Zeg Smart Mode Eval</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
-        <div class="scorecard">
-          <div>
-            <p class="label">Mixed edits · 4,896 messages</p>
-            <div class="score-line"><span>0.1.2</span><span class="track"><span style="--score: 38.9%"></span></span><strong>38.9%</strong></div>
-            <div class="score-line"><span>0.1.3</span><span class="track"><span style="--score: 72.6%"></span></span><strong>72.6%</strong></div>
+        <section class="scorecard" id="climb" aria-labelledby="climb-title">
+          <figure class="climb-plot" aria-labelledby="score-metric" hidden>
+            <div class="plot-controls">
+              <div class="picker">
+                <select id="panel-picker" aria-label="Choose an evaluation" aria-controls="plot score-summary score-insight"></select>
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+              </div>
+              <div class="switch score-mode" role="group" aria-label="Compare drafts before or after Zeg’s checks">
+                <button type="button" aria-pressed="true" data-score="checked">After checks</button>
+                <button type="button" aria-pressed="false" data-score="raw">Raw drafts</button>
+              </div>
+            </div>
+            <p class="label" id="score-metric"></p>
+            <div id="plot">
+              <div class="gridlines" aria-hidden="true">
+                <span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span>
+              </div>
+              <svg aria-hidden="true" viewBox="0 0 300 100" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="wash" x1="0" y1="0" x2="0" y2="1">
+                    <stop stop-color="#ff7533" stop-opacity=".22"/>
+                    <stop offset="1" stop-color="#ff7533" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <path id="area" fill="url(#wash)"/>
+                <path id="supervised" fill="none" stroke="#eb5014" stroke-width="4" vector-effect="non-scaling-stroke"/>
+                <path id="trial" fill="none" stroke="#373730" stroke-width="2.5" stroke-dasharray="6 6" vector-effect="non-scaling-stroke"/>
+              </svg>
+              <ol class="scores" aria-label="Reference matches by editor"></ol>
+            </div>
+            <figcaption class="plot-legend"><span>Supervised training</span><span>Reinforcement trial</span></figcaption>
+          </figure>
+          <div class="score-story">
+            <p class="label" id="climb-title"><span class="dot"></span>Smart Mode · The climb</p>
+            <div aria-live="polite" aria-atomic="true">
+              <h3><em id="score-gain">1,650</em> more edits right.</h3>
+              <p id="score-summary">We gave each editor the same 4,896 mixed edits. Zeg 0.1.3 matched 3,555 after checks, up from 1,905 in 0.1.2.</p>
+              <p id="score-insight">Still a menace at multiple choice. In 816 tests with three options, Zeg silently kept a discarded choice 115 times, up from 31.</p>
+            </div>
+            <p class="score-links"><a id="score-source" href="https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/blob/main/metrics/panels.csv">Score data ↗</a>
+              <a href="https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/blob/main/metrics/choices-by-position.csv">Where it slipped ↗</a></p>
           </div>
-          <div>
-            <h3>1,650 more edits right.</h3>
-            <p>Smart Mode matched the expected words and structure on <strong>3,555</strong> of these challenges, up from <strong>1,905</strong>. We counted withheld edits as misses. We used these examples during development.</p>
-            <p>Still a menace at multiple choice. On 816 three-option challenges it silently picked a withdrawn option 115 times, up from 31. <a href="https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/blob/main/metrics/choices-by-position.csv">See where it slipped ↗</a></p>
-          </div>
-        </div>
+          <p class="method">Zeg 0.1.3 came from three rounds of supervised training (C, D and E). The dashed branch shows a reinforcement learning trial from D. These synthetic tests helped guide development. We score each draft against the expected words and layout. After checks, a withheld edit counts as a miss.</p>
+        </section>
         <div class="open-work">
           <h3>Take it apart.</h3>
           <p>Try your editor on <strong>12,035 cases</strong>. Compare it with <strong>43,577 saved predictions</strong> from four versions of ours. We’d love the competition.</p>
