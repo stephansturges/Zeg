@@ -1,15 +1,32 @@
-// The page only plays a scripted example. It never requests microphone access.
+// Scripted examples only. This page never requests microphone access.
 const demo = document.querySelector(".hero-art")
 const key = demo.querySelector(".key")
 const closeBubble = demo.querySelector(".dismiss")
 const bubble = demo.querySelector(".bubble")
 const words = demo.querySelector(".words")
+const spokenExample = demo.querySelector("#demo-example")
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)")
-const lines = [
-  "Let’s meet by the old apple tree on",
-  "Saturday morning. I’ll bring the coffee",
-  "and a picnic blanket."
+const dictations = [
+  ["en", "1. Charge the moon buggy", "2. Pack two spacesuits", "3. Call Mum when we land"],
+  ["fr", "On tourne sous la pluie demain.", "S’il fait beau, on louera", "un nuage."],
+  ["en", "Hi Jo,", "Can we borrow your fog machine?", "The choir has plans."],
+  ["de", "Bring bitte das Theremin mit.", "Die Band klingt noch nicht", "genug nach Weltall."],
+  ["en", "Please cancel the meeting about", "having fewer meetings.", "I think we’ve cracked it."],
+  ["nl", "De robot kan nu koffiezetten.", "Hoe leren we hem ook", "de afwas te doen?"],
+  ["en", "Meet me on the roof at midnight.", "Bring the telescope. Saturn’s", "showing off again."],
+  ["es", "Primer concierto en la Luna.", "Hay sitio para todos, pero", "falta un poco de ambiente."],
+  ["en", "I’ve attached the final draft", "(the one called final_final_v7).", "See you in the morning."],
+  ["it", "Ho preso i biglietti per Venezia.", "Tu porta gli stivali, io porto", "la gondola."],
+  ["en", "Dear neighbours,", "Has anyone seen a small green", "parrot who answers to Alan?"],
+  ["pt", "O polvo aprendeu a tocar bateria.", "Agora só precisamos de mais", "seis baquetas."],
+  ["en", "Packing list for the North Pole", "1. Very warm socks", "2. A compass (just in case)"],
+  ["sv", "Vi ses på bryggan vid midnatt.", "Jag tar med kaffet. Du tar", "med norrskenet."],
+  ["en", "The tests all passed on Friday.", "On Monday we discovered", "they weren’t running."],
+  ["pl", "Jutro otwieramy kino dla psów.", "Pierwszy seans zaczyna się", "zaraz po spacerze."]
 ]
+// Vary the opening example, then let the visitor set the pace with Fn.
+const openers = dictations.filter(([lang]) => lang === "en")
+let exampleIndex = dictations.indexOf(openers[Math.floor(Math.random() * openers.length)])
 let playback
 
 function stopDemo() {
@@ -19,32 +36,35 @@ function stopDemo() {
 
 function playDemo() {
   stopDemo()
+  const [language, ...lines] = dictations[exampleIndex]
+  exampleIndex = (exampleIndex + 1) % dictations.length
   bubble.classList.remove("is-gone")
   closeBubble.hidden = false
+  spokenExample.lang = words.lang = language
+  spokenExample.textContent = lines.join("\n")
   words.replaceChildren()
-  const queue = []
+  // Lay out all three lines before the first fade so each word stays put.
+  let delay = 0
   for (const line of lines) {
     const row = document.createElement("div")
     words.append(row)
+    if (reducedMotion.matches) {
+      row.textContent = line
+      continue
+    }
     for (const word of line.split(" ")) {
-      queue.push({ row, word })
+      const span = document.createElement("span")
+      span.textContent = word + " "
+      span.className = "arrival"
+      span.style.animationDelay = delay + "ms"
+      row.append(span)
+      delay += /[.!?,]$/.test(word) ? 300 : 160
     }
   }
-  if (reducedMotion.matches) {
-    for (const { row, word } of queue) row.append(word + " ")
-    return
+  if (delay) {
+    demo.classList.add("speaking")
+    playback = setTimeout(stopDemo, delay + 220)
   }
-  demo.classList.add("speaking")
-  function next() {
-    if (!queue.length) return stopDemo()
-    const { row, word } = queue.shift()
-    const span = document.createElement("span")
-    span.textContent = word + " "
-    span.className = "arrival"
-    row.append(span)
-    playback = setTimeout(next, word.endsWith(".") ? 345 : 168)
-  }
-  next()
 }
 
 key.disabled = false
@@ -52,6 +72,7 @@ key.addEventListener("click", playDemo)
 closeBubble.addEventListener("click", () => {
   stopDemo()
   bubble.classList.add("is-gone")
+  spokenExample.textContent = ""
   key.focus({ preventScroll: true })
   closeBubble.hidden = true
 })

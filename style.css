@@ -41,6 +41,7 @@ body {
 main { overflow-x: clip }
 ::selection { color: white; background: #c83d09 }
 :focus-visible { outline: 3px solid #006ec8; outline-offset: 5px }
+.sr-only { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: pre }
 [hidden], .symbols { display: none !important }
 h1, h2, h3, p, ol, figure { margin: 0 }
 h1, h2, h3 { font-weight: 745; line-height: .96; letter-spacing: -.036em }
@@ -94,7 +95,7 @@ h1 em { color: var(--hot); font-weight: 715; letter-spacing: -.026em }
 .key:not(:disabled):hover { transform: translateY(-1.6%) rotate(2deg) }
 .key:not(:disabled):active { transform: translateY(2%) scale(.97) }
 .key:focus-visible { outline-offset: -6cqi }
-.demo-caption { position: absolute; top: 3%; right: 1%; font: 500 2.2cqi/1.1 var(--mono); transform: rotate(7deg); display: none; color: var(--grey); pointer-events: none }
+.demo-caption { position: absolute; top: 3%; right: 1%; font: 500 2.2cqi/1.1 var(--mono); transform: rotate(7deg); display: none; color: var(--grey); cursor: pointer }
 .key:enabled + .demo-caption { display: block }
 .demo-caption svg { position: absolute; stroke: currentColor; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; fill: none; width: 9cqi; height: auto; top: 135%; right: 40% }
 .bubble {
@@ -192,9 +193,9 @@ h1 em { color: var(--hot); font-weight: 715; letter-spacing: -.026em }
 .screens-control button { color: #f1eee9 }
 .screens-control button:hover { color: white; background: #ffffff19 }
 .screens-control button[aria-pressed=true] { background: var(--paper); color: var(--black) }
-main ol { list-style-type: none; padding: 0; counter-reset: step }
-main li { counter-increment: step; position: relative; padding-left: 55px }
-main li::before { content: counter(step, decimal-leading-zero); font: 500 15px/1.5 var(--mono); color: #b63808; position: absolute; left: 0; top: .38em }
+:is(.steps, .install-steps) ol { list-style-type: none; padding: 0; counter-reset: step }
+:is(.steps, .install-steps) li { counter-increment: step; position: relative; padding-left: 55px }
+:is(.steps, .install-steps) li::before { content: counter(step, decimal-leading-zero); font: 500 15px/1.5 var(--mono); color: #b63808; position: absolute; left: 0; top: .38em }
 .steps li + li { margin-top: clamp(24px, 3vw, 46px) }
 kbd { font: 550 .85em/1 "Inter Tight", sans-serif; display: inline-block; letter-spacing: -.015em; border: 1px solid #bab8ac; border-bottom-width: 3px; border-radius: .3em; padding: .08em .3em .16em; background: #fffefa; transform: rotate(-5deg) }
 .steps p { margin-top: .5em; max-width: 25em; font-size: clamp(17px, 1.4vw, 21px); color: var(--grey); line-height: 1.45 }
@@ -422,7 +423,7 @@ dialog .source-note { margin-top: 14px; color: #b7b7ae; font-size: 14px }
 /* Side-by-side release comparison. The examples and their scores live on this site. */
 .edits { padding-block: clamp(56px, 6vw, 94px); background: #edece4; border-top: 1px solid var(--rule) }
 .tea-test { display: grid; grid-template-columns: 39fr 53fr; align-items: start; gap: min(6vw, 92px) }
-.tea-intro h2 { font-size: clamp(44px, 4.8vw, 70px); margin: .32em 0 0 -.03em }
+.tea-intro h2 { white-space: pre-line; font-size: clamp(44px, 4.8vw, 70px); margin: .32em 0 0 -.03em }
 .tea-intro em { color: #ce400a; font-weight: 690 }
 .tea-intro img { display: block; width: min(73%, 325px); height: auto; margin: 8px 0 2px 6%; filter: drop-shadow(4px 10px 12px #67461626) }
 .tea-intro img + p { font-size: clamp(21px, 1.77vw, 26px); max-width: 20em; line-height: 1.3; letter-spacing: -.019em; font-weight: 540 }
@@ -430,7 +431,7 @@ dialog .source-note { margin-top: 14px; color: #b7b7ae; font-size: 14px }
 .edit-jumps a { color: var(--black) }
 .edit-player { background: #1d1d1a; color: var(--paper); border-radius: 30px; padding: clamp(22px, 2.85vw, 44px); min-width: 0; box-shadow: 0 14px 28px -17px #3519025e; scroll-margin-block: 20px }
 .edit-player :focus-visible { outline-color: #ffad79; outline-offset: 3px }
-.edit-controls, .case-links, .score-line { display: flex; align-items: center }
+.edit-controls, .case-links { display: flex; align-items: center }
 .edit-controls { gap: 9px; margin-bottom: clamp(20px, 2vw, 29px) }
 .picker { position: relative; flex: 1; min-width: 0 }
 .picker select, .edit-controls button { border-radius: 40px; background: #33332f; border: 1px solid #52524b; height: 46px; cursor: pointer; color: var(--paper); transition: background .16s }
@@ -460,15 +461,65 @@ dialog .source-note { margin-top: 14px; color: #b7b7ae; font-size: 14px }
 .case-links a:hover, #read-all:hover { color: #ffac80 }
 .edits .fineprint { max-width: 67em; margin: 28px 0 0 }
 .scorecard, .open-work { border-top: 1px solid #cac9bf; margin-top: clamp(34px, 4vw, 60px); padding-top: clamp(34px, 4vw, 60px) }
-.scorecard { display: grid; grid-template-columns: .9fr 1.1fr; gap: min(7vw, 112px) }
-.scorecard p:not(.label), .open-work p { color: #494942; margin-top: 12px; line-height: 1.45; text-wrap: pretty }
+.scorecard { display: grid; grid-template-columns: 35fr minmax(0, 59fr); gap: 24px min(5vw, 75px); align-items: center }
+.score-story h3 { margin: .32em 0; font-size: clamp(44px, 4.8vw, 70px); line-height: .98; letter-spacing: -.04em; text-wrap: balance }
+.score-story h3 em { color: #ce400a; font-weight: 690 }
+.score-story p:not(.label), .open-work p { color: #494942; margin-top: 12px; line-height: 1.45; text-wrap: pretty }
 .scorecard a:hover, .open-work a:hover, .edit-jumps a:hover { color: #aa3200 }
-.scorecard .label { margin-bottom: 24px }
-.score-line { gap: clamp(10px, 1.5vw, 24px); margin-top: 9px; font: 500 15px/1.3 var(--mono) }
-.score-line strong { text-align: right; font: 700 clamp(29px, 3.25vw, 50px)/1.15 "Inter Tight", sans-serif; letter-spacing: -.045em; width: 3.1em; font-variant-numeric: tabular-nums }
-.track { flex: 1; background: #d9d8d0; height: 13px; border-radius: 20px }
-.track span { display: block; background: #8e8d84; height: 100%; border-radius: inherit; width: var(--score) }
-.score-line:last-child .track span { background: #ed490e }
+.score-links { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 16px; font-weight: 580 }
+.scorecard .method { color: var(--grey); grid-column: 1 / -1; max-width: 72em }
+
+.climb-plot { grid-area: 1 / 2; background: var(--paper); border: 1px solid #dcdad0; border-radius: 30px; padding: clamp(20px, 2.4vw, 36px); container-type: inline-size }
+.plot-controls { display: flex; gap: 14px; align-items: center; justify-content: space-between }
+.plot-controls select { color-scheme: light; background: transparent; color: var(--black); border-color: #cccabf; font-size: 17px }
+.plot-controls select:hover { background: #edece4 }
+.score-mode button { white-space: nowrap; padding-inline: 16px }
+.score-mode button[aria-pressed=true] { background: var(--black); color: var(--paper) }
+#score-metric { margin-top: 30px; color: var(--grey); font-size: 12px }
+
+#plot { height: clamp(196px, 36cqi, 274px); margin: 30px 34px 78px 79px; position: relative; font: 500 13px/1.3 var(--mono) }
+#plot svg, .scores, .gridlines { position: absolute; inset: 0; width: 100%; height: 100% }
+#plot svg { overflow: visible }
+.gridlines { display: flex; flex-direction: column; justify-content: space-between; color: var(--grey); font-size: 12px }
+.gridlines span { position: relative; height: 0; text-align: right; right: calc(100% + 47px); line-height: 0 }
+.gridlines span::after { content: ""; position: absolute; left: calc(100% + 10px); width: calc(100% + 71px); border-top: 1px dashed #d5d4cb }
+.gridlines span:last-child::after { border-top: 1px solid #bcbcb1 }
+.scores { padding: 0; list-style: none }
+.scores li { position: absolute; left: var(--x); width: 0; height: 100%; display: flex; flex-direction: column; align-items: center; white-space: nowrap }
+.scores li::before { content: ""; flex: 0 0 calc(100% + 13px) }
+.scores li::after {
+  content: ""; position: absolute; bottom: var(--y); transform: translateY(50%);
+  background: #ed5317; width: 11px; height: 11px; border: 3px solid var(--paper); border-radius: 50%;
+  box-shadow: 0 0 0 1px #e54c13;
+}
+.scores li.branch::after { background: var(--paper); border-color: #373730; width: 9px; height: 9px; box-shadow: 0 0 0 2px var(--paper) }
+.scores li:last-child::after { width: 15px; height: 15px; box-shadow: 0 0 0 1px #ed5014, 0 0 0 7px #fc6b3029 }
+.scores strong {
+  position: absolute; bottom: calc(var(--label) + 15px); color: #be3909;
+  font: 690 clamp(18px, 3.9cqi, 27px)/1.1 "Inter Tight", sans-serif; letter-spacing: -.025em;
+  text-shadow: 0 0 5px var(--paper), 0 0 9px var(--paper);
+}
+.scores .branch strong { color: var(--black) }
+.scores .below strong { bottom: auto; top: calc(100% - var(--label) + 15px) }
+.scores li span { margin-top: 2px; color: var(--grey); font-size: 12px }
+.plot-legend, .plot-legend span { display: flex; justify-content: center; align-items: center }
+.plot-legend { border-top: 1px solid var(--rule); padding-top: 16px; flex-wrap: wrap; gap: 8px 26px; font-size: 15px; font-weight: 540 }
+.plot-legend span::before { content: ""; width: 25px; margin-right: 8px; border-top: 3px solid #eb5014 }
+.plot-legend span + span::before { border-top: 2px dashed #373730 }
+
+@container (max-width: 490px) {
+  .plot-controls { flex-direction: column; align-items: stretch; gap: 9px }
+  .score-mode { width: 100% }
+  .score-mode button { flex: 1; padding-inline: 7px }
+  .plot-legend { gap: 6px 15px; font-size: 13px }
+  .plot-legend span::before { width: 17px; margin-right: 5px }
+  #plot { margin-inline: 63px 26px }
+  .gridlines span { right: calc(100% + 34px); font-size: 11px }
+  .gridlines span::after { width: calc(100% + 50px) }
+  .scores strong { font-size: clamp(15px, 5cqi, 18px) }
+  .scores .steep strong { transform: translateX(-10px) }
+  .scores li, .scores li span { font-size: 11px }
+}
 .open-work { display: grid; grid-template-columns: 1fr 1fr; column-gap: min(7vw, 112px) }
 .open-work > div { grid-area: 1 / 2 / span 2; display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; align-self: center }
 .open-work a { padding-block: 12px; font-weight: 600 }
@@ -476,19 +527,25 @@ dialog .source-note { margin-top: 14px; color: #b7b7ae; font-size: 14px }
   .tea-test { grid-template-columns: 37fr 55fr; gap: 4vw }
   .tea-intro h2 { font-size: 4.65vw }
   .tea-intro img { width: 88%; margin-block: 24px }
-  .scorecard, .open-work { gap: 0 4vw }
+  .scorecard { grid-template-columns: minmax(0, 1fr); gap: 18px }
+  .score-story { display: contents }
+  .score-story .label { order: -1 }
+  .score-story h3 { margin-top: 0 }
+  .climb-plot { grid-area: auto }
+  .score-story .score-links { margin: 0 }
+  .open-work { gap: 0 4vw }
   .open-work > div { grid-template-columns: 1fr }
   .open-work a { padding-block: 5px }
   .bar nav a[href="#edits"] { display: none }
 }
 @media (max-width: 760px) {
-  .tea-test, .scorecard, .open-work { grid-template-columns: 1fr; row-gap: 28px }
+  .tea-test, .open-work { grid-template-columns: 1fr; row-gap: 28px }
   .tea-intro { display: grid; grid-template-columns: 2fr 1fr }
   .tea-intro h2 { align-self: start; font-size: min(8.15vw, 52px); margin-top: .2em }
   .tea-intro .label { grid-column: span 2 }
   .tea-intro img { margin: 0; width: 100%; transform: translateX(-2%) }
   .tea-intro img + p, .edit-jumps { grid-column: span 2; max-width: none }
-  .tea-intro img + p { margin-top: 12px }
+  .tea-intro img + p { margin-top: 12px; font-size: clamp(17px, 4.8vw, 21px); min-height: 3lh }
   .edit-jumps { font-size: 16px; line-height: 1.6 }
   .edit-player { padding: 22px; border-radius: 22px }
   .edit-controls { gap: 7px }
@@ -496,8 +553,8 @@ dialog .source-note { margin-top: 14px; color: #b7b7ae; font-size: 14px }
   .picker svg { right: 9px; width: 16px }
   .edit-block + .edit-block, #prior-edit { margin-top: 17px; padding-top: 17px }
   .edit-text { font-size: 18px }
-  .scorecard .label { margin-bottom: 14px }
-  .score-line strong { font-size: clamp(31px, 8.6vw, 46px) }
+  .score-story h3 { font-size: clamp(36px, 8.6vw, 50px) }
+  .climb-plot { padding: 18px 15px; border-radius: 22px }
   .open-work { row-gap: 4px }
   .open-work > div { grid-area: auto; margin-top: 9px; grid-template-columns: 1fr 1fr; gap: 2px 8px }
   .open-work a { font-size: 16px; padding-block: 9px }
