@@ -96,7 +96,7 @@ buttonGroup(".screens-control", button => {
   }
 })
 
-// Sample transcripts and the corresponding on-device outputs from Zeg 0.1.2.
+// Sample transcripts and the corresponding on-device outputs from Zeg 0.1.3.
 const raw = document.querySelector("#raw")
 const quick = document.querySelector("#quick")
 const edited = document.querySelector("#edited")
