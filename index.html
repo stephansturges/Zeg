@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Zeg — Fast, offline dictation for Mac</title>
-  <meta name="description" content="Free, offline dictation for Apple silicon Macs. Try 35 real edits from our 25-language evaluation. Explore the tiny model we trained, the data and the misses.">
+  <meta name="description" content="Free, offline dictation for Apple silicon Macs. Keep talking with Continue dictation, correct a number and explore 35 real edits from our 25-language evaluation.">
   <meta name="theme-color" content="#f9f8f3">
   <meta name="color-scheme" content="light">
   <link rel="canonical" href="https://stephansturges.github.io/Zeg/">
@@ -20,9 +20,9 @@
   <link rel="icon" type="image/svg+xml" href="assets/zeg.svg">
   <link rel="preload" href="assets/fonts/inter-tight-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-tight-italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=76985eb07e">
-  <script defer src="app.js?v=41e8d8d130"></script>
-  <script defer src="edits.js?v=97a233a349"></script>
+  <link rel="stylesheet" href="style.css?v=d5db360306">
+  <script defer src="app.js?v=9a8b08357a"></script>
+  <script defer src="edits.js?v=38f48b0510"></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to content</a>
@@ -49,11 +49,11 @@
         <h1 id="headline">You talk.<br>Zeg <em>types.</em></h1>
         <p class="lead">Tap Fn to dictate. Double-tap for <a href="#cleanup">Smart Mode</a>.<br class="wide"> Turn a ramble into a list or email, all on your Mac.</p>
         <div class="actions">
-          <a class="button" href="https://github.com/stephansturges/Zeg/releases/download/v0.1.3/Zeg-0.1.3-arm64.dmg" aria-describedby="requirements"><svg class="icon" aria-hidden="true"><use href="#down"/></svg>Download for Mac</a>
+          <a class="button" href="https://github.com/stephansturges/Zeg/releases/download/v0.1.4/Zeg-0.1.4-arm64.dmg" aria-describedby="requirements"><svg class="icon" aria-hidden="true"><use href="#down"/></svg>Download for Mac</a>
           <a class="demo-link" href="assets/dictation.mp4?v=ade3658d53"><span><svg class="icon" aria-hidden="true"><use href="#play"/></svg></span>Watch demo</a>
         </div>
         <p class="requirements" id="requirements">Free · Apple silicon · macOS 14+ · 1.29 GB<br>
-          <a href="#training">v0.1.3 · Build 25</a> · <a href="#install">Signed and notarized · Install guide</a></p>
+          <a href="#continue">v0.1.4 · Build 26 · What’s new</a> · <a href="#install">Signed and notarized · Install guide</a></p>
       </div>
       <div class="hero-art">
         <svg class="sound" viewBox="0 0 850 320" aria-hidden="true"><use href="assets/sound.svg#sound"/></svg>
@@ -79,9 +79,9 @@
     <section class="training" id="training" aria-labelledby="trained">
       <div class="frame">
         <div>
-          <p class="label"><svg class="icon" aria-hidden="true"><use href="#volume"/></svg>New in 0.1.3</p>
+          <p class="label"><svg class="icon" aria-hidden="true"><use href="#volume"/></svg>Inside Smart Mode</p>
           <p class="pairs">230,400</p>
-          <p class="caption">practice edits this round. Zero user recordings.</p>
+          <p class="caption">edits in the final training round. Zero user recordings.</p>
         </div>
         <div>
           <h2 id="trained">We trained a tiny editor.</h2>
@@ -106,10 +106,12 @@
         <div class="desktop">
           <div class="screens">
             <img id="menu-screen" src="assets/menu.png?v=e89ac2bab0" width="700" height="1104" fetchpriority="low" alt="Zeg menu with Fn, Compact speech recognition, Quick cleanup, Smart Mode, double-tap Fn, Show live words and a five-second preview slider.">
+            <img id="result-screen" src="assets/continue.png?v=5918a5e361" width="734" height="214" fetchpriority="low" alt="The build 26 result bubble shows Copy full note with Continue dictation and Copy." hidden>
             <img id="setup-screen" src="assets/welcome.png?v=10110b6aac" width="1080" height="1068" fetchpriority="low" alt="Zeg setup explaining the Fn shortcut, on-device speech recognition, privacy and where words go." hidden>
           </div>
           <div class="switch screens-control" role="group" aria-label="View a Zeg screenshot" hidden>
             <button type="button" aria-controls="menu-screen" aria-pressed="true">Menu</button>
+            <button type="button" aria-controls="result-screen" aria-pressed="false">Result</button>
             <button type="button" aria-controls="setup-screen" aria-pressed="false">Setup</button>
           </div>
         </div>
@@ -118,7 +120,7 @@
             <li><h3>Tap <kbd>fn</kbd> and talk.</h3>
               <p>Put the cursor where you want the words. Tap Fn, wait for the orange mic and speak. Turn on <strong>Show live words</strong> in the Z menu for a three-line preview. Revisions glow orange for a moment. It’s off by default to keep your words out of screen shares.</p></li>
             <li><h3>Tap again. Carry on.</h3>
-              <p>Tap Fn or click the orange mic to finish. Zeg inserts the result where you were typing. If you switched windows, hover over the bubble to keep it open and choose <strong>Copy transcription</strong>.</p></li>
+              <p>Tap Fn or click the orange mic to finish. Zeg inserts the result where you were typing. Hover to keep the result. Click <a href="#continue">Continue dictation</a> to add more, or <strong>Copy</strong> for the whole note.</p></li>
             <li><h3>Lose the Wi-Fi.</h3>
               <p>The speech models and editor come in the download. No login, no subscription and no saved dictation history. Even airplane mode is fair game.</p></li>
           </ol>
@@ -127,8 +129,35 @@
       </div>
     </section>
 
+    <section class="frame extension" id="continue" aria-labelledby="continue-title">
+      <div class="extension-intro">
+        <p class="label"><span class="dot"></span>New in 0.1.4</p>
+        <h2 id="continue-title">Oh, one<br><em>more thing.</em></h2>
+        <p>You hit Fn. The words land. Then you remember the truck leaves on Thursday.</p>
+        <p>Click <strong>Continue dictation</strong> in the result bubble. You’re back in the same mode. Stop again to add the new words. In Smart Mode, Zeg revisits the <em>entire original dictation</em>. Even the bit it cut last time.</p>
+        <p class="addition">“Wait, sorry, Maya has <strong>43</strong> boxes to pack. The truck leaves on Thursday.”</p>
+        <p class="fineprint">Two clips of Mac-generated speech, one note. Try the button to replay a real result from build 26. Your microphone stays off.</p>
+      </div>
+      <div class="shipment">
+        <div class="parcels" aria-hidden="true">
+          <div class="parcel maya"><span>Maya<b id="box-count">26</b></span></div>
+          <div class="parcel leo"><span>Leo<b>18</b></span></div>
+        </div>
+        <div class="note-panel">
+          <div class="note-phase label"><svg class="icon" aria-hidden="true"><use href="#spark"/></svg>Smart Mode <span id="part">First stop · 1/2</span></div>
+          <p id="note-example" aria-live="polite" aria-atomic="true">The shipment is ready. Maya has <mark>26</mark> boxes to pack. Leo has 18 boxes to pack.</p>
+          <div class="sample-actions" hidden>
+            <button type="button" id="extend" aria-controls="note-example box-count part note-action"><svg class="icon" aria-hidden="true"><use href="#volume"/></svg><span>Continue dictation</span></button>
+            <button type="button" id="note-copy" aria-label="Copy example text"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="14" rx="3"/><path d="M15 5V4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2"/></svg><span>Copy</span></button>
+          </div>
+          <p id="note-action" role="status">Correct Maya’s count and add the departure day. Leo has quite enough boxes already.</p>
+        </div>
+      </div>
+      <p class="extension-tip"><strong>Already pasted?</strong> Zeg appends new words when it can verify the cursor and the earlier wording is unchanged. If you change Maya’s number, use <strong>Copy</strong> to replace the earlier note yourself. <a href="https://github.com/stephansturges/Zeg/blob/v0.1.4/Documentation/USING.md#continue-dictation">How it works ↗</a> · <a href="?panel=position#climb">See 384 number corrections ↓</a></p>
+    </section>
+
     <section class="frame clean" id="cleanup" aria-labelledby="editor-heading">
-      <div class="label"><svg class="icon" aria-hidden="true"><use href="#volume"/></svg>Smart Mode · 0.1.3</div>
+      <div class="label"><svg class="icon" aria-hidden="true"><use href="#volume"/></svg>Smart Mode · On device</div>
       <div class="intro">
         <h2 id="editor-heading">You can change<br>your <em>mind.</em></h2>
         <p>Correct a date mid-sentence. Dictate a packing list in one breath. Quick cleanup trims the hesitations. Smart Mode takes a little longer to edit the whole thought, right on your Mac.</p>
@@ -151,13 +180,13 @@
           </div>
         </div>
       </div>
-      <p class="fineprint">Same transcript, two real outputs from build 25. This demo uses saved examples and never opens your microphone.</p>
+      <p class="fineprint">Same transcript, two real outputs captured in build 25. Build 26 uses the same editor. This demo uses saved examples and never opens your microphone.</p>
       <div class="inside">
         <div>
           <h3>One tap or two?</h3>
           <p>Tap Fn once for ordinary dictation. With Quick cleanup on, Zeg can trim “um” and repeated starts. It’s handy for short messages.</p>
           <p>For a rewrite, enable <strong>Show live words</strong> in the Z menu. Double-tap Fn to start Smart Mode, or click the sparkles mid-ramble. You can make Smart Mode your default, too.</p>
-          <p>Tap Fn once to finish. Zeg inserts the result automatically. Check names, numbers and anything you asked to keep. Smart Mode can drop a sentence by mistake. Right-click <strong>Copy transcription</strong> for the original.</p>
+          <p>Tap Fn once to finish. Zeg inserts the result automatically. Check names, numbers and anything you asked to keep. Smart Mode can drop a sentence by mistake. Right-click <strong>Copy</strong> for the original.</p>
         </div>
         <div>
           <h3>What runs on your Mac?</h3>
@@ -232,7 +261,7 @@
               <div class="gridlines" aria-hidden="true">
                 <span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span>
               </div>
-              <svg aria-hidden="true" viewBox="0 0 300 100" preserveAspectRatio="none">
+              <svg aria-hidden="true" viewBox="0 0 400 100" preserveAspectRatio="none">
                 <defs>
                   <linearGradient id="wash" x1="0" y1="0" x2="0" y2="1">
                     <stop stop-color="#ff7533" stop-opacity=".22"/>
@@ -241,23 +270,25 @@
                 </defs>
                 <path id="area" fill="url(#wash)"/>
                 <path id="supervised" fill="none" stroke="#eb5014" stroke-width="4" vector-effect="non-scaling-stroke"/>
+                <path id="revision" fill="none" stroke="#196859" stroke-width="4" vector-effect="non-scaling-stroke"/>
                 <path id="trial" fill="none" stroke="#373730" stroke-width="2.5" stroke-dasharray="6 6" vector-effect="non-scaling-stroke"/>
               </svg>
               <ol class="scores" aria-label="Reference matches by editor"></ol>
             </div>
-            <figcaption class="plot-legend"><span>Supervised training</span><span>Reinforcement trial</span></figcaption>
+            <figcaption class="plot-legend"><span>Supervised training</span><span>Reinforcement trial</span><span>Output checks</span></figcaption>
           </figure>
           <div class="score-story">
             <p class="label" id="climb-title"><span class="dot"></span>Smart Mode · The climb</p>
             <div aria-live="polite" aria-atomic="true">
-              <h3><em id="score-gain">1,650</em> more edits right.</h3>
-              <p id="score-summary">We gave each editor the same 4,896 mixed edits. Zeg 0.1.3 matched 3,555 after checks, up from 1,905 in 0.1.2.</p>
+              <h3><em id="score-gain">1,694</em> <span id="score-caption">more edits right.</span></h3>
+              <p id="score-summary">We gave each editor the same 4,896 mixed edits. Zeg 0.1.4 matched 3,599 after checks, up from 1,905 in 0.1.2.</p>
               <p id="score-insight">Still a menace at multiple choice. In 816 tests with three options, Zeg silently kept a discarded choice 115 times, up from 31.</p>
             </div>
-            <p class="score-links"><a id="score-source" href="https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/blob/main/metrics/panels.csv">Score data ↗</a>
+            <p class="score-links"><a id="score-source" href="https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/blob/main/metrics/panels.csv">Training scores ↗</a>
+              <a href="https://github.com/stephansturges/Zeg/blob/v0.1.4/Research/SmartMode/README.md#what-changed-in-014">0.1.4 replay ↗</a>
               <a href="https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/blob/main/metrics/choices-by-position.csv">Where it slipped ↗</a></p>
           </div>
-          <p class="method">Zeg 0.1.3 came from three rounds of supervised training (C, D and E). The dashed branch shows a reinforcement learning trial from D. These synthetic tests helped guide development. We score each draft against the expected words and layout. After checks, a withheld edit counts as a miss.</p>
+          <p class="method">Zeg 0.1.3 came from three rounds of supervised training (C, D and E). The dashed line is a reinforcement learning trial from D. The green line replays the same 0.1.3 drafts with 0.1.4’s output checks. A match needs the expected words and layout. Withheld edits count as misses after checks. These synthetic cases guided development. Microphone accuracy is a separate question.</p>
         </section>
         <div class="open-work">
           <h3>Take it apart.</h3>
@@ -299,7 +330,7 @@
           </tbody>
         </table>
         <p class="method">Medians from eight replays per speech model of the same 8.9-second English clip on a 16 GB M1 MacBook Air. Models were ready and live words were on. The timers exclude loading, opening the mic, drawing and pasting.</p>
-        <p class="timing cleanup-time"><strong>And Smart Mode?</strong> Longer rewrites take longer. These measurements cover Quick cleanup on the previous build. Zeg 0.1.3 keeps that code and both speech models unchanged. <a href="https://github.com/stephansturges/Zeg/blob/v0.1.3/Documentation/PERFORMANCE.md#build-24">See all 24 runs&nbsp;↗</a></p>
+        <p class="timing cleanup-time"><strong>And Smart Mode?</strong> Longer rewrites take longer. These measurements come from build 24 with Quick cleanup. Build 26 uses the same speech models and Quick cleanup. Smart Mode processes the full note each time you stop. <a href="https://github.com/stephansturges/Zeg/blob/v0.1.4/Documentation/PERFORMANCE.md#build-24">See all 24 runs&nbsp;↗</a></p>
       </div>
     </section>
 
@@ -308,20 +339,20 @@
         <div class="get">
           <img src="assets/zeg.svg" alt="" width="90" height="90" loading="lazy">
           <h2>Give your<br>fingers a <em>break.</em></h2>
-          <p>Apple silicon · macOS 14 or later<br>v0.1.3 · Build 25 · 1.29 GB with all models included</p>
-          <a class="button" href="https://github.com/stephansturges/Zeg/releases/download/v0.1.3/Zeg-0.1.3-arm64.dmg"><svg class="icon" aria-hidden="true"><use href="#down"/></svg>Download the DMG</a>
-          <a class="under" href="https://github.com/stephansturges/Zeg/releases/tag/v0.1.3">Release notes &amp; source <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+          <p>Apple silicon · macOS 14 or later<br>v0.1.4 · Build 26 · 1.29 GB with all models included</p>
+          <a class="button" href="https://github.com/stephansturges/Zeg/releases/download/v0.1.4/Zeg-0.1.4-arm64.dmg"><svg class="icon" aria-hidden="true"><use href="#down"/></svg>Download the DMG</a>
+          <a class="under" href="https://github.com/stephansturges/Zeg/releases/tag/v0.1.4">Release notes &amp; source <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
         </div>
         <div class="install-steps">
           <h3>Installing Zeg</h3>
           <p>Both Zeg and the disk image are signed by Stephan Sturges and notarized by Apple.</p>
           <ol>
-            <li><strong>Verify the download.</strong> In Terminal, run the command below and compare the SHA-256 with the checksum on the <a href="https://github.com/stephansturges/Zeg/releases/tag/v0.1.3">GitHub release</a>. Stop if the checksums differ or macOS reports a signature problem.
+            <li><strong>Verify the download.</strong> In Terminal, run the command below and compare the SHA-256 with the checksum on the <a href="https://github.com/stephansturges/Zeg/releases/tag/v0.1.4">GitHub release</a>. Stop if the checksums differ or macOS reports a signature problem.
               <details><summary>Show command and checksum</summary>
                 <p>Assuming the file is in Downloads, run</p>
-                <code>shasum -a 256 ~/Downloads/Zeg-0.1.3-arm64.dmg</code>
+                <code>shasum -a 256 ~/Downloads/Zeg-0.1.4-arm64.dmg</code>
                 <p>Expected SHA-256</p>
-                <code>7f2b888333b07e19a24309cbb551a7e2ff6814cc7e4de3342ab105ced26cad94</code>
+                <code>a7b921d90385e95a120f358434f3362474a28d0b3756dd5b7f620cf99b4df752</code>
               </details></li>
             <li><strong>Open the DMG.</strong> Drag Zeg to Applications, eject the disk image, then open Zeg from Applications. If you’re updating, quit your old copy first.</li>
             <li><strong>Finish setup.</strong> Allow Microphone for recording and Accessibility for inserting text. Updating? Remove the old Zeg entry with <b>−</b> first, then use <b>+</b> to add Zeg from Applications and enable it. Try your shortcut in the setup field.</li>
@@ -347,9 +378,13 @@
         <details><summary>Where do my words go?</summary>
           <p>Audio and transcripts stay in memory while needed. Zeg has no cloud mode, telemetry, runtime downloads or saved history. Your destination app can store or share inserted text. Copy uses the system clipboard. Smart Mode uses one clipboard paste for multiline text in supported browsers and terminals, even when ordinary fallback is off. <a href="https://github.com/stephansturges/Zeg/blob/main/Documentation/PRIVACY.md">Read the privacy notes</a>.</p>
         </details>
+        <details><summary>Can I add something after I stop?</summary>
+          <p>Yes. Click <a href="#continue">Continue dictation</a> while the result is visible. The mic reopens in the same mode. Stop again when you’re done. You can repeat this. Tapping Fn on a finished result starts a fresh note.</p>
+          <p>Zeg appends new words if it can verify the same field and cursor and the earlier wording is unchanged. If you see <strong>Copy full note</strong>, check the field and replace the old passage yourself. A new recording or closing the result ends the note.</p>
+        </details>
         <details><summary>What if I click away?</summary>
           <p>When the result is ready, you have five seconds to copy it, then the bubble fades over three seconds. Hover to bring it back and keep it open. Moving away starts a fresh fade. Choose 1–10 seconds in the Z menu under Preview cooldown, or in Settings → Dictation. Once the bubble closes, Zeg forgets the result.</p>
-          <p>Check the destination before pasting to avoid duplicates. Right-click <strong>Copy transcription</strong> after Smart Mode to copy the original words.</p>
+          <p>Check the destination before pasting to avoid duplicates. Right-click <strong>Copy</strong> after Smart Mode to copy the original words.</p>
         </details>
         <details><summary>Can I dictate into a terminal?</summary>
           <p>Yes. Ordinary dictation joins paragraphs of prose into one line. <strong>Smart Mode pastes multiline text automatically when you stop. A shell may run those lines.</strong> Use a text editor first if you need to inspect them. <a href="https://github.com/stephansturges/Zeg/blob/main/Documentation/USING.md#dictating-in-a-terminal">Read about terminal insertion</a>.</p>
@@ -378,7 +413,7 @@
   <dialog aria-labelledby="demo-title">
     <div><h2 id="demo-title">Smart Mode in action</h2><button class="close" type="button" aria-label="Close demo"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button></div>
     <video src="assets/dictation.mp4?v=ade3658d53" poster="assets/dictation.webp?v=651ef5425b" controls playsinline muted preload="none" aria-describedby="demo-text"></video>
-    <p id="demo-text">Tap the sparkles mid-sentence. Zeg turns “Make a list. One, pack the tent. Two, charge the torch. Three, find the map.” into three lines.</p>
+    <p id="demo-text">Tap the sparkles mid-sentence. Zeg turns “Make a list. One, pack the tent. Two, charge the torch. Three, find the map.” into three lines. This earlier recording predates the Continue button.</p>
     <ol class="inserted">
       <li>Pack the tent.</li>
       <li>Charge the torch.</li>
