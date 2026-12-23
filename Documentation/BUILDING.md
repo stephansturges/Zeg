@@ -68,6 +68,15 @@ isolated Python 3.12 environment through `uv` and Apple's local Core ML
 compiler. Only the verified runtime assets go in the app. A complete
 verified export is reused on the next build. The app runs offline.
 
+**Updating a checkout from 0.1.3 or 0.1.4?** The speech models and
+S1-mini can be reused. Version 0.1.5 changes the 20 MB Smart Mode adapter.
+The fetcher leaves an existing adapter in place if its checksum differs.
+Move the old `.build/models/SmartMode` directory to a new backup location
+outside the bundle, then run `./scripts/fetch-models.sh` again. It checks
+the other three models and fetches the new adapter. Keep the hashes in
+`Models/SmartMode.json` intact. Changing files inside a signed copy of
+Zeg invalidates the signature.
+
 Set `ZEG_CHECKPOINT_DIR` to a directory containing both original
 `.nemo` files to reuse existing downloads. [Model lock](../Models/README.md)
 lists the compiler environment and expected sizes. The script rejects a

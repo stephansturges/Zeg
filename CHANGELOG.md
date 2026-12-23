@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.5 · 23 December 2026
+
+[Download build 27 for Apple silicon](https://github.com/stephansturges/Zeg/releases/tag/v0.1.5).
+
+- Make the preview larger or smaller with **Preview size** in the Z menu. The sample follows the slider from 80% to 200%. The default stays at 100%.
+- Drag the bubble’s background to the right to dismiss it. While recording, that discards the recording just like **×**. A short drag springs back.
+- Smart Mode has a [new local editor](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA/tree/afa543fead6e529274755835ca2717cf19090e45) trained to follow spoken choices and corrections. On 1,584 unseen messages, Smart Mode matched the intended edit 637 times, up from 472 in 0.1.4. On 720 shuffled choices it went from 292 to 403. The harder cases deserve a look. On the 264 requests to pick one alternative in the unseen messages, wrong choices without a warning rose from 15 to 22. Neither editor fully matched any of the 89 complex messages over 400 words in that set. [Compare every edit](Research/SmartMode/README.md#what-changed-in-015).
+- Both speech models, Quick cleanup and Fn are unchanged. Check important edits, especially names, quantities and alternatives. Right-click **Copy** for the original while the result is visible.
+
 ## 0.1.4 · 22 December 2026
 
 [Download build 26 for Apple silicon](https://github.com/stephansturges/Zeg/releases/tag/v0.1.4).

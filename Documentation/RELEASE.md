@@ -124,11 +124,13 @@ The [product page](https://stephansturges.github.io/Zeg/) is a static
 copy of [Site](../Site). Run `python3 -m http.server --bind 127.0.0.1 --directory Site`
 from the repository root to preview it. Tapping the orange Fn key cycles through
 16 scripted messages in nine languages. The Quick and Smart comparison uses captured outputs from the
-release editor on synthetic transcripts. The video shows the earlier three-line overlay. The Continue guide shows the build 26 result panel. The menu and setup screens use sample settings. The fonts are served locally with their
+release editor on synthetic transcripts. The video shows the earlier three-line overlay. The Continue guide shows the build 26 result panel. The two-part example replays a build 27 edit of synthetic speech. The menu and setup screens use sample settings. The fonts are served locally with their
 [Inter Tight](../Site/assets/fonts/Inter-Tight-OFL.txt) and
 [IBM Plex Mono](../Site/assets/fonts/IBM-Plex-Mono-OFL.txt) licenses.
 
-The [scored examples](../Site/assets/edits.json) come from [Smart Mode Eval](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/blob/0fc3fb12b9efc301b6168337d28048c7710e9db7/metrics/examples.json). They have a separate source from the Mac demo. Match each illustration and caption to the case ID. Check both recorded outputs, including any warning. The long example offers a shorter excerpt and the full text. Preserve the [dataset credit](SMART_MODE.md#check-the-receipts). Refresh the content hashes on asset URLs in `index.html` when changing the files.
+The [scored examples](../Site/assets/edits.json) come from [Smart Mode Eval](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/blob/0fc3fb12b9efc301b6168337d28048c7710e9db7/metrics/examples.json). The [build 27 replays](../Site/assets/replays.json) use the same case IDs and come from [the new evaluation](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/blob/7a38d2543ff04aa82a25240c1415338857600b60/metrics/replays.json).
+Match each illustration and caption to its case. Compare 0.1.2 with both
+0.1.3 and 0.1.5, including warnings and misses. The long example offers a shorter excerpt and the full text. Preserve the [dataset credit](SMART_MODE.md#check-the-receipts). Refresh the content hashes on asset URLs in `index.html` when changing the files.
 
 The [progress graph](../Site/edits.js) loads [the scorecard](../Site/assets/scores.json).
 The first four checkpoints use the archived predictions. The fifth uses the

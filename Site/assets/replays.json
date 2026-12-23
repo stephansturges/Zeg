@@ -1,0 +1,426 @@
+{
+  "0.1.4": {
+    "1220": {
+      "id": "fresh / challenge.de.repair.011.0",
+      "match": true,
+      "notice": "",
+      "output": "Die Backstube hat sich gemeldet. Leg das Sauerteigbrot für Cem zurück. Der Ofen ist noch warm."
+    },
+    "130": {
+      "id": "fresh / challenge.en.layout.006.0",
+      "match": true,
+      "notice": "",
+      "output": "I've heard back from the ice rink. The price includes skate hire.\nOur slot is on Thursday. Bring an extra pair of socks."
+    },
+    "1686": {
+      "id": "fresh / challenge.nl.repair.004.0",
+      "match": true,
+      "notice": "",
+      "output": "De koordirigent heeft gebeld. We zingen op woensdag. De piano is gisteren gestemd."
+    },
+    "1956": {
+      "id": "fresh / challenge.bg.repair.003.0",
+      "match": true,
+      "notice": "",
+      "output": "Воденицата отново работи. Запази брашното за Стоян. Чувалите са до стълбите."
+    },
+    "2": {
+      "id": "fresh / challenge.en.choice.002.0",
+      "match": true,
+      "notice": "",
+      "output": "I just spoke to the people doing the bat survey. The walk starts at the boathouse. Please take a torch with a red filter."
+    },
+    "2044": {
+      "id": "fresh / challenge.hr.repair.007.0",
+      "match": true,
+      "notice": "",
+      "output": "Stigao je raspored jedrenja. Isplovljavamo u subotu. Možeš li ponijeti rezervno uže?"
+    },
+    "2112": {
+      "id": "fresh / challenge.cs.repair.001.0",
+      "match": true,
+      "notice": "",
+      "output": "Mlynář se konečně ozval. Mouku si vyzvedne Radim. Pytle stojí pod schody."
+    },
+    "2192": {
+      "id": "fresh / challenge.da.repair.001.0",
+      "match": true,
+      "notice": "",
+      "output": "Geléen er endelig stivnet. Gem det lille glas til Bjørn. Lågene ligger i vasken."
+    },
+    "2284": {
+      "id": "fresh / challenge.et.repair.007.0",
+      "match": true,
+      "notice": "",
+      "output": "Sain koorijuhilt vastuse. Proov on laupäeval. Kas sa tooksid noodid kaasa?"
+    },
+    "2321": {
+      "id": "fresh / challenge.fi.choice.001.1",
+      "match": true,
+      "notice": "",
+      "output": "Leijapäivän paikka on varmistunut. Tavataan laiturilla. Otatko mukaan ylimääräisen kelan?"
+    },
+    "2432": {
+      "id": "fresh / challenge.el.repair.001.0",
+      "match": true,
+      "notice": "",
+      "output": "Μίλησα με τον υπεύθυνο του πατητηριού. Θα πάμε τα σταφύλια την Πέμπτη. Τα τελάρα είναι καθαρά."
+    },
+    "2520": {
+      "id": "fresh / challenge.hu.repair.005.0",
+      "match": true,
+      "notice": "",
+      "output": "Visszahívtak a pékségből. A kenyeret Kata viszi el. A kosarak már az ajtóban vannak."
+    },
+    "2604": {
+      "id": "fresh / challenge.it.repair.007.0",
+      "match": true,
+      "notice": "",
+      "output": "Il tornio è di nuovo in funzione. Tieni il vaso per Ilaria. Puoi rifinire un po' la base?"
+    },
+    "2686": {
+      "id": "fresh / challenge.lv.repair.008.0",
+      "match": true,
+      "notice": "",
+      "output": "Saņēmu ziņu no diriģenta. Mēģinājums būs sestdien. Paņem līdzi notis."
+    },
+    "2766": {
+      "id": "fresh / challenge.lt.repair.008.0",
+      "match": true,
+      "notice": "",
+      "output": "Gavau čiuožyklos tvarkaraštį. Čiuošime šeštadienį. Pasiimk atsargines pirštines."
+    },
+    "2846": {
+      "id": "fresh / challenge.mt.repair.008.0",
+      "match": true,
+      "notice": "",
+      "output": "Għadhom kemm ċemplu mill-forn. Erfa' l-ħobża għal Rita. Tista' ġġib il-boroż tad-drapp?"
+    },
+    "2882": {
+      "id": "fresh / challenge.pl.choice.002.0",
+      "match": true,
+      "notice": "",
+      "output": "Chodzi o nową ścieżkę sensoryczną. Wejście jest przy studni. Weź ze sobą ręcznik."
+    },
+    "2962": {
+      "id": "fresh / challenge.pt.choice.002.0",
+      "match": true,
+      "notice": "",
+      "output": "Fui buscar as amostras de azulejo. Ganhou o esmalte verde. Podes embrulhar cada peça em papel?"
+    },
+    "3": {
+      "id": "fresh / challenge.en.choice.002.1",
+      "match": true,
+      "notice": "",
+      "output": "I just spoke to the people doing the bat survey. The walk starts at the bandstand. Please take a torch with a red filter."
+    },
+    "3080": {
+      "id": "fresh / challenge.ro.repair.005.0",
+      "match": true,
+      "notice": "",
+      "output": "Roata olarului merge din nou. Păstrează vaza pentru Oana. Pe fund se vede urma unui deget."
+    },
+    "3129": {
+      "id": "fresh / challenge.ru.choice.005.1",
+      "match": true,
+      "notice": "",
+      "output": "Костюмы после шествия уже почистили. Оставь плащ для Надежды. Возьми с собой чехол."
+    },
+    "3232": {
+      "id": "fresh / challenge.sk.repair.001.0",
+      "match": true,
+      "notice": "",
+      "output": "Ozvali sa mi z mlyna. Múku si vyzdvihne Dušan. Vrecia sú pod schodmi."
+    },
+    "3316": {
+      "id": "fresh / challenge.sl.repair.003.0",
+      "match": true,
+      "notice": "",
+      "output": "Zborovodja mi je odgovoril. Vaja bo v soboto. Klavir je uglašen."
+    },
+    "3368": {
+      "id": "fresh / challenge.es.choice.005.0",
+      "match": true,
+      "notice": "",
+      "output": "Han terminado de limpiar el tapiz. Dale la llave a Inés. Acuérdate de bajar las persianas."
+    },
+    "3480": {
+      "id": "fresh / challenge.sv.repair.005.0",
+      "match": true,
+      "notice": "",
+      "output": "Jag har fått schemat för ishallen. Vi åker skridskor på tisdag. Hyran för skridskorna ingår i priset."
+    },
+    "3552": {
+      "id": "fresh / challenge.uk.repair.001.0",
+      "match": true,
+      "notice": "",
+      "output": "Мені зателефонували з пекарні. Хліб забере Максим. Кошики вже біля дверей."
+    },
+    "3774": {
+      "id": "fresh / challenge.fr.sounds.028.0",
+      "match": true,
+      "notice": "",
+      "output": "Le dernier vers du poème ne rime pas avec le reste de la strophe."
+    },
+    "6013": {
+      "id": "control / control.en.assign.03.1",
+      "match": true,
+      "notice": "",
+      "output": "Hello Joy,\n\nPlease book Kit into pottery and Grace into weaving. The classes start in June."
+    },
+    "6014": {
+      "id": "control / control.en.assign.04.0",
+      "match": true,
+      "notice": "",
+      "output": "I've got ginger tea for Mira and jasmine tea for Leon. We have enough milk."
+    },
+    "6062": {
+      "id": "control / control.en.scope.08.0",
+      "match": true,
+      "notice": "",
+      "output": "We're still planning the menu. The bread comes from the bakery. I'll send a draft this evening."
+    },
+    "64": {
+      "id": "fresh / challenge.en.choice.033.0",
+      "match": false,
+      "notice": "",
+      "output": "I got the sample tiles back from the kiln. The ivory glaze won. I've settled on the last one. Could you wrap each one in paper?"
+    },
+    "6765": {
+      "id": "length / length.en.pump.1",
+      "match": true,
+      "notice": "",
+      "output": "I talked to the caretaker about the noise from the pump at the bottom of the stairs. He came round with me just after the swimming lessons finished this afternoon and we stood there for a good few minutes without hearing anything unusual. Then somebody in the flat at the end of the hall turned on a tap and there was a deep rattling sound that travelled all the way up the wall to the landing. You can actually feel it through the handrail if you put your fingers on the metal bit where it meets the wood. He went upstairs to see how far the noise carried and I stayed by the pump with my phone recording the sound. It happened four more times in the space of about twenty minutes. Each time there was a little click from the cupboard just before the rattling started.\n\nHe had a look at the paperwork from the last time the system was serviced and there's a note in there about a loose bracket behind the panel with the warning sign on it. (Nobody has been able to find a photograph of the original fitting.) The company that put the pump in has agreed to send someone round on Friday to have a proper look. They haven't said whether they'll need to turn the water off to get at the bracket. Could you give the people who live above the laundry a bit of warning in case they want to make other arrangements for the morning? One of them works from home and uses the room directly over the stairs to give music lessons. She was very patient with us today, but I think she'd prefer to know in advance if we're going to be making the same amount of noise again.\n\nFor the meeting on Thursday I'd like to have a rough idea of how often this is happening at night. If you've got a moment before you go to bed, make a note of the time and where you are in the building if you hear it. There's no need to go downstairs to check. The caretaker has put a little recorder in the cupboard and he can match up the times with the sounds on the recording when he comes in on Friday. We should probably wait until we know what the engineer has to say before we start talking about getting a new pump. The present one was only put in when they built the extension to the changing rooms and it ought to have a few more years of useful life in it yet. The invoice has a separate line for the work on the pipes, and I want to be sure we know which part of the job is covered. I'll bring the paperwork and a copy of the message from the company with me on Thursday so we can go through the wording of that agreement together."
+    },
+    "7672": {
+      "id": "synthetic / 06a11dd127c4f98626ff",
+      "match": true,
+      "notice": "",
+      "output": "1. Pea netting\n2. Seed trays\n4. Twine"
+    },
+    "7965": {
+      "id": "synthetic / 39408b5e3e1e26427c1c",
+      "match": true,
+      "notice": "",
+      "output": "Ask about room 78 (the one by the lift) before lunch."
+    },
+    "8555": {
+      "id": "synthetic / ec5d8e60a7a44e1e07e388ec",
+      "match": true,
+      "notice": "",
+      "output": "I've got news about parcel 5471.\n\nThe driver will come after lunch. Our phone number is on the label. Can you let the neighbours know? Thanks for your help."
+    }
+  },
+  "0.1.5": {
+    "1220": {
+      "id": "fresh / challenge.de.repair.011.0",
+      "match": true,
+      "notice": "",
+      "output": "Die Backstube hat sich gemeldet. Leg das Sauerteigbrot für Cem zurück. Der Ofen ist noch warm."
+    },
+    "130": {
+      "id": "fresh / challenge.en.layout.006.0",
+      "match": true,
+      "notice": "",
+      "output": "I've heard back from the ice rink. The price includes skate hire.\nOur slot is on Thursday. Bring an extra pair of socks."
+    },
+    "1686": {
+      "id": "fresh / challenge.nl.repair.004.0",
+      "match": true,
+      "notice": "",
+      "output": "De koordirigent heeft gebeld. We zingen op woensdag. De piano is gisteren gestemd."
+    },
+    "1956": {
+      "id": "fresh / challenge.bg.repair.003.0",
+      "match": true,
+      "notice": "",
+      "output": "Воденицата отново работи. Запази брашното за Стоян. Чувалите са до стълбите."
+    },
+    "2": {
+      "id": "fresh / challenge.en.choice.002.0",
+      "match": false,
+      "notice": "",
+      "output": "I just spoke to the people doing the bat survey. The walk starts at boathouse. Please take a torch with a red filter."
+    },
+    "2044": {
+      "id": "fresh / challenge.hr.repair.007.0",
+      "match": true,
+      "notice": "",
+      "output": "Stigao je raspored jedrenja. Isplovljavamo u subotu. Možeš li ponijeti rezervno uže?"
+    },
+    "2112": {
+      "id": "fresh / challenge.cs.repair.001.0",
+      "match": true,
+      "notice": "",
+      "output": "Mlynář se konečně ozval. Mouku si vyzvedne Radim. Pytle stojí pod schody."
+    },
+    "2192": {
+      "id": "fresh / challenge.da.repair.001.0",
+      "match": true,
+      "notice": "",
+      "output": "Geléen er endelig stivnet. Gem det lille glas til Bjørn. Lågene ligger i vasken."
+    },
+    "2284": {
+      "id": "fresh / challenge.et.repair.007.0",
+      "match": true,
+      "notice": "",
+      "output": "Sain koorijuhilt vastuse. Proov on laupäeval. Kas sa tooksid noodid kaasa?"
+    },
+    "2321": {
+      "id": "fresh / challenge.fi.choice.001.1",
+      "match": true,
+      "notice": "",
+      "output": "Leijapäivän paikka on varmistunut. Tavataan laiturilla. Otatko mukaan ylimääräisen kelan?"
+    },
+    "2432": {
+      "id": "fresh / challenge.el.repair.001.0",
+      "match": true,
+      "notice": "",
+      "output": "Μίλησα με τον υπεύθυνο του πατητηριού. Θα πάμε τα σταφύλια την Πέμπτη. Τα τελάρα είναι καθαρά."
+    },
+    "2520": {
+      "id": "fresh / challenge.hu.repair.005.0",
+      "match": true,
+      "notice": "",
+      "output": "Visszahívtak a pékségből. A kenyeret Kata viszi el. A kosarak már az ajtóban vannak."
+    },
+    "2604": {
+      "id": "fresh / challenge.it.repair.007.0",
+      "match": true,
+      "notice": "",
+      "output": "Il tornio è di nuovo in funzione. Tieni il vaso per Ilaria. Puoi rifinire un po' la base?"
+    },
+    "2686": {
+      "id": "fresh / challenge.lv.repair.008.0",
+      "match": false,
+      "notice": "",
+      "output": "Saņēmu ziņu no diriģenta. Mēģinājums būs sestdien. Piedod, es domāju sestdien. Paņem līdzi notis."
+    },
+    "2766": {
+      "id": "fresh / challenge.lt.repair.008.0",
+      "match": true,
+      "notice": "",
+      "output": "Gavau čiuožyklos tvarkaraštį. Čiuošime šeštadienį. Pasiimk atsargines pirštines."
+    },
+    "2846": {
+      "id": "fresh / challenge.mt.repair.008.0",
+      "match": false,
+      "notice": "",
+      "output": "Għadhom kemm ċemplu mill-forn. Rita' għadhom kemm ċemplu mill-forn. Tista' ġġib il-boroż tad-drapp?"
+    },
+    "2882": {
+      "id": "fresh / challenge.pl.choice.002.0",
+      "match": true,
+      "notice": "",
+      "output": "Chodzi o nową ścieżkę sensoryczną. Wejście jest przy studni. Weź ze sobą ręcznik."
+    },
+    "2962": {
+      "id": "fresh / challenge.pt.choice.002.0",
+      "match": true,
+      "notice": "",
+      "output": "Fui buscar as amostras de azulejo. Ganhou o esmalte verde. Podes embrulhar cada peça em papel?"
+    },
+    "3": {
+      "id": "fresh / challenge.en.choice.002.1",
+      "match": true,
+      "notice": "",
+      "output": "I just spoke to the people doing the bat survey. The walk starts at the bandstand. Please take a torch with a red filter."
+    },
+    "3080": {
+      "id": "fresh / challenge.ro.repair.005.0",
+      "match": true,
+      "notice": "",
+      "output": "Roata olarului merge din nou. Păstrează vaza pentru Oana. Pe fund se vede urma unui deget."
+    },
+    "3129": {
+      "id": "fresh / challenge.ru.choice.005.1",
+      "match": true,
+      "notice": "",
+      "output": "Костюмы после шествия уже почистили. Оставь плащ для Надежды. Возьми с собой чехол."
+    },
+    "3232": {
+      "id": "fresh / challenge.sk.repair.001.0",
+      "match": true,
+      "notice": "",
+      "output": "Ozvali sa mi z mlyna. Múku si vyzdvihne Dušan. Vrecia sú pod schodmi."
+    },
+    "3316": {
+      "id": "fresh / challenge.sl.repair.003.0",
+      "match": true,
+      "notice": "",
+      "output": "Zborovodja mi je odgovoril. Vaja bo v soboto. Klavir je uglašen."
+    },
+    "3368": {
+      "id": "fresh / challenge.es.choice.005.0",
+      "match": true,
+      "notice": "",
+      "output": "Han terminado de limpiar el tapiz. Dale la llave a Inés. Acuérdate de bajar las persianas."
+    },
+    "3480": {
+      "id": "fresh / challenge.sv.repair.005.0",
+      "match": true,
+      "notice": "",
+      "output": "Jag har fått schemat för ishallen. Vi åker skridskor på tisdag. Hyran för skridskorna ingår i priset."
+    },
+    "3552": {
+      "id": "fresh / challenge.uk.repair.001.0",
+      "match": true,
+      "notice": "",
+      "output": "Мені зателефонували з пекарні. Хліб забере Максим. Кошики вже біля дверей."
+    },
+    "3774": {
+      "id": "fresh / challenge.fr.sounds.028.0",
+      "match": false,
+      "notice": "",
+      "output": "Le dernier ver du poème ne rime pas avec le reste de la strophe."
+    },
+    "6013": {
+      "id": "control / control.en.assign.03.1",
+      "match": false,
+      "notice": "",
+      "output": "Hello Joy,\n\nPlease book Kit into pottery and weaving. The classes start in June."
+    },
+    "6014": {
+      "id": "control / control.en.assign.04.0",
+      "match": true,
+      "notice": "",
+      "output": "I've got ginger tea for Mira and jasmine tea for Leon. We have enough milk."
+    },
+    "6062": {
+      "id": "control / control.en.scope.08.0",
+      "match": true,
+      "notice": "",
+      "output": "We're still planning the menu. The bread comes from the bakery. I'll send a draft this evening."
+    },
+    "64": {
+      "id": "fresh / challenge.en.choice.033.0",
+      "match": false,
+      "notice": "",
+      "output": "I got the sample tiles back from the kiln. The ivory, amber, olive glaze won. I've settled on the last one. Could you wrap each one in paper?"
+    },
+    "6765": {
+      "id": "length / length.en.pump.1",
+      "match": false,
+      "notice": "",
+      "output": "I talked to the caretaker about the noise from the pump at the bottom of the stairs. He came round with me just after the swimming lessons finished this afternoon and we stood there for a good few minutes without hearing anything unusual. Then somebody in the flat at the end of the hall turned on a tap and there was a deep rattling sound that travelled all the way up the wall to the landing. You can actually feel it through the handrail if you put your fingers on the metal bit where it meets the wood. He went upstairs to see how far the noise carried and I stayed by the pump with my phone recording the sound. It happened four more times in the space of about twenty minutes. Each time there was a little click from the cupboard just before the rattling started.\n\nHe had a look at the paperwork from the last time the system was serviced and there's a note in there about a loose bracket behind the panel with the warning sign on it. (Nobody has been able to find a photograph of the original fitting. The company that put the pump in has agreed to send someone round on Friday to have a proper look. They haven't said whether they'll need to turn the water off to get at the bracket.) Could you give the people who live above the laundry a bit of warning in case they want to make other arrangements for the morning? One of them works from home and uses the room directly over the stairs to give music lessons. She was very patient with us today, but I think she'd prefer to know in advance if we're going to be making the same amount of noise again.\n\nFor the meeting on Thursday I'd like to have a rough idea of how often this is happening at night. If you've got a moment before you go to bed, make a note of the time and where you are in the building if you hear it. There's no need to go downstairs to check. The caretaker has put a little recorder in the cupboard and he can match up the times with the sounds on the recording when he comes in on Friday. We should probably wait until we know what the engineer has to say before we start talking about getting a new pump. The present one was only put in when they built the extension to the changing rooms and it ought to have a few more years of useful life in it yet. The invoice has a separate line for the work on the pipes, and I want to be sure we know which part of the job is covered. I'll bring the paperwork and a copy of the message from the company with me on Thursday so we can go through the wording of that agreement together."
+    },
+    "7672": {
+      "id": "synthetic / 06a11dd127c4f98626ff",
+      "match": true,
+      "notice": "",
+      "output": "1. pea netting\n2. seed trays\n4. twine"
+    },
+    "7965": {
+      "id": "synthetic / 39408b5e3e1e26427c1c",
+      "match": true,
+      "notice": "",
+      "output": "Ask about room 78 (the one by the lift) before lunch."
+    },
+    "8555": {
+      "id": "synthetic / ec5d8e60a7a44e1e07e388ec",
+      "match": true,
+      "notice": "",
+      "output": "I've got news about parcel 5471.\n\nThe driver will come after lunch. Our phone number is on the label. Can you let the neighbours know? Thanks for your help."
+    }
+  }
+}

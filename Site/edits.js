@@ -14,7 +14,8 @@ const editStories = {
   "control / control.en.assign.03.1": {
     art: "classes", alt: "A terracotta pot for Kit and a loom with orange and teal yarn for Grace",
     title: "Kit gets clay.\nGrace ~weaves.~",
-    copy: "Only the second booking changes. Kit still gets to play with mud."
+    copy: "Only the second booking should change. Count the names in the reply.",
+    replay: "Grace disappears. Kit ends up booked into both classes."
   },
   "fresh / challenge.en.layout.006.0": {
     art: "ice", alt: "A white ice skate with orange laces in front of a Thursday calendar page",
@@ -39,7 +40,8 @@ const editStories = {
   "fresh / challenge.en.choice.002.0": {
     art: "boathouse", alt: "An orange boathouse and a rowing boat under a moon with two bats",
     title: "Meet at the\n~boathouse.~",
-    copy: "Three meeting points, one bat walk. Keep the middle one."
+    copy: "Three meeting points, one bat walk. Keep the middle one.",
+    replay: "The bats are safe. The editor found the boathouse but dropped “the”, so the scorer counts a miss."
   },
   "fresh / challenge.en.choice.002.1": {
     art: "bandstand", alt: "Bats above a lit bandstand with a copper roof and cream railings",
@@ -49,7 +51,8 @@ const editStories = {
   "fresh / challenge.fr.sounds.028.0": {
     art: "verse", alt: "A little orange worm crawling across a French poem beside a fountain pen",
     title: "A worm\nin ~verse.~",
-    copy: "In French, “ver” is a worm. A poem usually calls for “vers”."
+    copy: "In French, “ver” is a worm. A poem usually calls for “vers”.",
+    replay: "The worm is back. Try 0.1.3 to see the one-letter fix."
   },
   "fresh / challenge.de.repair.011.0": {
     art: "sourdough", alt: "A golden scored sourdough loaf on a bread board tagged Cem",
@@ -64,12 +67,14 @@ const editStories = {
   "length / length.en.pump.1": {
     art: "pump", alt: "A rattling water pump with a pressure gauge and a drop of water",
     title: "498 words.\nOne ~aside.~",
-    copy: "One sentence in a story about a noisy pump needs parentheses."
+    copy: "One sentence in a story about a noisy pump needs parentheses.",
+    replay: "Every word is there. The closing parenthesis lands two sentences late, after “bracket” instead of “fitting”."
   },
   "fresh / challenge.en.choice.033.0": {
     art: "glaze", alt: "Glaze tiles in ivory, amber and olive. The olive tile is the intended choice.",
-    title: "Olive won.\n~Ivory?~",
-    copy: "The speaker chose the last glaze. Zeg went with the first. Oops."
+    title: "Olive,\n~please.~",
+    copy: "The speaker chose the last glaze. Zeg 0.1.3 went with the first. Oops.",
+    replay: "This time the editor kept all three glazes and the spoken instruction. Still no winner."
   },
   "fresh / challenge.bg.repair.003.0": {
     art: "flour", alt: "A flour sack with a wheat emblem and a label for Стоян",
@@ -119,7 +124,8 @@ const editStories = {
   "fresh / challenge.lv.repair.008.0": {
     art: "tempo", alt: "An orange wooden metronome with a swinging brass weight",
     title: "Keep the\n~tempo.~",
-    copy: "The conductor has a new date. Bring the score along on Saturday."
+    copy: "The conductor has a new date. Bring the score along on Saturday.",
+    replay: "The rehearsal moves to Saturday, but the speaker’s correction gets an encore."
   },
   "fresh / challenge.lt.repair.008.0": {
     art: "mittens", alt: "Two orange knitted mittens with snowflakes joined by a long string",
@@ -129,7 +135,8 @@ const editStories = {
   "fresh / challenge.mt.repair.008.0": {
     art: "tote", alt: "Loaves peeking out of a cream canvas bag with Rita’s name in orange",
     title: "Rita’s\n~on a roll.~",
-    copy: "Rita gets the loaf. Could you bring the cloth bags?"
+    copy: "Who gets the loaf? It should be Rita. The cloth bags need to come along too.",
+    replay: "The editor repeats the call from the bakery and loses the request to set aside the loaf."
   },
   "fresh / challenge.pl.choice.002.0": {
     art: "well", alt: "A stone well with a tiled red roof and a silver bucket",
@@ -178,15 +185,39 @@ const editStories = {
   },
 }
 
+// Holding an arrow key can outrun WebKit’s history limit. Keep the controls
+// instant and coalesce the URL changes during a burst.
+let lastLinkChange = -Infinity
+let pendingLink
+function rememberComparison(url) {
+  clearTimeout(pendingLink)
+  const from = location.href
+  if (url.href === from) return
+  function write() {
+    if (location.href !== from) return
+    history.replaceState(history.state, "", url)
+    lastLinkChange = performance.now()
+  }
+  const wait = 125 - (performance.now() - lastLinkChange)
+  if (wait > 0) pendingLink = setTimeout(write, wait)
+  else write()
+}
+
 // These 35 scored cases are a local copy of metrics/examples.json from
 // MirilAI/Zeg-Smart-Mode-Eval. See Documentation/SMART_MODE.md for the revision.
 async function installExamples() {
   const section = document.getElementById("edits")
   // Keep the static example if the local sample file is unavailable.
-  const examples = await fetch(section.dataset.examples)
+  const load = url => fetch(url)
     .then(response => response.ok ? response.json() : null)
     .catch(() => null)
+  const [examples, runs] = await Promise.all([load(section.dataset.examples), load(section.dataset.replays)])
   if (!examples?.length) return
+  const versionPicker = section.querySelector(".replay-switch")
+  const latest = runs?.["0.1.5"]
+  const hasReplay = examples.every(item => latest?.[item.row]?.id === item.id)
+  let editor = hasReplay && new URL(location.href).searchParams.get("editor") !== "0.1.3" ? "0.1.5" : "0.1.3"
+  versionPicker.hidden = !hasReplay
   let picture = section.querySelector("#edit-art")
   const artFile = picture.src.split("#")[0]
   const title = section.querySelector("#edit-title")
@@ -265,7 +296,8 @@ async function installExamples() {
       if (!isLong || full) return text
       const start = text.indexOf("Put the following sentence")
       const aside = text.indexOf("Nobody has been able")
-      const end = text.indexOf("The company that put")
+      // Include the end of the aside even when the editor closes it too late.
+      const end = text.indexOf("Could you give the people")
       if (aside < 0 || end < 0) return text
       return "… " + text.slice(start < 0 ? aside - Number(text[aside - 1] === "(") : start, end).trim() + " …"
     }
@@ -276,8 +308,10 @@ async function installExamples() {
     showText(source, input)
     showText(previous, old, old ? removed : [])
     showText(current, edited, added)
-    showText(wanted, item.reference)
+    showText(wanted, passage(item.reference))
+    if (!edited) current.textContent = "Zeg withheld the draft."
     for (const text of [source, previous, current, wanted]) text.lang = item.lang
+    if (!edited) current.lang = "en"
   }
 
   function showStory(id, animate) {
@@ -308,23 +342,44 @@ async function installExamples() {
     }
   }
 
-  function choose(index, remember = true) {
+  function selectedExample(index) {
     const item = examples[(index + examples.length) % examples.length]
+    if (editor === "0.1.3") return item
+    const next = latest[item.row]
+    const note = editStories[item.id]?.replay ?? (next.output === item.result ? item.note :
+      next.match ? "The latest editor matched the expected wording and layout." :
+      next.output ? "The latest editor missed the reference. Compare the wording above." :
+      "The draft failed Zeg’s checks. The original transcript stays available.")
+    return { ...item, result: next.output, resultWarning: next.notice, matched: next.match, note }
+  }
+
+  function choose(index, remember = true, switching = false) {
+    const item = selectedExample(index)
     picker.value = String(item.row)
     showStory(item.id, remember)
-    renderText(item)
+    renderText(item, switching && expand.getAttribute("aria-expanded") === "true")
     const recorded = "https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/viewer/predictions/test?row="
     const older = section.querySelector("#edit-old-link")
     if (item.previous) older.href = recorded + item.previousRow
     else older.removeAttribute("href")
-    section.querySelector("#edit-new-link").href = recorded + item.resultRow
+    const result = section.querySelector("#edit-new-link")
+    result.href = editor === "0.1.3" ? recorded + item.resultRow :
+      "https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/viewer/release/test?row=" + item.row
+    result.textContent = "Zeg " + editor + " ↗"
+    result.setAttribute("aria-label", "Recorded Zeg " + editor + " output")
+    for (const button of versionPicker.querySelectorAll("button")) {
+      button.setAttribute("aria-pressed", String(button.dataset.editor === editor))
+    }
+    const notice = section.querySelector("#replay-warning")
+    notice.hidden = !item.resultWarning
+    notice.textContent = item.resultWarning ? "Zeg warned “" + item.resultWarning + "”" : ""
     const warning = section.querySelector("#prior-warning")
     warning.hidden = !item.previousWarning
     warning.textContent = item.previousWarning ? "Zeg warned “" + item.previousWarning + "”" : ""
     section.querySelector("#edit-lang").textContent = item.language
     section.querySelector("#prior-edit").hidden = !item.previous
     section.querySelector("#wanted-edit").hidden = item.matched
-    section.querySelector("#edit-verdict").textContent = item.matched ? "Matched" : "Miss"
+    section.querySelector("#edit-verdict").textContent = item.matched ? "Matched" : item.result ? "Miss" : "Withheld"
     note.textContent = item.note || "The new edit matched the reference. The earlier edit missed it."
     link.textContent = "Case " + item.row + " ↗"
     link.href = "https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/viewer/cases/test?row=" + item.row
@@ -332,17 +387,25 @@ async function installExamples() {
     if (remember && location.protocol !== "file:") {
       const url = new URL(location.href)
       url.searchParams.set("edit", item.row)
+      if (editor === "0.1.3") url.searchParams.set("editor", editor)
+      else url.searchParams.delete("editor")
       url.hash = "edits"
-      history.replaceState(history.state, "", url)
+      rememberComparison(url)
     }
   }
 
   const findRow = row => examples.findIndex(item => String(item.row) === row)
+  for (const button of versionPicker.querySelectorAll("button")) {
+    button.addEventListener("click", () => {
+      editor = button.dataset.editor
+      choose(picker.selectedIndex, true, true)
+    })
+  }
   picker.addEventListener("change", () => choose(picker.selectedIndex))
   section.querySelector(".earlier").addEventListener("click", () => choose(picker.selectedIndex - 1))
   section.querySelector(".later").addEventListener("click", () => choose(picker.selectedIndex + 1))
   expand.addEventListener("click", () => {
-    renderText(examples[picker.selectedIndex], expand.getAttribute("aria-expanded") !== "true")
+    renderText(selectedExample(picker.selectedIndex), expand.getAttribute("aria-expanded") !== "true")
   })
   for (const jump of section.querySelectorAll("[data-row]")) {
     jump.addEventListener("click", event => {
@@ -358,43 +421,13 @@ async function installExamples() {
   choose(Math.max(0, findRow(new URL(location.href).searchParams.get("edit"))), false)
 }
 
-installExamples()
-
-// Match counts in editor order. See metrics/panels.csv and metrics/choices.csv
-// at the same dataset revision as the gallery. C has no comparable run here.
-function installScores() {
-  const editors = ["0.1.2", "D", "D-R", "0.1.3", "0.1.4"]
-  const panels = {
-    challenge: {
-      name: "Mixed edits", n: 4896, checked: [1905, 3186, 3228, 3555, 3599], raw: [2037, 3396, 3441, 3855, 3855],
-      insight: "Still a menace at multiple choice. In 816 tests with three options, Zeg silently kept a discarded choice 115 times, up from 31."
-    },
-    choices: {
-      name: "Three-way choices", n: 816, checked: [18, 110, 115, 400, 400], raw: [37, 164, 164, 522, 522],
-      insight: "“Keep the last one” is a trap. On 265 such requests, the new editor quietly kept a discarded choice 94 times."
-    },
-    position: {
-      name: "Quantity edits", n: 384, checked: [166, 186, 187, 186, 369], raw: [275, 282, 369, 369, 369],
-      insight: "Same model, same 369 good drafts. The old check rejected 183 of them. The new check let all 369 through and caught the two wrong answers that used to slip by."
-    },
-    long: {
-      name: "Long answers", n: 64, checked: [0, 41, 43, 36, 36], raw: [0, 43, 45, 37, 37],
-      insight: "D-R won this round. It beat the released editor by seven matches after checks. With just 64 cases, each one counts."
-    },
-    ordinary: {
-      name: "Everyday messages", n: 400, checked: [378, 391, 391, 390, 390], raw: [378, 391, 391, 390, 390],
-      insight: "Some of these short messages were already right. Leaving them alone is part of the test. D and D-R both edged out the new release by one."
-    },
-    control: {
-      name: "Targeted edits", n: 800, checked: [222, 242, 258, 371, 371], raw: [222, 242, 258, 371, 371],
-      insight: "One person changes their order. Can the editor keep everyone else’s order straight? These cases change who, what or which part to keep."
-    },
-    first: {
-      name: "Hard cases", n: 324, checked: [38, 58, 54, 68, 68], raw: [41, 66, 64, 76, 76],
-      insight: "On this tougher set, even the best version matched barely one answer in five after checks. Plenty of hill left."
-    }
-  }
+// Paired counts are published with the predictions and the public scorer.
+async function installScores() {
   const section = document.getElementById("climb")
+  const panels = await fetch(section.dataset.scores)
+    .then(response => response.ok ? response.json() : null)
+    .catch(() => null)
+  if (!panels) return
   const picker = section.querySelector("#panel-picker")
   const scores = section.querySelector(".scores")
   const url = new URL(location.href)
@@ -409,37 +442,38 @@ function installScores() {
     const counts = panel[mode]
     const percent = counts.map(count => 100 * count / panel.n)
     const phase = mode === "raw" ? "before" : "after"
-    const quantities = picker.value === "position"
-    const rawQuantities = quantities && mode === "raw"
-    const baseline = quantities ? 3 : 0
-    const gain = rawQuantities ? counts[4] : counts[4] - counts[baseline]
-    section.querySelector("#score-gain").textContent = format(gain)
+    const paired = counts.length === 2
+    const editors = paired ? ["0.1.4", "0.1.5"] : ["0.1.2", "D", "D-R", "0.1.3", "0.1.4", "0.1.5"]
+    const last = counts.length - 1
+    const gain = counts[last] - counts[0]
+    const before = counts[last - 1]
+    const now = counts[last]
+    const points = (100 * Math.abs(now - before) / panel.n).toFixed(1)
+    const trend = before === now ? "the same score as" :
+      points + (points === "1.0" ? " percentage point " : " percentage points ") + (now > before ? "above" : "below")
+    section.querySelector("#score-gain").textContent = format(gain ? Math.abs(gain) : now)
     section.querySelector("#score-caption").textContent =
-      rawQuantities ? "correct drafts." : quantities ? "edits rescued." : "more edits right."
-    section.querySelector("#score-summary").textContent = rawQuantities
-      ? "The model matched 369 of 384 quantity corrections in both 0.1.3 and 0.1.4."
-      : "Across " + format(panel.n) + " " + panel.name.toLowerCase() +
-        ", Zeg 0.1.4 matched " + format(counts[4]) + " " + phase +
-        " checks, up from " + format(counts[baseline]) + " in " + editors[baseline] + "."
-    section.querySelector("#score-insight").textContent =
-      mode === "raw" && picker.value === "position"
-        ? "Switch to After checks to see how many correct drafts Zeg would return. The app used to block good corrections when an earlier number disappeared."
-        : panel.insight
+      gain === 0 ? "each." : (gain > 0 ? "more" : "fewer") + (Math.abs(gain) === 1 ? " match." : " matches.")
+    const comparison = paired ? "" : " The comparison starts at " + format(counts[0]) + " in 0.1.2."
+    section.querySelector("#score-summary").textContent =
+      "Zeg 0.1.5 matched " + format(now) + " of " + format(panel.n) + " references " + phase +
+      " checks, " + trend + " 0.1.4 (" + format(before) + ")." + comparison
+    section.querySelector("#score-insight").textContent = panel.insight[mode]
     section.querySelector("#score-metric").textContent = "Reference matches · " + format(panel.n) + " cases"
     section.querySelector("#score-source").href =
-      "https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/blob/0fc3fb12b9efc301b6168337d28048c7710e9db7/metrics/" +
-      (picker.value === "choices" ? "choices.csv" : "panels.csv")
+      "https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/blob/main/metrics/scorecard.json"
     for (const button of section.querySelectorAll("[data-score]")) {
       button.setAttribute("aria-pressed", String(button.dataset.score === mode))
     }
 
-    // The released editor and the reinforcement experiment both started at D.
-    const point = i => (i * 100) + " " + (100 - percent[i])
-    const path = "M" + point(0) + "L" + point(1) + "L" + point(3)
+    // D-R branched from D. Only the two latest releases ran the new panels.
+    section.querySelector(".plot-legend").hidden = paired
+    const point = i => (400 * i / last) + " " + (100 - percent[i])
+    const path = paired ? "M" + point(0) : "M" + point(0) + "L" + point(1) + "L" + point(3) + "L" + point(4)
     section.querySelector("#supervised").setAttribute("d", path)
-    section.querySelector("#revision").setAttribute("d", "M" + point(3) + "L" + point(4))
-    section.querySelector("#area").setAttribute("d", path + "L" + point(4) + "V100H0Z")
-    section.querySelector("#trial").setAttribute("d", "M" + point(1) + "L" + point(2))
+    section.querySelector("#revision").setAttribute("d", "M" + point(last - 1) + "L" + point(last))
+    section.querySelector("#area").setAttribute("d", path + "L" + point(last) + "V100H0Z")
+    section.querySelector("#trial").setAttribute("d", paired ? "" : "M" + point(1) + "L" + point(2))
     scores.replaceChildren()
     for (const [i, editor] of editors.entries()) {
       const item = document.createElement("li")
@@ -448,7 +482,7 @@ function installScores() {
       item.classList.toggle("branch", i === 2)
       // Near the two paths, place labels outside both lines.
       const other = i === 2 ? (percent[1] + percent[3]) / 2 : percent[i]
-      const rise = percent[4] - percent[3] > 30
+      const rise = !paired && percent[4] - percent[3] > 30
       const below = (percent[i] > 83 && !(rise && i === 4)) ||
         (i === 2 && percent[i] > 17) || (i === 3 && rise)
       const anchor = below ? Math.min(other, percent[i]) : Math.max(other, percent[i])
@@ -468,7 +502,7 @@ function installScores() {
       if (mode === "raw") link.searchParams.set("score", mode)
       else link.searchParams.delete("score")
       link.hash = "climb"
-      history.replaceState(history.state, "", link)
+      rememberComparison(link)
     }
   }
 
@@ -483,4 +517,99 @@ function installScores() {
   section.querySelector(".climb-plot").hidden = false
 }
 
-installScores()
+// Each interaction selects one recorded comparison. No speech or typed data
+// leaves the page. Rotate the same three physical objects with the transcript.
+async function installShop() {
+  const section = document.getElementById("rotation")
+  const cases = await fetch(section.dataset.results)
+    .then(response => response.ok ? response.json() : null)
+    .catch(() => null)
+  if (!cases || cases.length !== 15) return
+  const shop = section.querySelector(".shop")
+  const samples = section.querySelector("#window-text")
+  const picker = [...section.querySelectorAll("[data-intent]")]
+  const link = section.querySelector(".window-source")
+  let turn = 0
+  let intent = "middle"
+
+  function line(label, text, state = "", notice = "") {
+    const heading = document.createElement("p")
+    heading.className = "label"
+    heading.textContent = label
+    const content = document.createElement("p")
+    content.textContent = text
+    if (state) {
+      const badge = document.createElement("span")
+      badge.textContent = state
+      badge.classList.toggle("matched", state === "Matched")
+      heading.append(badge)
+    }
+    if (notice) {
+      const note = document.createElement("small")
+      note.textContent = "Zeg warned “" + notice + "”"
+      content.append(note)
+    }
+    samples.append(heading, content)
+    return content
+  }
+
+  function render() {
+    const row = cases.find(sample => sample.intent === intent && sample.turn === turn)
+    for (const button of picker) button.setAttribute("aria-pressed", String(button.dataset.intent === intent))
+    samples.replaceChildren()
+    const transcript = line("Transcript", row.source)
+    const [before, after] = row.source.split(row.cue)
+    const cue = document.createElement("mark")
+    cue.textContent = row.cue
+    transcript.replaceChildren(before, cue, after)
+    for (const [label, result] of [["Zeg 0.1.4", row.previous], ["Zeg 0.1.5", row.current]]) {
+      line(label, result.output || "Zeg kept the original transcript.",
+        !result.output ? "Withheld" : result.match ? "Matched" : "Miss", result.notice)
+    }
+    if (!row.current.match) line("Expected", row.target)
+    link.href = "https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/viewer/rotations/test?row=" + row.row
+    link.textContent = "Shuffle test · Case " + row.row + " ↗"
+  }
+
+  section.querySelector(".shuffle").addEventListener("click", () => {
+    const previous = new Map([...shop.children].map(svg => [svg, svg.getBoundingClientRect().left]))
+    shop.append(shop.firstElementChild)
+    turn = (turn + 1) % 3
+    render()
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    for (const svg of shop.children) {
+      const dx = previous.get(svg) - svg.getBoundingClientRect().left
+      svg.animate([
+        { transform: "translateX(" + dx + "px)" },
+        { transform: "translate(" + dx / 2 + "px, " + (dx < 0 ? "-18%" : "6%") + ")" },
+        { transform: "translate(0)" }
+      ], { duration: 360, easing: "ease-in-out" })
+    }
+  })
+  for (const button of picker) {
+    button.addEventListener("click", () => {
+      intent = button.dataset.intent
+      render()
+    })
+  }
+  render()
+  section.querySelector(".shuffle").hidden = false
+  section.querySelector(".window-intents").hidden = false
+}
+
+// Loading the chart or a long example can move a linked section after the
+// browser has already scrolled to it. Never move a reader who took over.
+const comparisons = Promise.allSettled([installExamples(), installScores(), installShop(), document.fonts.ready])
+const entrySection = document.getElementById(location.hash.slice(1))
+if (entrySection && ["rotation", "climb", "extra-training", "speed", "install", "faq"].includes(entrySection.id)
+    && performance.getEntriesByType("navigation")[0]?.type === "navigate") {
+  const pending = new AbortController()
+  for (const event of ["pointerdown", "keydown", "wheel", "touchstart", "hashchange"]) {
+    window.addEventListener(event, () => pending.abort(), { passive: true, signal: pending.signal })
+  }
+  comparisons.then(() => {
+    if (pending.signal.aborted) return
+    pending.abort()
+    entrySection.scrollIntoView({ behavior: "instant" })
+  })
+}

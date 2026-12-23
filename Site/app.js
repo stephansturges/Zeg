@@ -117,7 +117,7 @@ buttonGroup(".screens-control", button => {
   }
 })
 
-// Sample transcripts and the corresponding on-device outputs from Zeg 0.1.3.
+// Sample transcripts and the corresponding on-device outputs from Zeg 0.1.5.
 const raw = document.querySelector("#raw")
 const quick = document.querySelector("#quick")
 const edited = document.querySelector("#edited")
@@ -136,7 +136,7 @@ const examples = {
   french: [
     "Bonjour Léa, on se retrouve jeudi, pardon, vendredi à la gare.",
     "Bonjour Léa, on se retrouve jeudi, pardon, vendredi à la gare.",
-    "Bonjour Léa,\n\nOn se retrouve vendredi à la gare."
+    "Bonjour Léa, on se retrouve vendredi à la gare."
   ],
   filler: [
     "Uhm, I think we should, er, ah, you know, switch back to Friday.",
@@ -147,6 +147,7 @@ const examples = {
 buttonGroup(".examples-control", button => {
   const name = button.dataset.example
   const lines = examples[name]
+  document.querySelector("#sample-warning").hidden = name !== "list"
   for (const [i, field] of [raw, quick, edited].entries()) {
     field.lang = name === "french" ? "fr" : "en"
     field.textContent = lines[i]
@@ -210,3 +211,71 @@ function installContinuation() {
 }
 
 installContinuation()
+
+function installPreview() {
+  const section = document.querySelector("#preview")
+  if (!section) return
+  const size = section.querySelector("#sample-size")
+  const bubble = section.querySelector("#sample-bubble")
+  const reset = section.querySelector(".size-reset")
+  const dismiss = section.querySelector(".size-dismiss")
+  const status = section.querySelector("#size-status")
+  let start
+
+  function show(visible) {
+    bubble.classList.toggle("tossed", !visible)
+    bubble.setAttribute("aria-hidden", String(!visible))
+    dismiss.firstChild.nodeValue = visible ? "Drag right to dismiss " : "Bring it back "
+    dismiss.lastChild.textContent = visible ? "→" : "↶"
+    dismiss.setAttribute("aria-label", visible ? "Dismiss the sample preview" : "Bring back the sample preview")
+    status.textContent = visible ? "Sample visible." : "Sample dismissed."
+  }
+
+  function resize() {
+    const percent = size.valueAsNumber
+    bubble.style.setProperty("--sample-width", percent * .47 + "%")
+    bubble.style.setProperty("--sample-points", percent * 3.67 + "px")
+    reset.textContent = percent + "%"
+    size.setAttribute("aria-valuetext", reset.textContent)
+    if (bubble.classList.contains("tossed")) show(true)
+  }
+
+  size.addEventListener("input", resize)
+  reset.addEventListener("click", () => {
+    size.value = "100"
+    resize()
+  })
+  dismiss.addEventListener("click", () => show(bubble.classList.contains("tossed")))
+  bubble.addEventListener("pointerdown", event => {
+    if (!event.isPrimary || event.button !== 0 || start) return
+    const rect = bubble.getBoundingClientRect()
+    start = { id: event.pointerId, x: event.clientX, y: event.clientY,
+      close: event.clientX > rect.right - rect.width * .08 && event.clientY < rect.top + rect.height * .25 }
+    bubble.setPointerCapture(start.id)
+    bubble.classList.add("dragging")
+  })
+  bubble.addEventListener("pointermove", event => {
+    if (event.pointerId !== start?.id) return
+    const x = event.clientX - start.x
+    const horizontal = x > 1.4 * Math.abs(event.clientY - start.y)
+    bubble.style.setProperty("--drag-pixels", (horizontal ? x : 0) + "px")
+  })
+  function release(event) {
+    if (event.pointerId !== start?.id) return
+    const x = event.clientX - start.x
+    const y = Math.abs(event.clientY - start.y)
+    const threshold = Math.max(40, Math.min(110, bubble.offsetWidth * .22))
+    const swipe = x >= threshold && x > 1.4 * y
+    if (event.type === "pointerup" && (swipe || (start.close && Math.hypot(x, y) < 6))) show(false)
+    start = null
+    bubble.classList.remove("dragging")
+    bubble.style.removeProperty("--drag-pixels")
+  }
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) bubble.addEventListener(type, release)
+  section.querySelector(".size-tools").hidden = false
+  dismiss.hidden = false
+  show(true)
+  resize()
+}
+
+installPreview()

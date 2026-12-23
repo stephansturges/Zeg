@@ -1,0 +1,272 @@
+[
+  {
+    "cue": "Sorry, cut that list down to the first one.",
+    "current": {
+      "match": true,
+      "notice": "",
+      "output": "Could you put the brass telescope in the window display? Please leave space for the price tags."
+    },
+    "intent": "first",
+    "previous": {
+      "match": true,
+      "notice": "",
+      "output": "Could you put the brass telescope in the window display? Please leave space for the price tags."
+    },
+    "row": 15,
+    "source": "Could you put the brass telescope, the paper moon or the red rocket in the window display? Sorry, cut that list down to the first one. Please leave space for the price tags.",
+    "target": "Could you put the brass telescope in the window display? Please leave space for the price tags.",
+    "turn": 0
+  },
+  {
+    "cue": "Hang on, just the one between the other two.",
+    "current": {
+      "match": true,
+      "notice": "",
+      "output": "Could you put the paper moon in the window display? Please leave space for the price tags."
+    },
+    "intent": "middle",
+    "previous": {
+      "match": false,
+      "notice": "",
+      "output": "Could you put the brass telescope in the window display? Please leave space for the price tags."
+    },
+    "row": 16,
+    "source": "Could you put the brass telescope, the paper moon or the red rocket in the window display? Hang on, just the one between the other two. Please leave space for the price tags.",
+    "target": "Could you put the paper moon in the window display? Please leave space for the price tags.",
+    "turn": 0
+  },
+  {
+    "cue": "Oh, scrap the first couple and stick to the last item.",
+    "current": {
+      "match": true,
+      "notice": "A large section was removed.",
+      "output": "Could you put the red rocket in the window display? Please leave space for the price tags."
+    },
+    "intent": "last",
+    "previous": {
+      "match": true,
+      "notice": "A large section was removed.",
+      "output": "Could you put the red rocket in the window display? Please leave space for the price tags."
+    },
+    "row": 17,
+    "source": "Could you put the brass telescope, the paper moon or the red rocket in the window display? Oh, scrap the first couple and stick to the last item. Please leave space for the price tags.",
+    "target": "Could you put the red rocket in the window display? Please leave space for the price tags.",
+    "turn": 0
+  },
+  {
+    "cue": "Don't narrow it down, leave the three alternatives in.",
+    "current": {
+      "match": true,
+      "notice": "A condition or negative changed.",
+      "output": "Could you put the brass telescope, the paper moon or the red rocket in the window display? Please leave space for the price tags."
+    },
+    "intent": "keep",
+    "previous": {
+      "match": true,
+      "notice": "A condition or negative changed.",
+      "output": "Could you put the brass telescope, the paper moon or the red rocket in the window display? Please leave space for the price tags."
+    },
+    "row": 18,
+    "source": "Could you put the brass telescope, the paper moon or the red rocket in the window display? Don't narrow it down, leave the three alternatives in. Please leave space for the price tags.",
+    "target": "Could you put the brass telescope, the paper moon or the red rocket in the window display? Please leave space for the price tags.",
+    "turn": 0
+  },
+  {
+    "cue": "Actually, the only thing to mention there is the brass telescope.",
+    "current": {
+      "match": true,
+      "notice": "A condition or negative changed.",
+      "output": "Could you put the brass telescope in the window display? Please leave space for the price tags."
+    },
+    "intent": "named",
+    "previous": {
+      "match": false,
+      "notice": "",
+      "output": "Could you put the brass telescope, the paper moon or the red rocket in the window display? Actually, the only thing to mention there is the brass telescope. Please leave space for the price tags."
+    },
+    "row": 19,
+    "source": "Could you put the brass telescope, the paper moon or the red rocket in the window display? Actually, the only thing to mention there is the brass telescope. Please leave space for the price tags.",
+    "target": "Could you put the brass telescope in the window display? Please leave space for the price tags.",
+    "turn": 0
+  },
+  {
+    "cue": "Sorry, cut that list down to the first one.",
+    "current": {
+      "match": true,
+      "notice": "",
+      "output": "Could you put the paper moon in the window display? Please leave space for the price tags."
+    },
+    "intent": "first",
+    "previous": {
+      "match": true,
+      "notice": "",
+      "output": "Could you put the paper moon in the window display? Please leave space for the price tags."
+    },
+    "row": 20,
+    "source": "Could you put the paper moon, the red rocket or the brass telescope in the window display? Sorry, cut that list down to the first one. Please leave space for the price tags.",
+    "target": "Could you put the paper moon in the window display? Please leave space for the price tags.",
+    "turn": 1
+  },
+  {
+    "cue": "Hang on, just the one between the other two.",
+    "current": {
+      "match": true,
+      "notice": "",
+      "output": "Could you put the red rocket in the window display? Please leave space for the price tags."
+    },
+    "intent": "middle",
+    "previous": {
+      "match": true,
+      "notice": "",
+      "output": "Could you put the red rocket in the window display? Please leave space for the price tags."
+    },
+    "row": 21,
+    "source": "Could you put the paper moon, the red rocket or the brass telescope in the window display? Hang on, just the one between the other two. Please leave space for the price tags.",
+    "target": "Could you put the red rocket in the window display? Please leave space for the price tags.",
+    "turn": 1
+  },
+  {
+    "cue": "Oh, scrap the first couple and stick to the last item.",
+    "current": {
+      "match": true,
+      "notice": "A large section was removed.",
+      "output": "Could you put the brass telescope in the window display? Please leave space for the price tags."
+    },
+    "intent": "last",
+    "previous": {
+      "match": true,
+      "notice": "A large section was removed.",
+      "output": "Could you put the brass telescope in the window display? Please leave space for the price tags."
+    },
+    "row": 22,
+    "source": "Could you put the paper moon, the red rocket or the brass telescope in the window display? Oh, scrap the first couple and stick to the last item. Please leave space for the price tags.",
+    "target": "Could you put the brass telescope in the window display? Please leave space for the price tags.",
+    "turn": 1
+  },
+  {
+    "cue": "Don't narrow it down, leave the three alternatives in.",
+    "current": {
+      "match": true,
+      "notice": "A condition or negative changed.",
+      "output": "Could you put the paper moon, the red rocket or the brass telescope in the window display? Please leave space for the price tags."
+    },
+    "intent": "keep",
+    "previous": {
+      "match": true,
+      "notice": "A condition or negative changed.",
+      "output": "Could you put the paper moon, the red rocket or the brass telescope in the window display? Please leave space for the price tags."
+    },
+    "row": 23,
+    "source": "Could you put the paper moon, the red rocket or the brass telescope in the window display? Don't narrow it down, leave the three alternatives in. Please leave space for the price tags.",
+    "target": "Could you put the paper moon, the red rocket or the brass telescope in the window display? Please leave space for the price tags.",
+    "turn": 1
+  },
+  {
+    "cue": "Actually, the only thing to mention there is the brass telescope.",
+    "current": {
+      "match": true,
+      "notice": "A condition or negative changed.",
+      "output": "Could you put the brass telescope in the window display? Please leave space for the price tags."
+    },
+    "intent": "named",
+    "previous": {
+      "match": false,
+      "notice": "",
+      "output": "Could you put the paper moon, the red rocket or the brass telescope in the window display? Actually, the only thing to mention there is the brass telescope. Please leave space for the price tags."
+    },
+    "row": 24,
+    "source": "Could you put the paper moon, the red rocket or the brass telescope in the window display? Actually, the only thing to mention there is the brass telescope. Please leave space for the price tags.",
+    "target": "Could you put the brass telescope in the window display? Please leave space for the price tags.",
+    "turn": 1
+  },
+  {
+    "cue": "Sorry, cut that list down to the first one.",
+    "current": {
+      "match": true,
+      "notice": "",
+      "output": "Could you put the red rocket in the window display? Please leave space for the price tags."
+    },
+    "intent": "first",
+    "previous": {
+      "match": true,
+      "notice": "",
+      "output": "Could you put the red rocket in the window display? Please leave space for the price tags."
+    },
+    "row": 25,
+    "source": "Could you put the red rocket, the brass telescope or the paper moon in the window display? Sorry, cut that list down to the first one. Please leave space for the price tags.",
+    "target": "Could you put the red rocket in the window display? Please leave space for the price tags.",
+    "turn": 2
+  },
+  {
+    "cue": "Hang on, just the one between the other two.",
+    "current": {
+      "match": false,
+      "notice": "",
+      "output": "Could you put the brass telescope or the paper moon in the window display? Please leave space for the price tags."
+    },
+    "intent": "middle",
+    "previous": {
+      "match": false,
+      "notice": "",
+      "output": "Could you put the red rocket in the window display? Please leave space for the price tags."
+    },
+    "row": 26,
+    "source": "Could you put the red rocket, the brass telescope or the paper moon in the window display? Hang on, just the one between the other two. Please leave space for the price tags.",
+    "target": "Could you put the brass telescope in the window display? Please leave space for the price tags.",
+    "turn": 2
+  },
+  {
+    "cue": "Oh, scrap the first couple and stick to the last item.",
+    "current": {
+      "match": true,
+      "notice": "A large section was removed.",
+      "output": "Could you put the paper moon in the window display? Please leave space for the price tags."
+    },
+    "intent": "last",
+    "previous": {
+      "match": true,
+      "notice": "A large section was removed.",
+      "output": "Could you put the paper moon in the window display? Please leave space for the price tags."
+    },
+    "row": 27,
+    "source": "Could you put the red rocket, the brass telescope or the paper moon in the window display? Oh, scrap the first couple and stick to the last item. Please leave space for the price tags.",
+    "target": "Could you put the paper moon in the window display? Please leave space for the price tags.",
+    "turn": 2
+  },
+  {
+    "cue": "Don't narrow it down, leave the three alternatives in.",
+    "current": {
+      "match": true,
+      "notice": "A condition or negative changed.",
+      "output": "Could you put the red rocket, the brass telescope or the paper moon in the window display? Please leave space for the price tags."
+    },
+    "intent": "keep",
+    "previous": {
+      "match": true,
+      "notice": "A condition or negative changed.",
+      "output": "Could you put the red rocket, the brass telescope or the paper moon in the window display? Please leave space for the price tags."
+    },
+    "row": 28,
+    "source": "Could you put the red rocket, the brass telescope or the paper moon in the window display? Don't narrow it down, leave the three alternatives in. Please leave space for the price tags.",
+    "target": "Could you put the red rocket, the brass telescope or the paper moon in the window display? Please leave space for the price tags.",
+    "turn": 2
+  },
+  {
+    "cue": "Actually, the only thing to mention there is the brass telescope.",
+    "current": {
+      "match": true,
+      "notice": "A condition or negative changed.",
+      "output": "Could you put the brass telescope in the window display? Please leave space for the price tags."
+    },
+    "intent": "named",
+    "previous": {
+      "match": false,
+      "notice": "",
+      "output": "Could you put the red rocket, the brass telescope or the paper moon in the window display? Actually, the only thing to mention there is the brass telescope. Please leave space for the price tags."
+    },
+    "row": 29,
+    "source": "Could you put the red rocket, the brass telescope or the paper moon in the window display? Actually, the only thing to mention there is the brass telescope. Please leave space for the price tags.",
+    "target": "Could you put the brass telescope in the window display? Please leave space for the price tags.",
+    "turn": 2
+  }
+]

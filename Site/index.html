@@ -4,25 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Zeg — Fast, offline dictation for Mac</title>
-  <meta name="description" content="Free, offline dictation for Apple silicon Macs. Keep talking with Continue dictation, correct a number and explore 35 real edits from our 25-language evaluation.">
+  <meta name="description" content="Free, offline dictation in 25 languages for Apple silicon Macs. Try the resizable live preview and see how Zeg’s tiny editor handles a change of mind.">
   <meta name="theme-color" content="#f9f8f3">
   <meta name="color-scheme" content="light">
   <link rel="canonical" href="https://stephansturges.github.io/Zeg/">
   <meta property="og:url" content="https://stephansturges.github.io/Zeg/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Zeg — You talk. Zeg types.">
-  <meta property="og:description" content="Speak, backtrack, change your mind. Meet the 20 MB adapter we trained for offline dictation and compare 35 scored edits in 25 languages.">
+  <meta property="og:description" content="We trained a tiny editor for the part of dictation where you change your mind. Shuffle a telescope, a moon and a rocket to see what it learned.">
   <meta property="og:image" content="https://stephansturges.github.io/Zeg/assets/social.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Zeg’s orange Fn key and a live dictation preview. You talk. Zeg types.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" type="image/svg+xml" href="assets/zeg.svg">
+  <link rel="icon" type="image/svg+xml" href="assets/zeg.svg?v=14f11a13b6">
   <link rel="preload" href="assets/fonts/inter-tight-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-tight-italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=d5db360306">
-  <script defer src="app.js?v=9a8b08357a"></script>
-  <script defer src="edits.js?v=38f48b0510"></script>
+  <link rel="stylesheet" href="style.css?v=069502c236">
+  <script defer src="app.js?v=06d90b1e0e"></script>
+  <script defer src="edits.js?v=13131e24f5"></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to content</a>
@@ -37,7 +37,7 @@
   </svg>
 
   <header class="frame bar">
-    <a class="brand" href="#top" aria-label="Zeg home"><img src="assets/zeg.svg" width="46" height="46" alt="">Zeg</a>
+    <a class="brand" href="#top" aria-label="Zeg home"><img src="assets/zeg.svg?v=14f11a13b6" width="46" height="46" alt="">Zeg</a>
     <nav aria-label="Main"><a href="#how">How it works</a><a href="#cleanup">Smart Mode</a><a href="#edits">Examples</a><a href="#speed">Speed</a><a href="#install">Install</a></nav>
     <a class="github" href="https://github.com/stephansturges/Zeg">GitHub <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
   </header>
@@ -49,16 +49,16 @@
         <h1 id="headline">You talk.<br>Zeg <em>types.</em></h1>
         <p class="lead">Tap Fn to dictate. Double-tap for <a href="#cleanup">Smart Mode</a>.<br class="wide"> Turn a ramble into a list or email, all on your Mac.</p>
         <div class="actions">
-          <a class="button" href="https://github.com/stephansturges/Zeg/releases/download/v0.1.4/Zeg-0.1.4-arm64.dmg" aria-describedby="requirements"><svg class="icon" aria-hidden="true"><use href="#down"/></svg>Download for Mac</a>
+          <a class="button" href="https://github.com/stephansturges/Zeg/releases/download/v0.1.5/Zeg-0.1.5-arm64.dmg" aria-describedby="requirements"><svg class="icon" aria-hidden="true"><use href="#down"/></svg>Download for Mac</a>
           <a class="demo-link" href="assets/dictation.mp4?v=ade3658d53"><span><svg class="icon" aria-hidden="true"><use href="#play"/></svg></span>Watch demo</a>
         </div>
         <p class="requirements" id="requirements">Free · Apple silicon · macOS 14+ · 1.29 GB<br>
-          <a href="#continue">v0.1.4 · Build 26 · What’s new</a> · <a href="#install">Signed and notarized · Install guide</a></p>
+          <a href="#preview">v0.1.5 · Build 27 · What’s new</a> · <a href="#install">Signed and notarized · Install guide</a></p>
       </div>
       <div class="hero-art">
-        <svg class="sound" viewBox="0 0 850 320" aria-hidden="true"><use href="assets/sound.svg#sound"/></svg>
+        <svg class="sound" viewBox="0 0 850 320" aria-hidden="true"><use href="assets/sound.svg?v=153511dc23#sound"/></svg>
         <button id="demo-key" class="key" type="button" disabled aria-label="Play another scripted dictation. No microphone used.">
-          <img src="assets/fn.webp" width="1480" height="1480" fetchpriority="high" alt="An orange Mac Fn key">
+          <img src="assets/fn.webp?v=7c92bade3b" width="1480" height="1480" fetchpriority="high" alt="An orange Mac Fn key">
         </button>
         <label class="demo-caption" for="demo-key" aria-hidden="true">Tap for more
           <svg width="61" height="41" viewBox="0 0 61 41"><path d="M58 2C54 17 42 39 5 31M16 23 4 31l11 8"/></svg>
@@ -66,7 +66,7 @@
         <div class="bubble" aria-hidden="true">
           <div class="trace">
             <svg class="icon"><use href="#mic"/></svg>
-            <svg class="levels" viewBox="0 0 316 21" preserveAspectRatio="none"><use href="assets/sound.svg#meter"/></svg>
+            <svg class="levels" viewBox="0 0 316 21" preserveAspectRatio="none"><use href="assets/sound.svg?v=153511dc23#meter"/></svg>
             <strong class="armed">Smart Mode on <svg class="icon"><use href="#spark"/></svg></strong>
           </div>
           <div class="words"><div>1. Charge the moon buggy</div><div>2. Pack two spacesuits</div><div>3. Call Mum when we land</div></div>
@@ -80,13 +80,14 @@
       <div class="frame">
         <div>
           <p class="label"><svg class="icon" aria-hidden="true"><use href="#volume"/></svg>Inside Smart Mode</p>
-          <p class="pairs">230,400</p>
-          <p class="caption">edits in the final training round. Zero user recordings.</p>
+          <p class="pairs">184,320</p>
+          <p class="caption">messages in this round of supervised training. Zero user recordings.</p>
         </div>
         <div>
           <h2 id="trained">We trained a tiny editor.</h2>
-          <p>“Scratch the sentence about the soup.” Easy. Now keep the line about the bread. We gave our editor pairs of almost identical requests with different answers in <strong>25 languages</strong>.</p>
-          <p>Across three rounds we trained on <a href="https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Training">9,830,400 examples</a>, including repeats, synthetic dictations and a small set of reviewed public edits. What Zeg learned fits in a <strong>20 MB adapter</strong> for S1-mini. It works in airplane mode.</p>
+          <p>“The telescope, the moon or the rocket. Wait, just the last one.” Now put the rocket first. Does Zeg change its mind? <a href="#rotation">Shuffle the shop window</a> and find out.</p>
+          <p>We wrote pairs of nearly identical requests in <strong>25 languages</strong>. Four rounds add up to <a href="https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Training">10,014,720 training examples</a>, including repeats, synthetic dictations and a small set of reviewed public edits. We also tried reinforcement learning on 13,824 prompts this round.</p>
+          <p>The editor fits in a <strong>20 MB adapter</strong> on top of S1-mini. It works in airplane mode.</p>
           <div class="training-links">
             <a href="#edits">Compare 35 edits ↓</a>
             <a href="#climb">See the scores ↓</a>
@@ -105,7 +106,7 @@
       <div class="walkthrough">
         <div class="desktop">
           <div class="screens">
-            <img id="menu-screen" src="assets/menu.png?v=e89ac2bab0" width="700" height="1104" fetchpriority="low" alt="Zeg menu with Fn, Compact speech recognition, Quick cleanup, Smart Mode, double-tap Fn, Show live words and a five-second preview slider.">
+            <img id="menu-screen" src="assets/menu.png?v=5692992777" width="700" height="1172" fetchpriority="low" alt="Zeg menu with Fn, multilingual speech recognition, Quick cleanup, Smart Mode, live words, 100% preview size and a five-second cooldown.">
             <img id="result-screen" src="assets/continue.png?v=5918a5e361" width="734" height="214" fetchpriority="low" alt="The build 26 result bubble shows Copy full note with Continue dictation and Copy." hidden>
             <img id="setup-screen" src="assets/welcome.png?v=10110b6aac" width="1080" height="1068" fetchpriority="low" alt="Zeg setup explaining the Fn shortcut, on-device speech recognition, privacy and where words go." hidden>
           </div>
@@ -129,14 +130,36 @@
       </div>
     </section>
 
+    <section class="frame sizing" id="preview" aria-labelledby="preview-title">
+      <div class="size-intro">
+        <p class="label"><span class="dot"></span>New in 0.1.5</p>
+        <h2 id="preview-title">Less squint.<br>More <em>Zeg.</em></h2>
+        <p>Slide from 80% to 200% in the Z menu. The words, wave and buttons grow together. Click the percentage to get back to the original size.</p>
+        <p>Done with the bubble? Drag it right to dismiss it. While you’re recording, that cancels the take.</p>
+        <div class="size-tools" hidden>
+          <label for="sample-size">Preview size</label>
+          <input id="sample-size" type="range" min="80" max="200" value="100" step="10" aria-valuetext="100%" aria-controls="sample-bubble">
+          <button type="button" class="size-reset" aria-label="Reset preview to 100%" title="Reset to 100%">100%</button>
+        </div>
+      </div>
+      <div class="size-paper">
+        <span class="size-type" aria-hidden="true">Aa</span>
+        <div id="sample-bubble">
+          <img src="assets/size.png?v=d059769f63" alt="Zeg’s Mac preview with three lines of sample text and the Continue dictation and Copy buttons" width="1468" height="500" draggable="false">
+        </div>
+        <button type="button" class="size-dismiss" aria-controls="sample-bubble" hidden>Drag right to dismiss <span aria-hidden="true">→</span></button>
+        <span class="sr-only" aria-live="polite" id="size-status"></span>
+      </div>
+    </section>
+
     <section class="frame extension" id="continue" aria-labelledby="continue-title">
       <div class="extension-intro">
-        <p class="label"><span class="dot"></span>New in 0.1.4</p>
+        <p class="label"><span class="dot"></span>Continue dictation</p>
         <h2 id="continue-title">Oh, one<br><em>more thing.</em></h2>
         <p>You hit Fn. The words land. Then you remember the truck leaves on Thursday.</p>
         <p>Click <strong>Continue dictation</strong> in the result bubble. You’re back in the same mode. Stop again to add the new words. In Smart Mode, Zeg revisits the <em>entire original dictation</em>. Even the bit it cut last time.</p>
         <p class="addition">“Wait, sorry, Maya has <strong>43</strong> boxes to pack. The truck leaves on Thursday.”</p>
-        <p class="fineprint">Two clips of Mac-generated speech, one note. Try the button to replay a real result from build 26. Your microphone stays off.</p>
+        <p class="fineprint">Two clips of Mac-generated speech, one note. Try the button to replay the result from build 27. Your microphone stays off.</p>
       </div>
       <div class="shipment">
         <div class="parcels" aria-hidden="true">
@@ -153,7 +176,7 @@
           <p id="note-action" role="status">Correct Maya’s count and add the departure day. Leo has quite enough boxes already.</p>
         </div>
       </div>
-      <p class="extension-tip"><strong>Already pasted?</strong> Zeg appends new words when it can verify the cursor and the earlier wording is unchanged. If you change Maya’s number, use <strong>Copy</strong> to replace the earlier note yourself. <a href="https://github.com/stephansturges/Zeg/blob/v0.1.4/Documentation/USING.md#continue-dictation">How it works ↗</a> · <a href="?panel=position#climb">See 384 number corrections ↓</a></p>
+      <p class="extension-tip"><strong>Already pasted?</strong> Zeg appends new words when it can verify the cursor and the earlier wording is unchanged. If you change Maya’s number, use <strong>Copy</strong> to replace the earlier note yourself. <a href="https://github.com/stephansturges/Zeg/blob/v0.1.5/Documentation/USING.md#continue-dictation">How it works ↗</a> · <a href="?panel=position#climb">See 384 number corrections ↓</a></p>
     </section>
 
     <section class="frame clean" id="cleanup" aria-labelledby="editor-heading">
@@ -174,13 +197,15 @@
           <div class="raw"><p class="label">What Zeg heard</p><p id="raw">I thought we could bring a picnic. Forget that. Let's make a list. One, pack the tent. Two, charge the torch. Three, find the map.</p></div>
           <div class="sample">
             <div class="quick"><p class="label"><kbd>fn</kbd> Quick cleanup</p><p id="quick">I thought we could bring a picnic. Forget that. Let's make a list. One, pack the tent. Two, charge the torch. Three, find the map.</p></div>
-            <div class="result"><p class="label"><span><kbd>fn</kbd> <kbd>fn</kbd></span> Smart Mode</p><p id="edited">1. Pack the tent
-2. Charge the torch
-3. Find the map</p></div>
+            <div class="result"><p class="label"><span><kbd>fn</kbd> <kbd>fn</kbd></span> Smart Mode</p><p id="edited">1. pack the tent
+2. charge the torch
+3. find the map</p>
+              <p id="sample-warning"><strong>Check wording</strong> · A large section was removed.</p>
+            </div>
           </div>
         </div>
       </div>
-      <p class="fineprint">Same transcript, two real outputs captured in build 25. Build 26 uses the same editor. This demo uses saved examples and never opens your microphone.</p>
+      <p class="fineprint">Same transcript, two results from the local editor in Zeg 0.1.5 (build 27). This demo uses saved examples and never opens your microphone.</p>
       <div class="inside">
         <div>
           <h3>One tap or two?</h3>
@@ -197,7 +222,7 @@
       </div>
     </section>
 
-    <section class="edits" id="edits" data-examples="assets/edits.json?v=7842ba5a9f" aria-labelledby="edit-title">
+    <section class="edits" id="edits" data-examples="assets/edits.json?v=7842ba5a9f" data-replays="assets/replays.json?v=d5a0c5f8f3" aria-labelledby="edit-title">
       <div class="frame">
         <div class="tea-test">
           <div class="tea-intro" id="edit-story">
@@ -205,7 +230,7 @@
             <h2 id="edit-title">Two teas.<br>One <em>tiny</em> model.</h2>
             <img id="edit-art" src="assets/edit-art.svg?v=f7bad28d91#ill-tea" alt="Mira’s ginger tea and Leon’s jasmine tea" width="510" height="399" loading="lazy">
             <p id="edit-copy">Mira changes her order. Leon doesn’t. How hard can it be? Ask Zeg 0.1.2.</p>
-            <p class="edit-jumps" hidden>Try <a href="?edit=7672#edits" data-row="7672">a list</a>, <a href="?edit=3774#edits" data-row="3774">a French poem</a>, <a href="?edit=6765#edits" data-row="6765">a 498-word ramble</a> or <a href="?edit=64#edits" data-row="64">a spectacular miss</a>.</p>
+            <p class="edit-jumps" hidden>Try <a href="?edit=7672#edits" data-row="7672">a list</a>, <a href="?edit=3774#edits" data-row="3774">a French poem</a>, <a href="?edit=6765#edits" data-row="6765">a 498-word ramble</a> or <a href="?edit=64#edits" data-row="64">three tricky tiles</a>.</p>
           </div>
           <div class="edit-player" role="group" aria-label="Compare recorded Smart Mode examples">
             <div class="edit-controls" hidden>
@@ -228,8 +253,13 @@
                 <p id="prior-warning" hidden></p>
               </div>
               <div class="edit-block new-edit">
-                <p class="label"><svg class="icon" aria-hidden="true"><use href="#spark"/></svg><a href="https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/viewer/predictions/test?row=24059" id="edit-new-link" aria-label="Recorded Zeg 0.1.3 output">Zeg 0.1.3 ↗</a> <span id="edit-verdict">Matched</span></p>
-                <p class="edit-text" id="edit-new">I've got ginger tea for Mira and jasmine tea for Leon. We have enough milk.</p>
+                <div class="replay-switch" role="group" aria-label="Replay this example with another editor" hidden>
+                  <button type="button" aria-pressed="false" aria-controls="edit-new" data-editor="0.1.3">0.1.3</button>
+                  <button type="button" aria-pressed="true" aria-controls="edit-new" data-editor="0.1.5">0.1.5</button>
+                </div>
+                <p class="label"><svg class="icon" aria-hidden="true"><use href="#spark"/></svg><a href="https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/viewer/release/test?row=6014" id="edit-new-link" aria-label="Recorded Zeg 0.1.5 output">Zeg 0.1.5 ↗</a> <span id="edit-verdict">Matched</span></p>
+                <p class="edit-text" id="edit-new" aria-live="polite">I've got ginger tea for Mira and jasmine tea for Leon. We have enough milk.</p>
+                <p id="replay-warning" hidden></p>
               </div>
               <div class="edit-block" id="wanted-edit" hidden>
                 <p class="label">Expected</p>
@@ -243,8 +273,85 @@
             </div>
           </div>
         </div>
-        <p class="fineprint">35 handpicked examples in 25 languages. Tap a version to see its recorded output. We ran synthetic transcripts through Smart Mode on NVIDIA hardware with Zeg’s output checks. Wording can vary on your Mac. <a href="https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval">Zeg Smart Mode Eval</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
-        <section class="scorecard" id="climb" aria-labelledby="climb-title">
+        <p class="fineprint">We chose 35 examples in 25 languages for 0.1.3 and ran all 35 again for 0.1.5. The original editor matched 34. This one matched 28. Switch versions to see where the earlier one did better. Each arrow opens the recorded output. These synthetic transcripts went through Smart Mode on NVIDIA hardware with Zeg’s output checks. Wording can vary on your Mac. <a href="https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval">Zeg Smart Mode Eval</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+        <section class="rotation" id="rotation" aria-labelledby="rotation-title" data-results="assets/window.json?v=e469eb808e">
+          <div class="window-story">
+            <p class="label"><span class="dot"></span>0.1.5 · The shuffle test</p>
+            <h3 id="rotation-title">Keep the<br><em>middle one.</em></h3>
+            <p>Easy when it’s the moon. What if we move the moon? Change the order, then tell Zeg what to keep.</p>
+            <div class="shop" aria-hidden="true">
+              <svg viewBox="0 0 160 174" class="brass">
+                <defs>
+                  <linearGradient id="gold" x1="0" x2="0" y1="0" y2="1">
+                    <stop stop-color="#b66d24"/><stop offset=".25" stop-color="#ffdc82"/>
+                    <stop offset=".64" stop-color="#e4a449"/><stop offset="1" stop-color="#9d5018"/>
+                  </linearGradient>
+                </defs>
+                <ellipse cx="80" cy="158" rx="60" ry="7" fill="#604528" opacity=".14"/>
+                <path d="M75 76 41 154 M84 76 119 154 M80 86V159" stroke="#573727" stroke-width="9" stroke-linecap="round"/>
+                <path d="M48 139 71 86M90 95 109 139" stroke="#c58b54" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="80" cy="79" r="13" fill="#25252b"/><circle cx="80" cy="79" r="7" fill="#dc9b3c"/>
+                <g transform="rotate(-25 80 66)">
+                  <rect x="7" y="58" width="69" height="16" fill="url(#gold)"/>
+                  <rect x="4" y="54" width="11" height="24" rx="3" fill="#313942"/>
+                  <rect x="35" y="51" width="62" height="30" rx="4" fill="url(#gold)"/>
+                  <rect x="69" y="46" width="64" height="40" rx="5" fill="url(#gold)"/>
+                  <path d="M41 51V81 M77 46V86 M114 46V86" stroke="#3b3634" stroke-width="5"/>
+                  <rect x="126" y="41" width="19" height="50" rx="3" fill="#2f373e"/>
+                  <ellipse cx="144" cy="66" rx="8" ry="25" fill="#f3c86e"/>
+                  <ellipse cx="144" cy="66" rx="6" ry="21" fill="#155466"/>
+                  <ellipse cx="144" cy="58" rx="3" ry="10" fill="#96dcda"/>
+                </g>
+              </svg>
+              <svg viewBox="0 0 160 174" class="moon">
+                <ellipse cx="80" cy="158" rx="49" ry="6" fill="#604528" opacity=".14"/>
+                <path d="M92 0V37" stroke="#706658" stroke-width="1.5" stroke-dasharray="4 2"/>
+                <path d="M117 36C33 4-5 126 78 146Q118 154 141 116C64 138 44 43 117 36Z" fill="#bd7939"/>
+                <path d="M113 31C29-1-9 121 74 141Q114 149 137 111C60 133 40 38 113 31Z" fill="#ffca4f"/>
+                <path d="M33 87 62 45 45 103 77 140 74 110 137 111Q103 152 67 138Q39 126 33 87Z" fill="#e69f35" opacity=".53"/>
+                <path d="M32 87 63 45 112 31Q39 9 32 87Z" fill="#ffe997"/>
+                <path d="M39 80Q47 91 56 78" stroke="#593823" fill="none" stroke-width="3.5" stroke-linecap="round"/>
+                <ellipse cx="52" cy="93" rx="8" ry="4" fill="#f8804f"/>
+                <path d="m110 52 5 17 17 6-17 5-5 18-6-18-17-5 17-6Z" fill="#ff712e"/>
+                <path d="m137 24 3 10 10 2-10 3-3 10-3-10-10-3 10-2Z" fill="#b77e23"/>
+                <circle cx="89" cy="38" r="3" fill="#986429"/>
+              </svg>
+              <svg viewBox="0 0 160 174" class="rocket">
+                <ellipse cx="80" cy="158" rx="53" ry="6" fill="#604528" opacity=".14"/>
+                <path d="M60 86Q23 97 30 157Q45 143 64 135 M100 86Q137 97 130 157Q115 143 96 135" fill="#ba3215"/>
+                <path d="M66 126H94L98 143H62Z" fill="#393c42"/>
+                <path d="M80 9Q32 61 60 132H100Q128 61 80 9Z" fill="#f9471f"/>
+                <path d="M80 9Q128 61 100 132H84Q105 67 80 9Z" fill="#cd3019"/>
+                <path d="M80 9Q94 26 101 42H59Q66 25 80 9ZM55 116H105L100 132H60Z" fill="#fff3d4"/>
+                <path d="M61 53Q55 71 59 92" fill="none" stroke="#ff9068" stroke-linecap="round" stroke-width="5"/>
+                <circle cx="80" cy="72" r="18" fill="#ffdfaa"/><circle cx="80" cy="72" r="13" fill="#23404c"/>
+                <path d="M73 70Q74 65 80 65" fill="none" stroke="#bce6ed" stroke-width="4" stroke-linecap="round"/>
+                <path d="M80 94Q69 110 80 158Q91 110 80 94Z" fill="#aa2612"/>
+              </svg>
+            </div>
+            <button type="button" class="shuffle" aria-controls="window-text" hidden>Move the first item to the end <span aria-hidden="true">↻</span></button>
+          </div>
+          <div class="window-sample">
+            <div class="window-intents" role="group" aria-label="What should Zeg keep?" hidden>
+              <button type="button" data-intent="first">First</button>
+              <button type="button" data-intent="middle">Middle</button>
+              <button type="button" data-intent="last">Last</button>
+              <button type="button" data-intent="named">Telescope</button>
+              <button type="button" data-intent="keep">All three</button>
+            </div>
+            <div id="window-text" aria-live="polite" aria-atomic="true">
+              <p class="label">Transcript</p>
+              <p>Could you put the brass telescope, the paper moon or the red rocket in the window display? <mark>Hang on, just the one between the other two.</mark> Please leave space for the price tags.</p>
+              <p class="label">Zeg 0.1.4 <span>Miss</span></p>
+              <p>Could you put the brass telescope in the window display? Please leave space for the price tags.</p>
+              <p class="label">Zeg 0.1.5 <span class="matched">Matched</span></p>
+              <p>Could you put the paper moon in the window display? Please leave space for the price tags.</p>
+            </div>
+            <a class="window-source" href="https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/viewer/rotations/test?row=16">Shuffle test · Case 16 ↗</a>
+          </div>
+          <p class="method">One shop window, three orders, five instructions. All 15 results come from the <a href="?panel=rotations#climb">720-case shuffle test</a>. A match counts the whole message, including the price tags. Try to catch Zeg making a mistake.</p>
+        </section>
+        <section class="scorecard" id="climb" data-scores="assets/scores.json?v=bcd56eadd9" aria-labelledby="climb-title">
           <figure class="climb-plot" aria-labelledby="score-metric" hidden>
             <div class="plot-controls">
               <div class="picker">
@@ -275,24 +382,51 @@
               </svg>
               <ol class="scores" aria-label="Reference matches by editor"></ol>
             </div>
-            <figcaption class="plot-legend"><span>Supervised training</span><span>Reinforcement trial</span><span>Output checks</span></figcaption>
+            <figcaption class="plot-legend"><span>Earlier stages</span><span>D-R trial</span><span>Latest release</span></figcaption>
           </figure>
           <div class="score-story">
             <p class="label" id="climb-title"><span class="dot"></span>Smart Mode · The climb</p>
             <div aria-live="polite" aria-atomic="true">
-              <h3><em id="score-gain">1,694</em> <span id="score-caption">more edits right.</span></h3>
-              <p id="score-summary">We gave each editor the same 4,896 mixed edits. Zeg 0.1.4 matched 3,599 after checks, up from 1,905 in 0.1.2.</p>
-              <p id="score-insight">Still a menace at multiple choice. In 816 tests with three options, Zeg silently kept a discarded choice 115 times, up from 31.</p>
+              <h3><em id="score-gain">1,892</em> <span id="score-caption">more matches.</span></h3>
+              <p id="score-summary">We gave each editor the same 4,896 mixed edits. Zeg 0.1.5 matched 3,797 after checks, up from 1,905 in 0.1.2.</p>
+              <p id="score-insight">These tests mix spoken changes, lists and careful edits. The same 4,896 messages went to each editor. Compared with 0.1.4, Zeg gained 319 matches and lost 121.</p>
             </div>
-            <p class="score-links"><a id="score-source" href="https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/blob/main/metrics/panels.csv">Training scores ↗</a>
-              <a href="https://github.com/stephansturges/Zeg/blob/v0.1.4/Research/SmartMode/README.md#what-changed-in-014">0.1.4 replay ↗</a>
-              <a href="https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/blob/main/metrics/choices-by-position.csv">Where it slipped ↗</a></p>
+            <p class="score-links"><a id="score-source" href="https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/blob/main/metrics/scorecard.json">Chart data ↗</a>
+              <a href="https://github.com/stephansturges/Zeg/blob/v0.1.5/Research/SmartMode/README.md#what-changed-in-015">How we trained ↗</a>
+              <a href="https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/blob/main/summarize.py">Score it yourself ↗</a></p>
           </div>
-          <p class="method">Zeg 0.1.3 came from three rounds of supervised training (C, D and E). The dashed line is a reinforcement learning trial from D. The green line replays the same 0.1.3 drafts with 0.1.4’s output checks. A match needs the expected words and layout. Withheld edits count as misses after checks. These synthetic cases guided development. Microphone accuracy is a separate question.</p>
+          <p class="method">Green connects the last two releases. On older tests, the dashed line shows a reinforcement learning experiment branching off D. Versions 0.1.3 and 0.1.4 shared an editor but checked its answers differently. Version 0.1.5 changes the editor. A match requires the expected words and layout. An edit that Zeg withholds counts as a miss. These are synthetic messages. The scores tell you how the editor handles text, including some transcripts with speech recognition errors.</p>
         </section>
+        <details class="training-result" id="extra-training">
+          <summary>Did the extra training help?</summary>
+          <div class="training-answer">
+            <div>
+              <h3>It kept more<br>long notes intact.</h3>
+              <p>We fine-tuned the 0.1.4 editor on pairs of examples. Then we let it try eight answers at a time and learn from the disagreements. That second step, called GRPO, gave us the editor in 0.1.5.</p>
+              <p>After GRPO, ten more long notes stayed intact. On transcripts from synthetic speech we gained two matches and lost ten. The speech recognizers stayed the same.</p>
+              <p>In <a href="?panel=v2#climb">unseen stories</a>, neither release got a full match on the 89 complex edits over 400 words. On a separate 264 requests to pick one option, wrong choices without warnings rose from 15 to 22. In the <a href="?panel=rotations#climb">shuffle test</a>, they fell from 43 to 11.</p>
+              <p><a href="https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA/resolve/main/research/S1-mini-by-Superwhisper-Zeg-GRPO.zip">Compare both adapters (ZIP) ↓</a></p>
+            </div>
+            <table>
+              <caption>Selection cases · matches after checks</caption>
+              <thead>
+                <tr><th scope="col">Task</th><th scope="col">0.1.4</th><th scope="col">Tuned</th><th scope="col">+ GRPO</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Editing <span>/ 768</span></th><td>214</td><td>337</td><td>357</td></tr>
+                <tr><th scope="row">Choices <span>/ 720</span></th><td>41</td><td>93</td><td>101</td></tr>
+                <tr><th scope="row">Keep all <span>/ 240</span></th><td>67</td><td>106</td><td>114</td></tr>
+                <tr><th scope="row">Long edits <span>/ 96</span></th><td>5</td><td>25</td><td>30</td></tr>
+                <tr><th scope="row">Kept intact <span>/ 96</span></th><td>43</td><td>62</td><td>72</td></tr>
+                <tr><th scope="row">Restarts <span>/ 204</span></th><td>135</td><td>135</td><td>138</td></tr>
+                <tr><th scope="row">Speech edits <span>/ 792</span></th><td>159</td><td>150</td><td>142</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
         <div class="open-work">
           <h3>Take it apart.</h3>
-          <p>Try your editor on <strong>12,035 cases</strong>. Compare it with <strong>43,577 saved predictions</strong> from four versions of ours. We’d love the competition.</p>
+          <p>Pick apart <strong>8,184 new comparisons</strong>, including 792 speech transcripts, plus our original <strong>12,035 cases</strong>. The answers, warnings and awkward misses are yours to inspect.</p>
           <div>
             <a href="https://github.com/stephansturges/Zeg/blob/main/Documentation/SMART_MODE.md">Smart Mode guide ↗</a>
             <a href="https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA">Model &amp; prompt ↗</a>
@@ -330,29 +464,29 @@
           </tbody>
         </table>
         <p class="method">Medians from eight replays per speech model of the same 8.9-second English clip on a 16 GB M1 MacBook Air. Models were ready and live words were on. The timers exclude loading, opening the mic, drawing and pasting.</p>
-        <p class="timing cleanup-time"><strong>And Smart Mode?</strong> Longer rewrites take longer. These measurements come from build 24 with Quick cleanup. Build 26 uses the same speech models and Quick cleanup. Smart Mode processes the full note each time you stop. <a href="https://github.com/stephansturges/Zeg/blob/v0.1.4/Documentation/PERFORMANCE.md#build-24">See all 24 runs&nbsp;↗</a></p>
+        <p class="timing cleanup-time"><strong>And Smart Mode?</strong> It processes the whole note each time you stop. Longer rewrites take longer. These Quick cleanup timings come from build 24. Build 27 uses the same speech models and Quick cleanup, with a different Smart Mode editor. <a href="https://github.com/stephansturges/Zeg/blob/v0.1.5/Documentation/PERFORMANCE.md#build-24">See all 24 runs&nbsp;↗</a></p>
       </div>
     </section>
 
     <section class="install" id="install">
       <div class="frame install-grid">
         <div class="get">
-          <img src="assets/zeg.svg" alt="" width="90" height="90" loading="lazy">
+          <img src="assets/zeg.svg?v=14f11a13b6" alt="" width="90" height="90" loading="lazy">
           <h2>Give your<br>fingers a <em>break.</em></h2>
-          <p>Apple silicon · macOS 14 or later<br>v0.1.4 · Build 26 · 1.29 GB with all models included</p>
-          <a class="button" href="https://github.com/stephansturges/Zeg/releases/download/v0.1.4/Zeg-0.1.4-arm64.dmg"><svg class="icon" aria-hidden="true"><use href="#down"/></svg>Download the DMG</a>
-          <a class="under" href="https://github.com/stephansturges/Zeg/releases/tag/v0.1.4">Release notes &amp; source <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+          <p>Apple silicon · macOS 14 or later<br>v0.1.5 · Build 27 · 1.29 GB with all models included</p>
+          <a class="button" href="https://github.com/stephansturges/Zeg/releases/download/v0.1.5/Zeg-0.1.5-arm64.dmg"><svg class="icon" aria-hidden="true"><use href="#down"/></svg>Download the DMG</a>
+          <a class="under" href="https://github.com/stephansturges/Zeg/releases/tag/v0.1.5">Release notes &amp; source <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
         </div>
         <div class="install-steps">
           <h3>Installing Zeg</h3>
           <p>Both Zeg and the disk image are signed by Stephan Sturges and notarized by Apple.</p>
           <ol>
-            <li><strong>Verify the download.</strong> In Terminal, run the command below and compare the SHA-256 with the checksum on the <a href="https://github.com/stephansturges/Zeg/releases/tag/v0.1.4">GitHub release</a>. Stop if the checksums differ or macOS reports a signature problem.
+            <li><strong>Verify the download.</strong> In Terminal, run the command below and compare the SHA-256 with the checksum on the <a href="https://github.com/stephansturges/Zeg/releases/tag/v0.1.5">GitHub release</a>. Stop if the checksums differ or macOS reports a signature problem.
               <details><summary>Show command and checksum</summary>
                 <p>Assuming the file is in Downloads, run</p>
-                <code>shasum -a 256 ~/Downloads/Zeg-0.1.4-arm64.dmg</code>
+                <code>shasum -a 256 ~/Downloads/Zeg-0.1.5-arm64.dmg</code>
                 <p>Expected SHA-256</p>
-                <code>a7b921d90385e95a120f358434f3362474a28d0b3756dd5b7f620cf99b4df752</code>
+                <code>1808ec904f28e239f65b441a5886a994a0a8c1d3d401f577e78d8bd50c22fd81</code>
               </details></li>
             <li><strong>Open the DMG.</strong> Drag Zeg to Applications, eject the disk image, then open Zeg from Applications. If you’re updating, quit your old copy first.</li>
             <li><strong>Finish setup.</strong> Allow Microphone for recording and Accessibility for inserting text. Updating? Remove the old Zeg entry with <b>−</b> first, then use <b>+</b> to add Zeg from Applications and enable it. Try your shortcut in the setup field.</li>
@@ -398,7 +532,7 @@
 
   <footer>
     <div class="frame">
-      <a class="brand" href="#top"><img src="assets/zeg.svg" width="46" height="46" alt="">Zeg</a>
+      <a class="brand" href="#top"><img src="assets/zeg.svg?v=14f11a13b6" width="46" height="46" alt="">Zeg</a>
       <p>Made for people who think out loud.</p>
       <nav aria-label="More about Zeg">
         <a href="https://github.com/stephansturges/Zeg/blob/main/Documentation/USING.md">Guide</a>
