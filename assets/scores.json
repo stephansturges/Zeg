@@ -1,0 +1,234 @@
+{
+  "challenge": {
+    "checked": [
+      1905,
+      3186,
+      3228,
+      3555,
+      3599,
+      3797
+    ],
+    "insight": {
+      "checked": "These tests mix spoken changes, lists and careful edits. The same 4,896 messages went to each editor. Compared with 0.1.4, Zeg gained 319 matches and lost 121.",
+      "raw": "These tests mix spoken changes, lists and careful edits. The same 4,896 messages went to each editor. Compared with 0.1.4, Zeg gained 383 matches and lost 132."
+    },
+    "n": 4896,
+    "name": "Mixed edits",
+    "raw": [
+      2037,
+      3396,
+      3441,
+      3855,
+      3855,
+      4106
+    ]
+  },
+  "choices": {
+    "checked": [
+      18,
+      110,
+      115,
+      400,
+      400,
+      510
+    ],
+    "insight": {
+      "checked": "A discarded choice replaced the requested one without a warning 41 times in 0.1.5 and 115 times in 0.1.4. Compared with 0.1.4, Zeg gained 128 matches and lost 18.",
+      "raw": "Each speaker asks for one of three alternatives. A correct answer must keep the rest of the message too. Compared with 0.1.4, Zeg gained 180 matches and lost 21."
+    },
+    "n": 816,
+    "name": "Three-way choices",
+    "raw": [
+      37,
+      164,
+      164,
+      522,
+      522,
+      681
+    ]
+  },
+  "control": {
+    "checked": [
+      222,
+      242,
+      258,
+      371,
+      371,
+      406
+    ],
+    "insight": {
+      "checked": "One person changes their order. Can the editor keep everyone else’s order straight? Compared with 0.1.4, Zeg gained 79 matches and lost 44.",
+      "raw": "One person changes their order. Can the editor keep everyone else’s order straight? Compared with 0.1.4, Zeg gained 79 matches and lost 44."
+    },
+    "n": 800,
+    "name": "Targeted edits",
+    "raw": [
+      222,
+      242,
+      258,
+      371,
+      371,
+      406
+    ]
+  },
+  "first": {
+    "checked": [
+      38,
+      58,
+      54,
+      68,
+      68,
+      68
+    ],
+    "insight": {
+      "checked": "Unusual wording and competing instructions make these some of our hardest older cases. Compared with 0.1.4, Zeg gained 10 matches and lost 10.",
+      "raw": "Unusual wording and competing instructions make these some of our hardest older cases. Compared with 0.1.4, Zeg gained 16 matches and lost 13."
+    },
+    "n": 324,
+    "name": "Hard cases",
+    "raw": [
+      41,
+      66,
+      64,
+      76,
+      76,
+      79
+    ]
+  },
+  "long": {
+    "checked": [
+      0,
+      41,
+      43,
+      36,
+      36,
+      36
+    ],
+    "insight": {
+      "checked": "This set asks for long answers. Each of the 64 messages moves the score by about 1.6 percentage points. Compared with 0.1.4, Zeg gained 7 matches and lost 7.",
+      "raw": "This set asks for long answers. Each of the 64 messages moves the score by about 1.6 percentage points. Compared with 0.1.4, Zeg gained 7 matches and lost 7."
+    },
+    "n": 64,
+    "name": "Long answers",
+    "raw": [
+      0,
+      43,
+      45,
+      37,
+      37,
+      37
+    ]
+  },
+  "ordinary": {
+    "checked": [
+      378,
+      391,
+      391,
+      390,
+      390,
+      398
+    ],
+    "insight": {
+      "checked": "Some messages were already right. Leaving good text alone is part of the test. Compared with 0.1.4, Zeg gained 8 matches and lost 0.",
+      "raw": "Some messages were already right. Leaving good text alone is part of the test. Compared with 0.1.4, Zeg gained 8 matches and lost 0."
+    },
+    "n": 400,
+    "name": "Everyday messages",
+    "raw": [
+      378,
+      391,
+      391,
+      390,
+      390,
+      398
+    ]
+  },
+  "position": {
+    "checked": [
+      166,
+      186,
+      187,
+      186,
+      369,
+      382
+    ],
+    "insight": {
+      "checked": "Versions 0.1.3 and 0.1.4 produced the same drafts. Changing the checks alone recovered 183 correct number edits. Compared with 0.1.4, Zeg gained 13 matches and lost 0.",
+      "raw": "Versions 0.1.3 and 0.1.4 produced the same drafts. Changing the checks alone recovered 183 correct number edits. Compared with 0.1.4, Zeg gained 13 matches and lost 0."
+    },
+    "n": 384,
+    "name": "Quantity edits",
+    "raw": [
+      275,
+      282,
+      369,
+      369,
+      369,
+      382
+    ]
+  },
+  "retention": {
+    "checked": [
+      48,
+      102
+    ],
+    "insight": {
+      "checked": "The editor has to carry an entire long answer through a small change, or leave it alone. We used this set in selection. Compared with 0.1.4, Zeg gained 63 matches and lost 9.",
+      "raw": "The editor has to carry an entire long answer through a small change, or leave it alone. We used this set in selection. Compared with 0.1.4, Zeg gained 64 matches and lost 9."
+    },
+    "n": 192,
+    "name": "Long notes",
+    "raw": [
+      49,
+      104
+    ]
+  },
+  "rotations": {
+    "checked": [
+      292,
+      403
+    ],
+    "insight": {
+      "checked": "Each of 48 scenes appears 15 times. We move the objects, vary which one to keep and occasionally ask for all three. Compared with 0.1.4, Zeg gained 123 matches and lost 12.",
+      "raw": "Each of 48 scenes appears 15 times. We move the objects, vary which one to keep and occasionally ask for all three. Compared with 0.1.4, Zeg gained 145 matches and lost 13."
+    },
+    "n": 720,
+    "name": "Shuffle test",
+    "raw": [
+      449,
+      581
+    ]
+  },
+  "speech": {
+    "checked": [
+      159,
+      142
+    ],
+    "insight": {
+      "checked": "300 scripts went through speech synthesis and recognition. Twenty empty results count as misses. This set helped us choose the editor. Compared with 0.1.4, Zeg gained 9 matches and lost 26.",
+      "raw": "300 scripts went through speech synthesis and recognition. Twenty empty results count as misses. This set helped us choose the editor. Compared with 0.1.4, Zeg gained 9 matches and lost 26."
+    },
+    "n": 792,
+    "name": "Speech replay",
+    "raw": [
+      159,
+      142
+    ]
+  },
+  "v2": {
+    "checked": [
+      472,
+      637
+    ],
+    "insight": {
+      "checked": "Neither editor matched any of the 89 complex notes over 400 words. We chose the new editor before opening these stories. Compared with 0.1.4, Zeg gained 201 matches and lost 36.",
+      "raw": "Neither editor matched any of the 89 complex notes over 400 words. We chose the new editor before opening these stories. Compared with 0.1.4, Zeg gained 241 matches and lost 41."
+    },
+    "n": 1584,
+    "name": "Unseen stories",
+    "raw": [
+      511,
+      711
+    ]
+  }
+}
