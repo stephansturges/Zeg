@@ -84,7 +84,7 @@ it is not represented as plain Apache-2.0.
 ## Zeg Smart Mode adapter for S1-mini by Superwhisper
 
 Zeg contributors trained a separate rank-16 LoRA on synthetic dictations and reviewed public examples.
-It runs with the unmodified base GGUF. The [public adapter](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA/tree/181db5031bb80eebe6e645f1712965757a50adb3)
+It runs with the unmodified base GGUF. The [public adapter](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA/tree/afa543fead6e529274755835ca2717cf19090e45)
 and [model lock](Models/SmartMode.json) identify the exact derivative.
 Retain the complete [S1-mini license and naming term](LICENSES/S1-mini-LICENSE.txt)
 and the Qwen attribution below.
@@ -96,6 +96,10 @@ and the Qwen attribution below.
 Experiment D in the training lineage used 172 original training examples and 172 variations. Zeg added spoken restarts, hesitations or edits to the inputs of the variations. The intended text stayed the same. Upstream evaluation cases were excluded from training. No endorsement is implied. This attribution also applies to examples selected for replay from that material.
 
 The 0.1.3 final fit revisited 28 originals and their 28 variations.
+The 0.1.5 supervised run also includes 28 originals and 28 variations,
+two with additional hesitation or punctuation changes. The
+[change log](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Training/blob/a785645c89aa748f71b92ff2f2b5da529b2ab748/credits/changes.json)
+records each modification and its source.
 
 ## Qwen3-0.6B base model
 

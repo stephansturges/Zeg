@@ -179,7 +179,7 @@ enum CleanupSettingsPresentation {
 }
 
 enum PrivacySettingsPresentation {
-    static let localPreferences = "Shortcut and recording mode, selected microphone identifier, selected speech model, launch-at-login choice, live-preview choice, countdown duration, clipboard-fallback choice, cleanup choice/style, Smart Mode and double-tap preferences, saved list/email prefix choices from older builds, and onboarding/disclosure completion."
+    static let localPreferences = "Shortcut and recording mode, selected microphone identifier, selected speech model, launch-at-login choice, live-preview choice and size, countdown duration, clipboard-fallback choice, cleanup choice/style, Smart Mode and double-tap preferences, saved list/email prefix choices from older builds, and onboarding/disclosure completion."
 }
 
 struct ThirdPartyLicensePresentation: Equatable {

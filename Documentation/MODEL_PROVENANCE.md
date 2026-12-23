@@ -125,31 +125,18 @@ chunks. The cleanup weights are unchanged.
 
 ## Zeg Smart Mode LoRA for S1-mini by Superwhisper
 
-[Visual model guide](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA) · [Release adapter](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA/tree/181db5031bb80eebe6e645f1712965757a50adb3) · [Training corpus](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Training/tree/80fcf2abfd4b16a05d6dcbf3b11bf57a025fa534) · [Evaluation](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/tree/0fc3fb12b9efc301b6168337d28048c7710e9db7) · [Manifest](../Models/SmartMode.json) · [Inference](../Research/SmartMode/README.md)
+[Visual model guide](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA) · [Release adapter](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA/tree/afa543fead6e529274755835ca2717cf19090e45) · [Training corpus](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Training/tree/a785645c89aa748f71b92ff2f2b5da529b2ab748) · [Evaluation](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/tree/7a38d2543ff04aa82a25240c1415338857600b60) · [Manifest](../Models/SmartMode.json) · [Inference](../Research/SmartMode/README.md)
 
-Zeg 0.1.4 uses the same E editor, weights and prompt as 0.1.3. The change
-to quantity corrections runs in the app after the editor finishes. It adds
-no model pass, dependency or download.
+The app uses **R144** from 1,440 supervised updates (138,240 messages) followed by 142 selective GRPO updates (13,824 prompts). We started with the adapter in 0.1.2 and continued through C, D, E and G. E shipped in 0.1.3 and 0.1.4. The checks for quantity corrections introduced in 0.1.4 still run after generation.
 
-Starting with the 0.1.2 adapter, we
-continued supervised training through three stages, keeping rank 16
-and alpha 32. The final stage trained on 230,400 messages in 25 languages.
-Of those, 153,600 were new and 76,800 revisited earlier material.
-We used the same instruction in every language and frozen tensors
-reconstructed from the deployed Q4_K_M base. The last fit used
-2,400 updates of 96 messages each. The editor runs locally with no
-user audio or dictation collected for training.
+G used 184,320 supervised messages over 1,920 updates in 25 languages. The reinforcement experiment used 13,824 prompts. We retained the original prompt, rank 16, alpha 32 and 196 adapted projections. Base weights stayed frozen and were reconstructed from the S1-mini Q4_K_M file. [Training and selection record](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA/blob/afa543fead6e529274755835ca2717cf19090e45/training-g.json).
 
-The data included a reviewed subset of Abhishek Barali’s Dictation
-Cleanup Dataset and synthetic companion examples. Source, license and
-modifications are listed in [the notices](../THIRD_PARTY_NOTICES.md).
-The final dataset manifest SHA-256 was
-`a72b8425e3347bd6319031c5b2b430303f2d6bb8aa36ec9be290544557d19c85`.
+Zeg used synthetic data and a reviewed subset of Abhishek Barali’s Dictation Cleanup Dataset with credited modifications. See the [notices](../THIRD_PARTY_NOTICES.md). No user audio or dictation went into training. G’s supervised dataset manifest SHA-256 was `1a8f5c6b7e708b45bdf887a713ddec9c16f3e73960da5a87aee6ace69886ae98`. The reinforcement stream manifest SHA-256 was `4d90ce0f22010d8d76ca0488e05955dee0ea80ddb3b3499e369ce49b93dad033`.
 
 The selected adapter
-is `SmartEditor.gguf` at revision `181db5031bb80eebe6e645f1712965757a50adb3`.
+is `SmartEditor.gguf` at revision `afa543fead6e529274755835ca2717cf19090e45`.
 It is 20,212,032 bytes with SHA-256
-`fe88dfb1e3b1b4b399ed0eb56a6b0bb86dc412c7d55c1d09acfca99a2f567db8`. The build verifies it independently
+`b690ca484bd3152a5d824d37d1d82800a69a9d7201d7cc575ecb4948a02addb8`. The build verifies it independently
 and packages it alongside the unchanged S1-mini by Superwhisper file.
 
 The [complete upstream license](../LICENSES/S1-mini-LICENSE.txt) includes

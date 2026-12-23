@@ -1,6 +1,6 @@
 # How fast is Zeg?
 
-The most recent timing run used **Zeg 0.1.2, build 24**. Builds 25 and 26 keep the same speech and Quick cleanup paths. Build 25 changed the Smart Mode editor. Build 26 changes how the app checks its final text, with no additional inference. The Smart timings below apply to build 24.
+The most recent timing run used **Zeg 0.1.2, build 24**. Builds 25 through 27 keep the same speech and Quick cleanup paths. Builds 25 and 27 changed the Smart Mode editor. Build 26 changed the final text checks with no additional inference. The Smart timings below apply to build 24. The [build 27 comparison](../Research/SmartMode/README.md#what-changed-in-015) measures editing quality on NVIDIA hardware. It provides no Mac latency estimate.
 
 On an M1 MacBook Air, the median wait after stopping was **159 ms with Compact** and **183 ms with Multilingual** for Quick cleanup. The same recording took **240 ms** and **246 ms** respectively with Smart Mode. Longer rewrites take longer. These figures describe one recording on one Mac.
 

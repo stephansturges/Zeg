@@ -1,13 +1,13 @@
 # Distribution
 
-Zeg 0.1.4 (build 26) is a local Apple silicon build. The app and disk image
+Zeg 0.1.5 (build 27) is a local Apple silicon build. The app and disk image
 are signed with Developer ID and notarized by Apple. The published hashes
 and [verification guide](VERIFY_RELEASE.md) refer to those exact files.
 [Building Zeg](BUILDING.md) covers the toolchain and model preparation.
 
-## Signing build 26 locally
+## Signing build 27 locally
 
-Build 26 uses a local Developer ID Application identity for both the app
+Build 27 uses a local Developer ID Application identity for both the app
 and the disk image. Finish [the model and Metal build](BUILDING.md) first.
 Use a Mac with a local Developer ID Application private key and a Keychain
 profile for `notarytool`. Set `MACOS_SIGNING_IDENTITY` to the signing
@@ -16,9 +16,9 @@ identity's hash, `APPLE_TEAM_ID` to the corresponding team ID and
 the nested editor before the main app. Run from a clean checkout.
 
 ```sh
-out="$PWD/.build/distribution/0.1.4"
+out="$PWD/.build/distribution/0.1.5"
 mkdir -p "$out/disk"
-./scripts/build-app-bundle.sh --version 0.1.4 --build 26 --output "$out/disk/Zeg.app"
+./scripts/build-app-bundle.sh --version 0.1.5 --build 27 --output "$out/disk/Zeg.app"
 ./scripts/sign-release.sh "$out/disk/Zeg.app"
 ditto -c -k --keepParent --sequesterRsrc "$out/disk/Zeg.app" "$out/Zeg.zip"
 ./scripts/notarize-release.sh "$out/Zeg.zip" "$out/disk/Zeg.app"
@@ -38,7 +38,7 @@ use an App Store Connect key supplied via `ASC_KEY_ID`, `ASC_PRIVATE_KEY_PATH`
 and, for team keys only, `ASC_ISSUER_ID`. Keep credentials outside the repository.
 
 ```sh
-dmg="$out/Zeg-0.1.4-arm64.dmg"
+dmg="$out/Zeg-0.1.5-arm64.dmg"
 uvx --from dmgbuild==1.6.7 --with ds-store==1.3.4 --with mac-alias==2.2.4 \
   dmgbuild -s Documentation/Distribution/preview-dmg.py \
   -D app="$out/disk/Zeg.app" Zeg "$dmg"
@@ -102,7 +102,7 @@ in `assets`, run the following from the tagged checkout.
 
 ```sh
 repo=stephansturges/Zeg
-tag=v0.1.4
+tag=v0.1.5
 gh api "repos/$repo/releases/$release_id" > "$out/draft.json"
 python3 scripts/attest-release.py prepare "$out/draft.json" "$assets" > "$out/dispatch.json"
 gh workflow run attest.yml --repo "$repo" --ref "$tag" --json < "$out/dispatch.json"
@@ -130,9 +130,15 @@ release editor on synthetic transcripts. The video shows the earlier three-line 
 
 The [scored examples](../Site/assets/edits.json) come from [Smart Mode Eval](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/blob/0fc3fb12b9efc301b6168337d28048c7710e9db7/metrics/examples.json). They have a separate source from the Mac demo. Match each illustration and caption to the case ID. Check both recorded outputs, including any warning. The long example offers a shorter excerpt and the full text. Preserve the [dataset credit](SMART_MODE.md#check-the-receipts). Refresh the content hashes on asset URLs in `index.html` when changing the files.
 
-The [progress graph](../Site/edits.js) uses the `match` and `raw_match` columns from
-`metrics/panels.csv` and `metrics/choices.csv` in that same revision. Build 26 replays editor E under [the new output checks](../Research/SmartMode/README.md#what-changed-in-014). Use the same raw results for 0.1.3 and 0.1.4. Keep the two branches from D distinct. Check the graph with both scoring options and switch
-between examples in WebKit. It can reuse stale SVG artwork on a fragment change.
+The [progress graph](../Site/edits.js) loads [the scorecard](../Site/assets/scores.json).
+The first four checkpoints use the archived predictions. The fifth uses the
+same E drafts with [build 26’s revised checks](../Research/SmartMode/README.md#what-changed-in-014).
+Build 27 reruns the editor. Keep the two branches from D distinct.
+For comparisons that began with 0.1.4 show only the two measured points.
+The [shop window](../Site/assets/window.json) uses every row for
+`turn-en-02` in the rotation set, including misses and warnings.
+Check both scoring options and switch examples in WebKit. It can reuse
+stale SVG artwork on a fragment change.
 
 Before publishing a new version, update the release links, size, signing
 status and checksum in the site and install guide. Verify the download
