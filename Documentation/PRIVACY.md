@@ -38,7 +38,7 @@ operations are not present in the installed runtime application.
 | --- | --- |
 | Microphone audio | Zeg keeps up to ten minutes of audio in process memory until transcription finishes, fails or is cancelled. It never creates a recording file. On longer recordings, the local speech model can process completed sections as you speak, even with live words off. Before reuse, Zeg checks each section against the full recording. The temporary tokens and audio fingerprints belong to that session only. |
 | Transcript | For ordinary cleanup, S1-mini receives text only after final English transcription. Smart Mode sends the final text in its original language to the same local helper. The bubble keeps the original and selected text together in memory so you can continue. A fresh recording replaces the current note. While the bubble stays open, the menu can offer retries for up to three failed insertions, including their originals, for at most two minutes each. Copying a failed result resolves its retry. Closing the bubble clears outstanding retries. No transcript history is saved. |
-| Preferences | Shortcut and recording mode, selected microphone identifier, selected speech model, launch-at-login choice, live-preview choice, countdown duration, clipboard-fallback choice, cleanup choice/style, Smart Mode and double-tap preferences, saved list/email prefix choices from older builds, and onboarding/disclosure completion. These preferences are stored in macOS UserDefaults for bundle ID `com.stephansturges.zeg`. Transcript content is never stored in preferences. |
+| Preferences | Shortcut and recording mode, selected microphone identifier, selected speech model, launch-at-login choice, live-preview choice and size, countdown duration, clipboard-fallback choice, cleanup choice/style, Smart Mode and double-tap preferences, saved list/email prefix choices from older builds, and onboarding/disclosure completion. These preferences are stored in macOS UserDefaults for bundle ID `com.stephansturges.zeg`. Transcript content is never stored in preferences. |
 | Logs | Apple Unified Logging receives fixed operation identifiers and error type names. Log calls cannot accept audio, transcript text, clipboard contents, arbitrary paths, or free-form user text. |
 | Models | Zeg loads only the selected speech model for ASR. Both speech models, the cleanup model, an optional Smart adapter and the sealed Metal library come from the signed application bundle. S1-mini can stay resident while enabled. Zeg releases it when both editors are off, after 15 minutes without an active or recoverable session, under memory pressure, or during shutdown. After memory pressure, Zeg waits five minutes before preparing it again. The only prompt tokens reused across requests are fixed instructions and styling controls. Zeg has no runtime model download or on-disk prompt cache. |
 
@@ -106,7 +106,9 @@ Launch at login is optional and off by default. It uses macOS
 ## Live transcript overlay
 
 The top-right bubble shows status and controls without taking keyboard
-focus or writing notifications. **×** cancels a recording or processing
+focus or writing notifications. Adjusting **Preview size** while idle shows
+a fixed sample without accessing the microphone, clipboard or past notes.
+Clicking **×** or dragging the bubble to the right cancels a recording or processing
 before insertion. Dismissing the result clears Zeg’s copy and any pending
 retries. It cannot undo an insertion or erase text you already copied.
 

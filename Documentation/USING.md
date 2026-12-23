@@ -14,7 +14,21 @@ current shortcut. Check the Z in the menu bar to see which key is active.
 Choose **Start Dictation** in the Z menu. In the top-left of the bubble,
 hover over the orange microphone to reveal **Stop dictation**. Click it
 to finish, even if you started from the keyboard or hid live words.
-**×** cancels the recording without inserting anything.
+**×** cancels the recording without inserting anything. You can also drag
+the words or the waveform to the right and release. A short drag springs
+back. Start away from the buttons so you don’t press one by accident.
+
+## Resize the preview
+
+Open the **Z** in the menu bar and drag **Preview size**. The orange
+percentage runs from **80%** to **200%**. When Zeg is idle, a sample shows
+how the words and controls will look. It disappears when you finish.
+The sample uses a built-in sentence and leaves the microphone off.
+
+Click the percentage to restore **100%**, the original size. The same
+slider lives in **Settings → Dictation**. Zeg remembers your choice,
+fits the bubble to the available screen space and keeps **Preview
+cooldown** independent.
 
 ## Continue dictation
 
@@ -89,8 +103,10 @@ it open. Moving away starts a fresh three-second fade. Set **Preview
 cooldown** in the Z menu or **Settings → Dictation** to slide from 1 to 10
 seconds. Both controls change the same countdown, even with live words off.
 
-Use **×** to cancel while recording or processing. Once insertion has begun,
-× dismisses the bubble. If insertion fails, you can retry in the menu
+Click **×** or drag the bubble to the right to cancel while recording
+or processing. Once insertion has begun, either gesture dismisses the
+bubble. Dismissing a result clears the copy kept by Zeg. It leaves text
+already inserted or copied alone. If insertion fails, you can retry in the menu
 while the bubble is open. Once it closes, Zeg forgets the result.
 
 ### Dictating in a browser

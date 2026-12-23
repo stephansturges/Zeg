@@ -203,6 +203,7 @@ final class ZegFrontendModel {
         self.controller.onInputDeviceFallback = { [weak self] in
             self?.handleInputDeviceFallback()
         }
+        liveTranscriptOverlayController.setPreviewPercent(self.controller.settings.previewPercent)
         liveTranscriptOverlayController.onStop = { [weak controller = self.controller] in
             controller?.requestStop()
         }
@@ -832,6 +833,17 @@ final class ZegFrontendModel {
         var next = settings
         next.copyDelaySeconds = seconds
         apply(next)
+    }
+
+    func setPreviewPercent(_ percent: Int) {
+        var next = settings
+        next.previewPercent = AppSettings.boundedPercent(percent)
+        if next != settings { apply(next) }
+        liveTranscriptOverlayController.setPreviewPercent(settings.previewPercent, preview: true)
+    }
+
+    func previewSizeEditing(_ editing: Bool) {
+        liveTranscriptOverlayController.previewSizeEditing(editing)
     }
 
     func setClipboardCompatibility(_ enabled: Bool) {

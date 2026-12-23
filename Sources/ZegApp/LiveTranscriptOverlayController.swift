@@ -54,6 +54,7 @@ enum OverlayPresentationPolicy {
 @Observable
 @MainActor
 private final class LiveTranscriptOverlayState {
+    var scale: CGFloat = 1
     var smartAvailable = false
     var smartArmed = false
     var smartResult: SmartResultNotice?
@@ -89,6 +90,11 @@ final class LiveTranscriptOverlayController: NSObject {
     private var progressTimeoutTask: Task<Void, Never>?
     private var growthTask: Task<Void, Never>?
     private var fadeTask: Task<Void, Never>?
+    private var preferredScale: CGFloat = 1
+    private var editingSize = false
+    private var example: LiveTranscriptOverlayController?
+    private var exampleTimeout: Task<Void, Never>?
+    private var exitTask: Task<Void, Never>?
     var readLevel: @MainActor () async -> Float? = { nil }
     var onDismiss: (() -> Void)?
     var onStop: (() -> Void)?
@@ -102,11 +108,81 @@ final class LiveTranscriptOverlayController: NSObject {
 
     func setSmart(_ active: Bool) { state.smartArmed = active }
 
+    func setPreviewPercent(_ percent: Int, preview: Bool = false) {
+        preferredScale = CGFloat(AppSettings.boundedPercent(percent)) / 100
+        if panel.isVisible {
+            repositionForSize()
+        } else if preview {
+            showSizeExample()
+        }
+    }
+
+    func previewSizeEditing(_ editing: Bool) {
+        guard editing || editingSize else { return }
+        editingSize = editing
+        if !panel.isVisible && (editing || example != nil) { showSizeExample() }
+    }
+
+    // An inert example uses the same rendering and screen limits as a real
+    // result. It never opens the mic, starts a dictation or owns the paste target.
+    private func showSizeExample() {
+        exampleTimeout?.cancel()
+        let demo = example ?? LiveTranscriptOverlayController()
+        if example == nil {
+            example = demo
+            demo.preferredScale = preferredScale
+            demo.panel.ignoresMouseEvents = true
+            demo.panel.setAccessibilityElement(false)
+            demo.update(.finished(
+                text: "Here’s how your dictation will look. Drag the slider until the words feel comfortable to read, or click the percentage to return to 100%.",
+                issue: nil, smart: nil
+            ))
+        }
+        demo.preferredScale = preferredScale
+        demo.positionOnActiveScreen()
+        demo.avoidSlider()
+        if !editingSize {
+            exampleTimeout = Task { [weak self] in
+                do { try await Task.sleep(for: .milliseconds(1500)) } catch { return }
+                self?.hideExample()
+            }
+        }
+    }
+
+    private func avoidSlider() {
+        guard let screen = activeScreenFrame,
+              let menu = NSApp.windows.first(where: {
+                  $0 !== panel && $0.isVisible && $0.frame.contains(NSEvent.mouseLocation)
+              })?.frame else { return }
+        var frame = panel.frame
+        let fullHeight = LiveTranscriptOverlayPresentation.height(rows: 3)
+            + LiveTranscriptOverlayPresentation.footerHeight
+        let space = menu.insetBy(dx: -10, dy: -10)
+        if frame.maxX > space.minX && frame.minX < space.maxX {
+            if space.minX - frame.width >= screen.minX {
+                frame.origin.x = space.minX - frame.width
+            } else if space.maxX + frame.width <= screen.maxX {
+                frame.origin.x = space.maxX
+            } else if space.minY - fullHeight * state.scale >= screen.minY {
+                frame.origin.y = space.minY - frame.height
+            }
+            panel.setFrame(frame, display: true)
+        }
+    }
+
+    private func hideExample() {
+        exampleTimeout?.cancel()
+        exampleTimeout = nil
+        example?.update(nil)
+        example = nil
+    }
+
     override init() {
         panel = TranscriptPanel(size: LiveTranscriptOverlayPresentation.initialSize)
         super.init()
         let host = OverlayHost(rootView: LiveTranscriptOverlayView(
             state: state,
+            buttonsChanged: { [weak panel] in panel?.buttons = $0 },
             readLevel: { [weak self] in await self?.readLevel() },
             rowsChanged: { [weak self] count, session in
                 // The strip measures its rows inside an NSView layout pass.
@@ -129,7 +205,12 @@ final class LiveTranscriptOverlayController: NSObject {
             }
         ))
         host.sizingOptions = []
-        host.onHover = { [weak self] hovered in self?.onHover?(hovered) }
+        host.onHover = { [weak self] hovered in
+            guard let self, !self.panel.dragging else { return }
+            self.onHover?(hovered)
+        }
+        panel.dismiss = { [weak self] in self?.onDismiss?() }
+        panel.hover = { [weak self] hovered in self?.onHover?(hovered) }
         panel.contentView = host
         NotificationCenter.default.addObserver(
             self,
@@ -143,11 +224,29 @@ final class LiveTranscriptOverlayController: NSObject {
         progressTimeoutTask?.cancel()
         growthTask?.cancel()
         fadeTask?.cancel()
+        exampleTimeout?.cancel()
+        exitTask?.cancel()
         NotificationCenter.default.removeObserver(self)
     }
 
     func update(_ content: DictationOverlay?, showsTranscript: Bool = true) {
-        if case .starting = content { dismissSwitch() }
+        if example != nil { hideExample() }
+        if panel.swipingAway, content == nil {
+            animateDismissal()
+            return
+        }
+        if exitTask != nil {
+            exitTask?.cancel()
+            exitTask = nil
+            panel.orderOut(nil)
+            panel.ignoresMouseEvents = false
+            panel.alphaValue = 1
+            resetRows()
+        }
+        if case .starting = content {
+            panel.resetDrag()
+            dismissSwitch()
+        }
         let hadFooter = state.hasFooter
         let hadResult = state.canCopy
         var preview: String?
@@ -172,6 +271,7 @@ final class LiveTranscriptOverlayController: NSObject {
         state.smartResult = nil
         state.copySucceeded = nil
         guard let content else {
+            panel.resetDrag()
             setCountdown(nil)
             resetRows()
             state.text = ""
@@ -292,7 +392,7 @@ final class LiveTranscriptOverlayController: NSObject {
             logger.info(.overlayOrderFrontCompleted)
         }
         // The pointer can already be over the panel at completion.
-        if state.canCopy {
+        if state.canCopy && !panel.dragging {
             onHover?(panel.frame.contains(NSEvent.mouseLocation))
         }
     }
@@ -313,6 +413,29 @@ final class LiveTranscriptOverlayController: NSObject {
                 self.panel.alphaValue = max(0.06, 1 - progress)
                 if progress >= 1 { return }
                 do { try await Task.sleep(for: .milliseconds(32)) } catch { return }
+            }
+        }
+    }
+
+    // The controller has already cancelled recording or released the note.
+    // Only the outgoing visual stays for the final fraction of a swipe.
+    private func animateDismissal() {
+        growthTask?.cancel()
+        progressTimeoutTask?.cancel()
+        fadeTask?.cancel()
+        panel.ignoresMouseEvents = true
+        let frame = panel.frame
+        let start = CACurrentMediaTime()
+        exitTask = Task { @MainActor [weak self] in
+            while let self, !Task.isCancelled {
+                let t = min(1, (CACurrentMediaTime() - start) / 0.13)
+                self.panel.setFrameOrigin(NSPoint(x: frame.minX + frame.width * t, y: frame.minY))
+                self.panel.alphaValue = 1 - t
+                if t >= 1 {
+                    self.update(nil)
+                    return
+                }
+                do { try await Task.sleep(for: .milliseconds(16)) } catch { return }
             }
         }
     }
@@ -346,7 +469,7 @@ final class LiveTranscriptOverlayController: NSObject {
     }
 
     private func resizePanel(animated: Bool) {
-        let end = targetHeight
+        let end = ceil(targetHeight * state.scale)
         growthTask?.cancel()
         if !animated || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
             setHeight(end)
@@ -431,14 +554,32 @@ final class LiveTranscriptOverlayController: NSObject {
         let visibleFrame = activeScreenFrame
         logger.info(.overlayScreenQueryCompleted)
         guard let visibleFrame else { return }
+        position(in: visibleFrame)
+    }
+
+    private func repositionForSize() {
+        guard let screen = panel.screen?.visibleFrame ?? activeScreenFrame else { return }
+        position(in: screen)
+        if state.canCopy { onHover?(panel.frame.contains(NSEvent.mouseLocation)) }
+        positionSwitch()
+    }
+
+    private func position(in visibleFrame: CGRect) {
         growthTask?.cancel()
+        panel.resetDrag()
         let size = state.showsWords
             ? LiveTranscriptOverlayPresentation.initialSize
             : LiveTranscriptOverlayPresentation.compactSize
         let compactResult = !state.showsWords && state.canCopy
-        let dimensions = CGSize(width: compactResult ? 288 : size.width, height: targetHeight)
-        let height = dimensions.height
-        let width = min(dimensions.width, max(1, visibleFrame.width - 28))
+        let baseWidth = compactResult ? 288 : size.width
+        let fullHeight = LiveTranscriptOverlayPresentation.height(rows: 3)
+            + LiveTranscriptOverlayPresentation.footerHeight
+        // Reserve room for all three rows and the controls before recording.
+        // Do not change magnification when the footer appears.
+        state.scale = min(preferredScale, max(1, visibleFrame.width - 28) / baseWidth,
+                          max(1, visibleFrame.height - 28) / fullHeight)
+        let width = ceil(baseWidth * state.scale)
+        let height = ceil(targetHeight * state.scale)
         panel.setFrame(NSRect(
             x: visibleFrame.maxX - width - 14,
             y: visibleFrame.maxY - height - 14,
@@ -458,6 +599,90 @@ final class LiveTranscriptOverlayController: NSObject {
 }
 
 private final class TranscriptPanel: NSPanel {
+    var dismiss: (() -> Void)?
+    var hover: ((Bool) -> Void)?
+    var buttons: [CGRect] = []
+    private var press: NSPoint?
+    private var homeX: CGFloat = 0
+    private var spring: Task<Void, Never>?
+    var dragging: Bool { press != nil || spring != nil }
+    private(set) var swipingAway = false
+
+    // Observe only this nonactivating panel. Button bounds include their
+    // expanded hover states, and a drag never becomes a click on release.
+    override func sendEvent(_ event: NSEvent) {
+        switch event.type {
+        case .leftMouseDown where dismiss != nil && !buttons.isEmpty:
+            let point = event.locationInWindow
+            let hit = CGPoint(x: point.x, y: frame.height - point.y)
+            guard !buttons.contains(where: { $0.insetBy(dx: -2, dy: -2).contains(hit) }) else {
+                super.sendEvent(event)
+                return
+            }
+            resetDrag()
+            press = convertPoint(toScreen: point)
+            homeX = frame.minX
+            hover?(true)
+        case .leftMouseDragged, .leftMouseUp:
+            guard let press else {
+                super.sendEvent(event)
+                return
+            }
+            let point = convertPoint(toScreen: event.locationInWindow)
+            let dx = point.x - press.x
+            let horizontal = dx > abs(point.y - press.y) * 1.4
+            if event.type == .leftMouseDragged {
+                moveTo(x: homeX + (horizontal ? max(0, dx - 3) : 0))
+            } else if horizontal && dx >= max(40, min(110, frame.width * 0.22)) {
+                // Commit through the same action as × immediately. Never leave
+                // a delayed cancellation that could affect the next recording.
+                self.press = nil
+                swipingAway = !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+                dismiss?()
+                swipingAway = false
+            } else {
+                springBack()
+            }
+        default:
+            super.sendEvent(event)
+        }
+    }
+
+    private func moveTo(x: CGFloat) {
+        setFrameOrigin(NSPoint(x: x, y: frame.minY))
+    }
+
+    func resetDrag() {
+        guard dragging else { return }
+        spring?.cancel()
+        spring = nil
+        press = nil
+        if frame.minX != homeX { moveTo(x: homeX) }
+    }
+
+    private func springBack() {
+        let offset = frame.minX - homeX
+        if offset < 1 || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+            resetDrag()
+            hover?(frame.contains(NSEvent.mouseLocation))
+            return
+        }
+        press = nil
+        let start = CACurrentMediaTime()
+        spring = Task { @MainActor [weak self] in
+            while let self, !Task.isCancelled {
+                let t = min(1, (CACurrentMediaTime() - start) / 0.15)
+                self.moveTo(x: self.homeX + offset * pow(1 - t, 3))
+                if t >= 1 {
+                    self.spring = nil
+                    self.hover?(self.frame.contains(NSEvent.mouseLocation))
+                    return
+                }
+                do { try await Task.sleep(for: .milliseconds(16)) } catch { return }
+            }
+        }
+    }
+
     convenience init(size: CGSize) {
         self.init(
             contentRect: NSRect(origin: .zero, size: size),
@@ -509,6 +734,7 @@ private final class OverlayHost<Content: View>: NSHostingView<Content> {
 }
 
 struct OverlayCloseButton: View {
+    var scale: CGFloat = 1
     let canCancel: Bool
     let dismiss: () -> Void
     @State private var hoveringClose = false
@@ -516,10 +742,10 @@ struct OverlayCloseButton: View {
     var body: some View {
         Button(action: dismiss) {
             Image(systemName: "xmark")
-                .font(.system(size: 9, weight: .bold))
-                .frame(width: 17, height: 17)
+                .font(.system(size: 9 * scale, weight: .bold))
+                .frame(width: 17 * scale, height: 17 * scale)
                 .background(Color.zegRecording.opacity(hoveringClose ? 0.25 : 0.08), in: Circle())
-                .frame(width: 23, height: 24)
+                .frame(width: 23 * scale, height: 24 * scale)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -579,29 +805,30 @@ private struct RecordingPulse: ViewModifier {
 }
 
 private struct MicrophoneStop: View {
+    var scale: CGFloat = 1
     let stop: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var hovered = false
 
     var body: some View {
         Button(action: stop) {
-            HStack(spacing: 5) {
+            HStack(spacing: 5 * scale) {
                 Image(systemName: hovered ? "stop.fill" : "mic.fill")
-                    .font(.system(size: hovered ? 9 : 12, weight: .semibold))
-                    .frame(width: 12)
+                    .font(.system(size: (hovered ? 9 : 12) * scale, weight: .semibold))
+                    .frame(width: 12 * scale)
                 if hovered {
                     Text("Stop dictation")
-                        .font(.system(size: 10.5, weight: .semibold))
+                        .font(.system(size: 10.5 * scale, weight: .semibold))
                         .transition(.opacity)
                 }
             }
-            .padding(.horizontal, hovered ? 8 : 4.5)
-            .frame(height: 21)
+            .padding(.horizontal, (hovered ? 8 : 4.5) * scale)
+            .frame(height: 21 * scale)
             .foregroundStyle(hovered ? Color.zegGraphite : Color.zegRecording)
             .background(Color.zegRecording.opacity(hovered ? 1 : 0.10), in: Capsule())
             .fixedSize()
             .modifier(RecordingPulse(active: !hovered))
-            .frame(minWidth: 23, minHeight: 24)
+            .frame(minWidth: 23 * scale, minHeight: 24 * scale)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -614,6 +841,7 @@ private struct MicrophoneStop: View {
 }
 
 private struct SmartSwitch: View {
+    var scale: CGFloat = 1
     let active: Bool
     let toggle: () -> Void
     @State private var hovered = false
@@ -622,22 +850,22 @@ private struct SmartSwitch: View {
     var body: some View {
         let expanded = active || hovered
         Button(action: toggle) {
-            HStack(spacing: 4) {
+            HStack(spacing: 4 * scale) {
                 if expanded {
                     Text(active ? "Smart Mode on" : "Activate Smart Mode")
                         .transition(.opacity)
                 }
                 Image(systemName: "sparkles")
-                    .frame(width: 13)
+                    .frame(width: 13 * scale)
             }
-            .font(.system(size: 10.5, weight: .semibold))
-            .padding(.horizontal, expanded ? 8 : 2)
-            .frame(height: expanded ? 21 : 17)
+            .font(.system(size: 10.5 * scale, weight: .semibold))
+            .padding(.horizontal, (expanded ? 8 : 2) * scale)
+            .frame(height: (expanded ? 21 : 17) * scale)
             .foregroundStyle(active ? Color.zegGraphite : Color(white: hovered ? 0.97 : 0.80))
             .background(active ? Color.zegRecording : Color.gray.opacity(hovered ? 0.37 : 0.24), in: Capsule())
             .fixedSize()
             .modifier(RecordingPulse(active: active && !hovered))
-            .frame(minWidth: 23, minHeight: 24)
+            .frame(minWidth: 23 * scale, minHeight: 24 * scale)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -702,6 +930,7 @@ private struct ModelSwitchNotice: View {
 
 private struct TranscriptLine: NSViewRepresentable {
     let text: String
+    let scale: CGFloat
     let phase: TranscriptStripView.Phase
     let animated: Bool
     let rowsChanged: (Int) -> Void
@@ -710,6 +939,7 @@ private struct TranscriptLine: NSViewRepresentable {
 
     func updateNSView(_ view: TranscriptStripView, context: Context) {
         view.onRowCountChange = rowsChanged
+        view.previewScale = scale
         let words = text.split(whereSeparator: \.isWhitespace)
             .suffix(LiveTranscriptOverlayPresentation.maximumVisibleWords).map(String.init)
         view.display(words, phase: phase, animated: animated)
@@ -721,8 +951,27 @@ private struct TranscriptLine: NSViewRepresentable {
     }
 }
 
+private struct PreviewButtons: PreferenceKey {
+    static let defaultValue = [CGRect]()
+    static func reduce(value: inout [CGRect], nextValue: () -> [CGRect]) {
+        value += nextValue()
+    }
+}
+
+private extension View {
+    func previewButton() -> some View {
+        background {
+            GeometryReader { proxy in
+                Color.clear.preference(key: PreviewButtons.self, value: [proxy.frame(in: .named("preview"))])
+            }
+            .allowsHitTesting(false)
+        }
+    }
+}
+
 private struct LiveTranscriptOverlayView: View {
     let state: LiveTranscriptOverlayState
+    let buttonsChanged: ([CGRect]) -> Void
     let readLevel: @MainActor () async -> Float?
     let rowsChanged: (Int, Int) -> Void
     let smart: () -> Void
@@ -734,47 +983,53 @@ private struct LiveTranscriptOverlayView: View {
     @State private var hoveringCopy = false
     @State private var hoveringContinue = false
 
+    private var scale: CGFloat { state.scale }
+
     var body: some View {
         let session = state.session
-        return HStack(spacing: 6) {
+        return HStack(spacing: 6 * scale) {
             if state.isRecording || state.hasFooter {
                 if state.isRecording {
-                    MicrophoneStop(stop: stop)
+                    MicrophoneStop(scale: scale, stop: stop).previewButton()
                 } else {
-                    Color.clear.frame(width: 15, height: 1)
+                    Color.clear.frame(width: 15 * scale, height: 1 * scale)
                 }
                 if !state.showsWords { status }
-                InputTrace(readLevel: readLevel, reduceMotion: reduceMotion, recording: state.isRecording)
-                    .frame(height: 13)
+                InputTrace(scale: scale, readLevel: readLevel, reduceMotion: reduceMotion, recording: state.isRecording)
+                    .frame(height: 13 * scale)
                     .opacity(state.isRecording ? 1 : 0.48)
                 if state.isRecording && state.showsWords && state.smartAvailable {
-                    SmartSwitch(active: state.smartArmed, toggle: smart)
+                    SmartSwitch(scale: scale, active: state.smartArmed, toggle: smart).previewButton()
                 }
             } else {
                 footer
             }
-            OverlayCloseButton(canCancel: state.canCancel, dismiss: dismiss)
+            OverlayCloseButton(scale: scale, canCancel: state.canCancel, dismiss: dismiss).previewButton()
         }
-        .font(.system(size: 10, weight: .medium))
-        .frame(height: 24)
-        .padding(.horizontal, 10)
-        .padding(.top, 8)
+        .font(.system(size: 10 * scale, weight: .medium))
+        .frame(height: 24 * scale)
+        .padding(.horizontal, 10 * scale)
+        .padding(.top, 8 * scale)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .overlay(alignment: .top) {
             // Reserve a stable coordinate space for every row. The window
             // reveals it from the top without rewrapping the transcript.
             if state.showsWords && state.usesTranscriptLine {
-                TranscriptLine(
-                    text: state.text,
-                    phase: state.canCopy ? .result : state.isRecording ? .live : .holding,
-                    animated: !reduceMotion,
-                    rowsChanged: { rowsChanged($0, session) }
-                )
-                .id(session)
-                .frame(height: TranscriptStripView.stripHeight)
-                .padding(.horizontal, 14)
-                .offset(y: 32)
-                .accessibilityLabel(state.text)
+                GeometryReader { frame in
+                    TranscriptLine(
+                        text: state.text,
+                        scale: state.scale,
+                        phase: state.canCopy ? .result : state.isRecording ? .live : .holding,
+                        animated: !reduceMotion,
+                        rowsChanged: { rowsChanged($0, session) }
+                    )
+                    .id(session)
+                    .frame(width: frame.size.width / scale, height: TranscriptStripView.stripHeight)
+                    .accessibilityLabel(state.text)
+                    .scaleEffect(scale, anchor: .topLeading)
+                }
+                .padding(.horizontal, 14 * scale)
+                .offset(y: 32 * scale)
                 .allowsHitTesting(false)
             }
         }
@@ -784,21 +1039,23 @@ private struct LiveTranscriptOverlayView: View {
                     // Reveal the caption only once a whole line fits inside
                     // the growing glass. Insertion never waits for this.
                     let top = 37 + CGFloat(max(1, state.rows)) * TranscriptStripView.rowHeight
-                    let available = frame.size.height - top
+                    let available = frame.size.height / scale - top
                     footer
-                        .padding(.horizontal, 12)
-                        .offset(y: top)
+                        .padding(.horizontal, 12 * scale)
+                        .offset(y: top * scale)
                         .opacity(min(1, max(0, Double(available - 24) / 6)))
                 }
             }
         }
         .foregroundStyle(Color.white)
-        .background(ZegSurface())
-        .padding(2)
+        .background(ZegSurface(scale: scale))
+        .padding(2 * scale)
+        .coordinateSpace(name: "preview")
+        .onPreferenceChange(PreviewButtons.self, perform: buttonsChanged)
     }
 
     private var footer: some View {
-        HStack(spacing: 5) {
+        HStack(spacing: 5 * scale) {
             if state.canCopy {
                 if !state.status.isEmpty, state.copySucceeded != true {
                     Image(systemName: "exclamationmark.circle")
@@ -808,9 +1065,9 @@ private struct LiveTranscriptOverlayView: View {
                     if state.hasFooter { status.help(state.statusDescription ?? state.status) }
                 }
                 Spacer(minLength: 0)
-                ResultRing(timer: state.countdown, reduceMotion: reduceMotion)
-                continueButton
-                copyButton
+                ResultRing(scale: scale, timer: state.countdown, reduceMotion: reduceMotion)
+                continueButton.previewButton()
+                copyButton.previewButton()
             } else {
                 if state.hasFooter { Spacer(minLength: 0) }
                 if state.isWorking && !reduceMotion {
@@ -823,8 +1080,8 @@ private struct LiveTranscriptOverlayView: View {
                 if !state.hasFooter { Spacer(minLength: 0) }
             }
         }
-        .font(.system(size: 10.5, weight: .medium))
-        .frame(height: 24)
+        .font(.system(size: 10.5 * scale, weight: .medium))
+        .frame(height: 24 * scale)
     }
 
     private var status: some View {
@@ -839,16 +1096,17 @@ private struct LiveTranscriptOverlayView: View {
     private var continueButton: some View {
         let unavailable = state.smartResult != nil && !state.showsWords
         return Button(action: resume) {
-            HStack(spacing: 4) {
+            HStack(spacing: 4 * scale) {
                 Image(systemName: "waveform.badge.plus")
                 Text("Continue dictation")
             }
-            .font(.system(size: 10.5, weight: .semibold))
+            .font(.system(size: 10.5 * scale, weight: .semibold))
             .lineLimit(1)
             .foregroundStyle(Color.zegRecording)
-            .frame(width: 125, height: 24)
+            .frame(width: 125 * scale, height: 24 * scale)
             .background(Color.zegRecording.opacity(hoveringContinue ? 0.26 : 0.13), in: Capsule())
-            .overlay(Capsule().strokeBorder(Color.zegRecording.opacity(0.44), lineWidth: 0.7))
+            .overlay(Capsule().strokeBorder(Color.zegRecording.opacity(0.44), lineWidth: 0.7 * scale))
+            .clipShape(Capsule())
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -862,15 +1120,16 @@ private struct LiveTranscriptOverlayView: View {
 
     private var copyButton: some View {
         Button(action: { copy(false) }) {
-            HStack(spacing: 4) {
+            HStack(spacing: 4 * scale) {
                 Image(systemName: state.copySucceeded == true ? "checkmark" : "doc.on.doc")
                 Text(state.copySucceeded == true ? "Copied" :
                         state.copySucceeded == false ? "Retry" : "Copy")
             }
-            .font(.system(size: 10.5, weight: .semibold))
-            .frame(width: 64, height: 24)
+            .font(.system(size: 10.5 * scale, weight: .semibold))
+            .frame(width: 64 * scale, height: 24 * scale)
             .background(.white.opacity(hoveringCopy ? 0.24 : 0.13), in: Capsule())
-            .overlay(Capsule().strokeBorder(.white.opacity(0.30), lineWidth: 0.7))
+            .overlay(Capsule().strokeBorder(.white.opacity(0.30), lineWidth: 0.7 * scale))
+            .clipShape(Capsule())
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -888,6 +1147,7 @@ private struct LiveTranscriptOverlayView: View {
 /// Keep level changes local to this view. The transcript never participates
 /// in meter redraws, and removing the meter cancels sampling immediately.
 private struct InputTrace: View {
+    let scale: CGFloat
     let readLevel: @MainActor () async -> Float?
     let reduceMotion: Bool
     let recording: Bool
@@ -899,7 +1159,7 @@ private struct InputTrace: View {
             Canvas { context, size in
                 let t = min(1, max(0, timeline.date.timeIntervalSince(updatedAt) / 0.05))
                 let step = size.width / CGFloat(levels.count - 1)
-                let width = min(1.7, step * 0.62)
+                let width = min(1.7 * scale, step * 0.62)
                 for (i, level) in levels.enumerated() {
                     let x = step * (CGFloat(i) + 0.5 - (reduceMotion ? 1 : t))
                     let height = max(width, size.height * level)
@@ -953,6 +1213,7 @@ private struct PulsingStatus: View {
 }
 
 struct ResultRing: View {
+    var scale: CGFloat = 1
     let timer: ResultCountdown?
     let reduceMotion: Bool
 
@@ -962,19 +1223,19 @@ struct ResultRing: View {
             let seconds = Int(ceil(remaining ?? 0))
             let fill = remaining.map { $0 > 0 && !reduceMotion ? Double(seconds) - $0 : 1 } ?? 1
             ZStack {
-                Circle().stroke(.white.opacity(0.18), lineWidth: 1.4)
+                Circle().stroke(.white.opacity(0.18), lineWidth: 1.4 * scale)
                 Circle().trim(from: 0, to: fill)
-                    .stroke(Color.zegRecording, style: StrokeStyle(lineWidth: 1.4, lineCap: .round))
+                    .stroke(Color.zegRecording, style: StrokeStyle(lineWidth: 1.4 * scale, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                 if timer == nil {
-                    Image(systemName: "pause.fill").font(.system(size: 7))
+                    Image(systemName: "pause.fill").font(.system(size: 7 * scale))
                 } else {
                     Text(String(seconds))
-                        .font(.system(size: 9, weight: .semibold).monospacedDigit())
+                        .font(.system(size: 9 * scale, weight: .semibold).monospacedDigit())
                 }
             }
             .foregroundStyle(.white.opacity(0.82))
-            .frame(width: 19, height: 19)
+            .frame(width: 19 * scale, height: 19 * scale)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(timer == nil ? "Held open" : seconds == 0 ? "Fading" : "\(seconds) seconds until fade")
         }

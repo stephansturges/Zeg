@@ -13,6 +13,7 @@ import Testing
     #expect(settings.language == .automatic)
     #expect(settings.launchAtLogin == false)
     #expect(settings.liveTranscriptOverlayEnabled == false)
+    #expect(settings.previewPercent == 100)
     #expect(settings.clipboardCompatibilityEnabled == false)
     #expect(settings.cleanup == CleanupSettings())
     #expect(settings.cleanup.isEnabled)
@@ -35,6 +36,7 @@ import Testing
         language: .ukrainian,
         launchAtLogin: true,
         liveTranscriptOverlayEnabled: true,
+        previewPercent: 160,
         clipboardCompatibilityEnabled: true,
         cleanup: CleanupSettings(
             isEnabled: false,
@@ -55,6 +57,7 @@ import Testing
     let legacy = #"{"hotkey":{"keyCode":49,"modifiers":3},"language":"fr","launchAtLogin":false,"clipboardCompatibilityEnabled":false}"#
     let decoded = try JSONDecoder().decode(AppSettings.self, from: Data(legacy.utf8))
     #expect(decoded.transcriptionModel == .multilingual)
+    #expect(decoded.previewPercent == 100)
     #expect(decoded.language == .french)
     #expect(decoded.hotkey == .controlOptionSpace)
     #expect(!decoded.hotkey.holdToTalk)

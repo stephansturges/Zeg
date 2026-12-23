@@ -44,6 +44,8 @@ public enum TranscriptionModel: String, CaseIterable, Codable, Identifiable, Sen
 public struct AppSettings: Codable, Equatable, Sendable {
     public static let copyDelayRange = 1...10
     public static let defaultCopyDelay = 5
+    public static let previewPercentRange = 80...200
+    public static let defaultPreviewPercent = 100
     public var hotkey: HotkeyConfiguration
     /// An optional NSEvent button number (2 is middle click; 3+ are extra
     /// mouse/accessory buttons). The keyboard shortcut remains available.
@@ -54,6 +56,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var launchAtLogin: Bool
     public var liveTranscriptOverlayEnabled: Bool
     public var copyDelaySeconds: Int
+    public var previewPercent: Int
     public var clipboardCompatibilityEnabled: Bool
     public var cleanup: CleanupSettings
 
@@ -66,6 +69,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         launchAtLogin: Bool = false,
         liveTranscriptOverlayEnabled: Bool = false,
         copyDelaySeconds: Int = Self.defaultCopyDelay,
+        previewPercent: Int = Self.defaultPreviewPercent,
         clipboardCompatibilityEnabled: Bool = false,
         cleanup: CleanupSettings = CleanupSettings()
     ) {
@@ -77,6 +81,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         self.launchAtLogin = launchAtLogin
         self.liveTranscriptOverlayEnabled = liveTranscriptOverlayEnabled
         self.copyDelaySeconds = Self.boundedDelay(copyDelaySeconds)
+        self.previewPercent = Self.boundedPercent(previewPercent)
         self.clipboardCompatibilityEnabled = clipboardCompatibilityEnabled
         self.cleanup = cleanup
     }
@@ -92,6 +97,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         case launchAtLogin
         case liveTranscriptOverlayEnabled
         case copyDelaySeconds
+        case previewPercent
         case clipboardCompatibilityEnabled
         case cleanup
     }
@@ -119,6 +125,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
             ) ?? false,
             copyDelaySeconds: try values.decodeIfPresent(Int.self, forKey: .copyDelaySeconds)
                 ?? Self.defaultCopyDelay,
+            previewPercent: try values.decodeIfPresent(Int.self, forKey: .previewPercent)
+                ?? Self.defaultPreviewPercent,
             clipboardCompatibilityEnabled: try values.decodeIfPresent(
                 Bool.self,
                 forKey: .clipboardCompatibilityEnabled
@@ -132,10 +140,15 @@ public struct AppSettings: Codable, Equatable, Sendable {
         min(copyDelayRange.upperBound, max(copyDelayRange.lowerBound, seconds))
     }
 
+    public static func boundedPercent(_ percent: Int) -> Int {
+        min(previewPercentRange.upperBound, max(previewPercentRange.lowerBound, percent))
+    }
+
     public func normalizedForSelectedModel() -> AppSettings {
         var copy = self
         if !transcriptionModel.supports(language) { copy.language = .automatic }
         copy.copyDelaySeconds = Self.boundedDelay(copyDelaySeconds)
+        copy.previewPercent = Self.boundedPercent(previewPercent)
         return copy
     }
 }

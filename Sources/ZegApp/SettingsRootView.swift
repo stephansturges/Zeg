@@ -102,10 +102,13 @@ private struct DictationSettingsView: View {
                     get: { model.settings.liveTranscriptOverlayEnabled },
                     set: model.setLiveTranscriptOverlay
                 ))
+                LabeledContent("Preview size") {
+                    PreviewSizeSlider(model: model).frame(width: 216)
+                }
                 LabeledContent("Preview cooldown") {
                     PreviewCooldownSlider(model: model).frame(width: 216)
                 }
-                Text("Live words use extra processing and are visible during screen sharing. The cooldown gives you time to copy a finished transcription before the three-second fade. Hover to keep it open.")
+                Text("Live words are visible during screen sharing. Click the percentage to reset the size. Hover over the result to pause the countdown and three-second fade. Drag the preview right to dismiss it.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -133,13 +136,51 @@ private struct DictationSettingsView: View {
     }
 }
 
+struct PreviewSizeSlider: View {
+    let model: ZegFrontendModel
+
+    var body: some View {
+        let percent = model.settings.previewPercent
+        let range = AppSettings.previewPercentRange
+        HStack(spacing: 8) {
+            Slider(value: Binding(
+                get: { Double(model.settings.previewPercent) },
+                set: { model.setPreviewPercent(Int($0.rounded())) }
+            ), in: Double(range.lowerBound)...Double(range.upperBound), step: 10) {
+                Text("Preview size")
+            } onEditingChanged: { editing in
+                model.previewSizeEditing(editing)
+            }
+            .labelsHidden()
+            .tint(Color.zegRecording)
+            .accessibilityLabel("Preview size")
+            .accessibilityValue(Text("\(percent) percent"))
+            Button {
+                model.setPreviewPercent(AppSettings.defaultPreviewPercent)
+            } label: {
+                Text("\(percent)%")
+                    .monospacedDigit()
+                    .font(.callout.weight(.medium))
+                    .foregroundStyle(Color.zegRecording)
+                    .frame(width: 41, alignment: .trailing)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Reset preview size to 100 percent")
+            .help("Reset to 100%")
+        }
+        .help("Resize the preview from 80% to 200%")
+        .onDisappear { model.previewSizeEditing(false) }
+    }
+}
+
 struct PreviewCooldownSlider: View {
     let model: ZegFrontendModel
 
     var body: some View {
         let seconds = model.settings.copyDelaySeconds
         let range = AppSettings.copyDelayRange
-        HStack(spacing: 9) {
+        HStack(spacing: 8) {
             Slider(value: Binding(
                 get: { Double(model.settings.copyDelaySeconds) },
                 set: { value in
@@ -157,7 +198,7 @@ struct PreviewCooldownSlider: View {
                 .monospacedDigit()
                 .font(.callout.weight(.medium))
                 .foregroundStyle(Color.zegRecording)
-                .frame(width: 29, alignment: .trailing)
+                .frame(width: 41, alignment: .trailing)
                 .accessibilityHidden(true)
         }
         .help("One to ten seconds before fading. Hover to keep the result open.")

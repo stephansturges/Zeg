@@ -91,6 +91,7 @@ private struct MenuGlass: View {
 
 /// The borderless floating panels own their glass outline and shadow.
 struct ZegSurface: View {
+    var scale: CGFloat = 1
     @Environment(\.accessibilityReduceTransparency) private var opaque
     @Environment(\.colorSchemeContrast) private var contrast
 
@@ -101,7 +102,7 @@ struct ZegSurface: View {
     }
 
     private var bubble: some View {
-        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 20 * scale, style: .continuous)
         return Group {
             if solid {
                 shape.fill(Color.zegGraphite)
@@ -124,7 +125,7 @@ struct ZegSurface: View {
             shape.strokeBorder(
                 LinearGradient(colors: [.white.opacity(0.52), .white.opacity(0.10), .white.opacity(0.22)],
                                startPoint: .top, endPoint: .bottom),
-                lineWidth: 0.7
+                lineWidth: 0.7 * scale
             )
         }
         .environment(\.colorScheme, .dark)

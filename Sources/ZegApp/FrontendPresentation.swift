@@ -4,7 +4,7 @@ import ZegCore
 
 enum MenuBarLayoutPresentation {
     static let mainMenuMinimumHeight: CGFloat = 504
-    static let mainMenuIdealHeight: CGFloat = 552
+    static let mainMenuIdealHeight: CGFloat = 586
     static let mainMenuMaximumHeight: CGFloat = 670
 }
 

@@ -10,6 +10,27 @@ final class TranscriptStripView: NSView {
     nonisolated static let rowHeight: CGFloat = 18
     nonisolated static let stripHeight = 3 * rowHeight
     var onRowCountChange: ((Int) -> Void)?
+    var previewScale: CGFloat = 1 {
+        didSet {
+            if oldValue != previewScale { updateResolution() }
+        }
+    }
+
+    // Keep word layout in the original coordinate space, while giving
+    // enlarged text enough backing pixels to stay sharp.
+    private var resolution: CGFloat { (window?.backingScaleFactor ?? 2) * max(1, previewScale) }
+
+    private func updateResolution() {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        for glyph in glyphs.values { glyph.layer.contentsScale = resolution }
+        CATransaction.commit()
+    }
+
+    override func viewDidChangeBackingProperties() {
+        super.viewDidChangeBackingProperties()
+        updateResolution()
+    }
 
     private struct Word {
         let text: String
@@ -195,7 +216,7 @@ final class TranscriptStripView: NSView {
             onRowCountChange?(rowCount)
         }
 
-        let scale = window?.backingScaleFactor ?? 2
+        let scale = resolution
         // After the last matching occurrence, existing slots are corrections.
         // Only additional words get the longer, staggered entrance.
         let lastMatch = matches.lastIndex(where: { $0 != nil })

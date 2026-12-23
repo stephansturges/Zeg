@@ -108,12 +108,21 @@ struct MenuBarContentView: View {
                         detail: model.smartByDefault ? "Turning off also disables Smart Mode" : "Visible when sharing your screen", isOn: liveTranscriptOverlayBinding
                     )
                     .help("Show a live preview in the corner of the screen")
-                    HStack(spacing: 10) {
-                        Image(systemName: "timer")
-                            .frame(width: 19)
-                            .accessibilityHidden(true)
-                        Text("Preview cooldown").fixedSize()
-                        PreviewCooldownSlider(model: model)
+                    Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 11) {
+                        GridRow {
+                            Image(systemName: "textformat.size")
+                                .frame(width: 19)
+                                .accessibilityHidden(true)
+                            Text("Preview size").fixedSize()
+                            PreviewSizeSlider(model: model)
+                        }
+                        GridRow {
+                            Image(systemName: "timer")
+                                .frame(width: 19)
+                                .accessibilityHidden(true)
+                            Text("Preview cooldown").fixedSize()
+                            PreviewCooldownSlider(model: model)
+                        }
                     }
                 }
                 .padding(.horizontal, 20)
