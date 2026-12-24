@@ -25,6 +25,7 @@ extension AsrManager {
                 actualAudioFrames: nil,  // Will be calculated from originalLength
                 decoderState: &decoderState,
                 isLastChunk: true,  // Single-chunk: always first and last
+                preview: preview,
                 language: language
             )
 

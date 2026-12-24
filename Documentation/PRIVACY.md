@@ -118,6 +118,9 @@ is no second recorder or saved level history.
 
 Live text is optional and off by default. When enabled, Zeg requests
 a preview roughly four times per second from at most the last eight seconds of audio.
+For the selected speech model, a smaller Core ML graph prepares in the
+background using silence. The full graph handles live words until the
+smaller one is available. Both use the same microphone buffer.
 The panel grows down to three lines, then scrolls upward. The actual interval depends
 on model speed. Preview uses extra energy, and nearby people, screenshots
 and screen sharing may reveal the displayed words. Turning it off hides

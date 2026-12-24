@@ -94,6 +94,22 @@ import Testing
         model: model
     )
     #expect(!transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+    // A fallback-only build can pass a final-transcription smoke test. Require
+    // a real short-graph prediction as well, then exercise the full fallback.
+    let deadline = ContinuousClock.now + .seconds(90)
+    while !(await engine.isPreviewEncoderReady), ContinuousClock.now < deadline {
+        try await Task.sleep(for: .milliseconds(100))
+    }
+    try #require(await engine.isPreviewEncoderReady)
+    let rate = audioFile.processingFormat.sampleRate
+    let clip = CapturedAudio(samples: Array(samples.prefix(Int(rate * 8))), sampleRate: rate)
+    let short = try await engine.preview(clip, language: .automatic, model: model)
+    #expect(!short.isEmpty)
+    #expect(await engine.isPreviewEncoderReady)
+    await engine.setPreviewEnabled(false)
+    #expect(await !engine.isPreviewEncoderReady)
+    let full = try await engine.preview(clip, language: .automatic, model: model)
+    #expect(full == short)
     // The compact checkpoint used to invent a sentence on a quiet microphone.
     let silent = CapturedAudio(samples: .init(repeating: 0, count: 8 * 16_000), sampleRate: 16_000)
     #expect(try await engine.transcribe(silent, language: .automatic, model: model).isEmpty)

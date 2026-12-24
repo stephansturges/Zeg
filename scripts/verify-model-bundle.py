@@ -20,7 +20,7 @@ APPROVED_MANIFESTS = (
 )
 
 # Both QVAC checkpoints use the same token IDs. Keep this exception tied
-# to the exact file, digest and two owners. Never allow shared weights.
+# to the exact file, digest and two owners. Never share weights across models.
 SHARED_VOCABULARY = "b457dc80441f88fca83f5bea0dd3bc1e07ffdc29748843dbf5e5c43bc84db3fd"
 VOCABULARY_OWNERS = {
     ("TranscribePsy2-0.6B", "vocabulary.json"),

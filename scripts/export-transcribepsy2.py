@@ -8,10 +8,10 @@
 #     "torch==2.15.0",
 # ]
 # ///
-"""Build the three local TranscribePsy2 graphs from a pinned, verified NeMo archive.
+"""Build the local TranscribePsy2 graphs from a pinned, verified NeMo archive.
 
 Only the build machine needs Python. The app supplies log-mel features and
-executes a fixed-size encoder and two single-step token graphs. The exported
+executes two fixed encoder sizes and two single-step token graphs. The exported
 weights and graphs are verified again against the checked-in manifest.
 """
 
@@ -69,7 +69,7 @@ class EncodeLayer(nn.Module):
         self.width = width
         self.head = width // 8
         self.layer = layer
-        # The 15-second window has a fixed index grid. Project the relative
+        # Each fixed window has its own index grid. Project the relative
         # position bank once, outside inference, for each attention layer.
         proj = layer["self_attn.linear_pos.weight"]
         self.positions = (proj.double() @ pos).float().reshape(1, 8, self.head, -1)
@@ -195,7 +195,7 @@ class Joint(nn.Module):
         return best.int(), confidence, duration.int(), tokens
 
 
-def export(module, inputs, outputs, quantize, folder, compiler):
+def convert(module, inputs, outputs, quantize):
     import coremltools as ct
 
     with torch.inference_mode():
@@ -224,15 +224,87 @@ def export(module, inputs, outputs, quantize, folder, compiler):
             )
             ml = opt.linear_quantize_weights(ml, config=config)
         ml.user_defined_metadata.clear()
-        with tempfile.TemporaryDirectory() as work:
-            package = Path(work) / "model.mlpackage"
-            ml.save(str(package))
-            subprocess.run([compiler, package, folder], check=True)
+        return ml
+
+
+def export(module, inputs, outputs, quantize, folder, compiler):
+    ml = convert(module, inputs, outputs, quantize)
+    with tempfile.TemporaryDirectory() as work:
+        package = Path(work) / "model.mlpackage"
+        ml.save(str(package))
+        subprocess.run([compiler, package, folder], check=True)
     print("generated", folder, flush=True)
 
 
+def share_weights(model, writer, offsets):
+    """Deduplicate before compilation. Keep two macOS 14 ML Programs."""
+    from coremltools.libmilstoragepython import _BlobStorageReader
+    from coremltools.proto import MIL_pb2 as mil
+
+    spec = model.get_spec()
+    reader = _BlobStorageReader(str(Path(model.weights_dir) / "weight.bin"))
+    formats = {
+        mil.FLOAT16: (reader.read_fp16_data, writer.write_fp16_data),
+        mil.INT8: (reader.read_int8_data, writer.write_int8_data),
+    }
+    block, = spec.mlProgram.functions["main"].block_specializations.values()
+    for op in block.operations:
+        for name in sorted(op.attributes):
+            value = op.attributes[name]
+            if not value.HasField("blobFileValue"):
+                continue
+            blob = value.blobFileValue
+            if blob.fileName != "@model_path/weights/weight.bin":
+                raise ValueError(f"Unexpected encoder weights: {blob.fileName}")
+            dtype = value.type.tensorType.dataType
+            read, write = formats[dtype]
+            data = read(blob.offset)
+            key = (dtype, hashlib.sha256(data).digest())
+            if key not in offsets:
+                offsets[key] = write(data)
+            blob.offset = offsets[key]
+    return spec
+
+
+def export_encoders(cfg, sd, out, compiler):
+    import coremltools as ct
+    from coremltools.libmilstoragepython import _BlobStorageWriter
+
+    with tempfile.TemporaryDirectory() as work:
+        weights = Path(work) / "weights"
+        weights.mkdir()
+        writer = _BlobStorageWriter(str(weights / "weight.bin"))
+        offsets = {}
+        specs = {}
+        # The full 15-second graph remains available for final recognition.
+        # The 8-second preview has 32 spare frames for alignment and edge padding.
+        for name, frames in [("Encoder", 1501), ("Preview", 832)]:
+            model = convert(
+                Encoder(cfg["encoder"], sd, frames),
+                [
+                    ("mel", torch.zeros(1, 128, frames)),
+                    ("mel_length", torch.tensor([frames], dtype=torch.int32)),
+                ],
+                [("encoder", np.float32), ("encoder_length", np.int32)],
+                True,
+            )
+            specs[name] = share_weights(model, writer, offsets)
+            del model
+        del writer
+        for name, spec in specs.items():
+            package = Path(work) / (name + ".mlpackage")
+            ct.utils.save_spec(spec, str(package), weights_dir=str(weights))
+            subprocess.run([compiler, package, out / (name + ".mlmodelc")], check=True)
+        full = out / "Encoder.mlmodelc/weights/weight.bin"
+        short = out / "Preview.mlmodelc/weights/weight.bin"
+        with full.open("rb") as a, short.open("rb") as b:
+            if hashlib.file_digest(a, "sha256").digest() != hashlib.file_digest(b, "sha256").digest():
+                raise ValueError("Core ML did not preserve the shared encoder weights")
+        short.unlink()
+        short.hardlink_to(full)
+
+
 def build(kind, root, out, compiler):
-    frames = 1501  # 15 seconds at a 10 ms hop, plus the centered end frame
     name, digest = SOURCES[kind]
     cfg, sd = checkpoint(root / name, digest)
     width = cfg["encoder"]["d_model"]
@@ -277,17 +349,7 @@ def build(kind, root, out, compiler):
         out / "JointDecisionv3.mlmodelc",
         compiler,
     )
-    export(
-        Encoder(cfg["encoder"], sd, frames),
-        [
-            ("mel", torch.zeros(1, 128, frames)),
-            ("mel_length", torch.tensor([frames], dtype=torch.int32)),
-        ],
-        [("encoder", f32), ("encoder_length", i32)],
-        True,
-        out / "Encoder.mlmodelc",
-        compiler,
-    )
+    export_encoders(cfg, sd, out, compiler)
 
 
 if __name__ == "__main__":

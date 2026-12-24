@@ -6,7 +6,7 @@ library are separate, checksum-verified build inputs.
 
 ## Prerequisites
 
-Use Git, Python 3, `uv`, `jq` and Xcode 27.2 with Swift 6. Select the matching
+Use Git, Python 3, `uv`, `jq` and Xcode 27.3 with Swift 6. Select the matching
 Xcode installation in Xcode’s Command Line Tools settings. Confirm your
 toolchain before compiling the Metal library.
 
@@ -45,15 +45,22 @@ login, model server or additional training.
 
 ```sh
 ./scripts/fetch-models.sh
-./scripts/build-metallib.sh
+./scripts/build-metallib.sh --candidate
 ./scripts/build-app-bundle.sh
 open .build/distribution/Zeg.app
 ```
 
+Build 28 uses Xcode 27.3 for the app. We kept the reviewed Metal lock
+from SDK 27.2. With the pinned Apple Metal compiler 32023.922, SDK 27.3
+produced the exact same library. The `--candidate` flag keeps the new
+SDK record separate from the checked-in manifest. Packaging checks the
+library against the original SHA-256 and length. With the reference
+27.2 toolchain, run `./scripts/build-metallib.sh` without that flag.
+
 The bundle script passes the selected macOS SDK to the linker and checks
-the version recorded in the executable. With Xcode 27.2, `xcrun vtool
+the version recorded in the executable. With Xcode 27.3, `xcrun vtool
 -show-build .build/distribution/Zeg.app/Contents/MacOS/Zeg` should report
-`minos 14.0` and `sdk 27.2`. These keep support for older Macs and let
+`minos 14.0` and `sdk 27.3`. These keep support for older Macs and let
 current macOS display its native controls.
 
 The fetch script obtains the pinned NeMo checkpoints, exports their
@@ -68,14 +75,14 @@ isolated Python 3.12 environment through `uv` and Apple's local Core ML
 compiler. Only the verified runtime assets go in the app. A complete
 verified export is reused on the next build. The app runs offline.
 
-**Updating a checkout from 0.1.3 or 0.1.4?** The speech models and
-S1-mini can be reused. Version 0.1.5 changes the 20 MB Smart Mode adapter.
-The fetcher leaves an existing adapter in place if its checksum differs.
-Move the old `.build/models/SmartMode` directory to a new backup location
-outside the bundle, then run `./scripts/fetch-models.sh` again. It checks
-the other three models and fetches the new adapter. Keep the hashes in
-`Models/SmartMode.json` intact. Changing files inside a signed copy of
-Zeg invalidates the signature.
+**Updating an existing checkout?** Build 28 adds a shorter preview graph
+to each speech export. Move both older `.build/models/TranscribePsy2-*`
+directories to a backup location before fetching. You can reuse the
+original checkpoints and both 0.1.5 editing assets. When upgrading from
+0.1.3 or 0.1.4, move the older `.build/models/SmartMode` directory aside
+as well. The fetcher leaves existing files with mismatched checksums
+alone. Keep the manifests intact. Changing files inside a signed copy
+of Zeg invalidates the signature.
 
 Set `ZEG_CHECKPOINT_DIR` to a directory containing both original
 `.nemo` files to reuse existing downloads. [Model lock](../Models/README.md)

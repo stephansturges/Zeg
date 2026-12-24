@@ -5,8 +5,8 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 app_name="Zeg"
 bundle_id="com.stephansturges.zeg"
-version="${VERSION:-0.1.5}"
-build_number="${BUILD_NUMBER:-27}"
+version="${VERSION:-0.1.6}"
+build_number="${BUILD_NUMBER:-28}"
 architecture="${ARCHITECTURE:-arm64}"
 model_dir="${MODEL_DIR:-$repo_root/.build/models/TranscribePsy2-0.6B}"
 compact_model_dir="${COMPACT_MODEL_DIR:-$repo_root/.build/models/TranscribePsy2-250M-EU-sub}"
@@ -20,8 +20,8 @@ usage() {
 Usage: scripts/build-app-bundle.sh [options]
 
 Options:
-  --version VERSION       Marketing version (default: VERSION or 0.1.5)
-  --build NUMBER          Integer build number (default: BUILD_NUMBER or 27)
+  --version VERSION       Marketing version (default: VERSION or 0.1.6)
+  --build NUMBER          Integer build number (default: BUILD_NUMBER or 28)
   --model-dir PATH        Verified model directory
   --compact-model-dir PATH  Verified Compact (250M) model directory
   --s1-model-dir PATH     Verified S1-mini GGUF directory
@@ -121,15 +121,13 @@ from pathlib import Path
 import sys
 
 root = Path(sys.argv[1])
-total = sum(
-    json.loads((root / "Models" / name).read_text(encoding="utf-8"))["totalSize"]
-    for name in (
-        "TranscribePsy2-0.6B.json",
-        "TranscribePsy2-250M-EU-sub.json",
-        "s1-mini-gguf.json",
-        "SmartMode.json",
-    )
-)
+# Both fixed graphs have a manifest entry for the same immutable
+# file. Each speech model gets one physical copy during staging.
+total = 0
+for name in ("TranscribePsy2-0.6B", "TranscribePsy2-250M-EU-sub", "s1-mini-gguf", "SmartMode"):
+    manifest = json.loads((root / "Models" / (name + ".json")).read_text())
+    total += sum(item["size"] for item in manifest["files"]
+                 if item["path"] != "Preview.mlmodelc/weights/weight.bin")
 total += Path(sys.argv[2]).stat().st_size
 total += Path(sys.argv[3]).stat().st_size
 print(total + 64 * 1024 * 1024)
@@ -191,12 +189,25 @@ ditto "$icon" "$resources/Zeg.icns"
 /usr/libexec/PlistBuddy -c 'Add :CFBundleIconFile string Zeg' "$contents/Info.plist"
 chmod 644 "$contents/Info.plist" "$resources/Zeg.icns"
 
-ditto "$model_dir" "$resources/Models/TranscribePsy2-0.6B"
+# The compiler resolved both graphs against one table of weight records.
+# Link within each sealed model, even if a copy of the input cache lost
+# its hard links. Both files are pinned to the same digest in the manifest.
+stage_speech_model() {
+  local src="$1" dst="$2" component
+  mkdir -p "$dst/Preview.mlmodelc/weights"
+  for component in Encoder Decoder JointDecisionv3; do
+    ditto "$src/$component.mlmodelc" "$dst/$component.mlmodelc"
+  done
+  for component in coremldata.bin model.mil; do
+    ditto "$src/Preview.mlmodelc/$component" "$dst/Preview.mlmodelc/$component"
+  done
+  ln "$dst/Encoder.mlmodelc/weights/weight.bin" "$dst/Preview.mlmodelc/weights/weight.bin"
+}
+full_root="$resources/Models/TranscribePsy2-0.6B"
 compact_root="$resources/Models/TranscribePsy2-250M-EU-sub"
-mkdir -p "$compact_root"
-for component in Encoder Decoder JointDecisionv3; do
-  ditto "$compact_model_dir/$component.mlmodelc" "$compact_root/$component.mlmodelc"
-done
+stage_speech_model "$model_dir" "$full_root"
+stage_speech_model "$compact_model_dir" "$compact_root"
+ditto "$model_dir/vocabulary.json" "$full_root/vocabulary.json"
 # The two verified vocabularies are byte-identical. Share one regular
 # file within the sealed bundle and keep each model independently usable.
 shared_vocabulary="$resources/Models/TranscribePsy2-0.6B/vocabulary.json"
@@ -252,6 +263,12 @@ mv "$held_manifest" "$resources/Models/Manifests/s1-mini-gguf.json"
 "$repo_root/scripts/check-attribution.py" --app "$app"
 
 "$repo_root/scripts/build-smart-helper.sh" "$app" "$bin_dir/ZegSmart"
+
+# Private build caches can have mode 0600. A copy installed in
+# /Applications must also work for the other accounts on that Mac.
+find "$app" -type d -exec chmod 755 {} +
+find "$app" -type f -exec chmod 644 {} +
+chmod 755 "$contents/MacOS/$app_name" "$contents/Helpers/ZegSmart.app/Contents/MacOS/ZegSmart"
 
 # Seal the complete development bundle so LaunchServices can validate its
 # Info.plist and resources. This anonymous ad-hoc signature carries no trusted

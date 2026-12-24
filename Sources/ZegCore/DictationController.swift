@@ -389,6 +389,10 @@ public final class DictationController {
             enginePreparationModel = nil
         }
         if settings.liveTranscriptOverlayEnabled != previousSettings.liveTranscriptOverlayEnabled {
+            Task { [weak self] in
+                guard let self else { return }
+                await self.transcriptionEngine.setPreviewEnabled(self.settings.liveTranscriptOverlayEnabled)
+            }
             // Hiding the overlay cancels an active Smart rewrite, including its pending insertion.
             if !settings.liveTranscriptOverlayEnabled && smartModeRequested {
                 requestCancel()
@@ -608,8 +612,10 @@ public final class DictationController {
         }
         let previous = enginePreparationTask
         let engine = transcriptionEngine
-        let task = Task(priority: .userInitiated) { [logger, signposter] in
+        let task = Task(priority: .userInitiated) { [weak self, logger, signposter] in
             _ = await previous?.result
+            try Task.checkCancellation()
+            if let self { await engine.setPreviewEnabled(self.settings.liveTranscriptOverlayEnabled) }
             try Task.checkCancellation()
             logger.info(.modelPreparationStarted)
             let interval = signposter.begin(.modelPreparationStarted)

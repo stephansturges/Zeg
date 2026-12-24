@@ -8,10 +8,10 @@ Zeg builds its own Core ML graphs from two NeMo checkpoints published by
 Tether Data, S.A. de C.V. Their model cards include training data,
 acknowledgements, model lineage and licensing information.
 
-| Setting | Checkpoint and pinned revision | Runtime bytes |
+| Setting | Checkpoint and pinned revision | Unique bytes per bundle |
 | --- | --- | ---: |
-| Compact | [TranscribePsy2-250M-EU-sub](https://huggingface.co/qvac/TranscribePsy2-250M-EU-sub/blob/c3f5ba66eac916473f9ca74b22cacfc292382200/README.md) | 267,192,817 |
-| Multilingual | [TranscribePsy2-0.6B](https://huggingface.co/qvac/TranscribePsy2-0.6B/blob/262713ce81f8284619a16847a53c98554b07ee4c/README.md) | 632,139,682 |
+| Compact | [TranscribePsy2-250M-EU-sub](https://huggingface.co/qvac/TranscribePsy2-250M-EU-sub/blob/c3f5ba66eac916473f9ca74b22cacfc292382200/README.md) | 271,399,628 |
+| Multilingual | [TranscribePsy2-0.6B](https://huggingface.co/qvac/TranscribePsy2-0.6B/blob/262713ce81f8284619a16847a53c98554b07ee4c/README.md) | 638,239,185 |
 
 Both checkpoints are distributed under [Apache 2.0](../LICENSES/FluidAudio-Apache-2.0.txt).
 The 0.6B model fine-tunes [NVIDIA Parakeet TDT 0.6B v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3).
@@ -32,13 +32,17 @@ uses the winning token, its probability and duration. If a specified
 language rejects that token, Accelerate ranks the top 64 alternatives
 from the same half-precision scores. The runtime calculates log-mel
 features with vDSP.
-Core ML runs the fixed-shape encoder. On macOS 26 and later Accelerate
+Core ML runs two fixed shapes for the selected checkpoint. Live previews
+use 832 mel frames once that graph is ready. Final recognition, longer
+windows and fallback use 1,501. Both graphs share a weight file on disk.
+The sizes above count that file once per bundle and include the shared
+151,282-byte vocabulary in each row. On macOS 26 and later Accelerate
 runs the decoder and joint network when available, with Core ML as the
 fallback. These operations can change results relative to other decoders.
 
 The [Compact](../Models/TranscribePsy2-250M-EU-sub.json) and
 [Multilingual](../Models/TranscribePsy2-0.6B.json) manifests lock each
-source revision, checkpoint size and SHA-256, and the ten resulting
+source revision, checkpoint size and SHA-256, and the 13 resulting
 runtime files per model. The build [instructions](BUILDING.md) and
 [exporter](../scripts/export-transcribepsy2.py) describe how to reproduce
 the conversion. Only the selected speech model is opened.

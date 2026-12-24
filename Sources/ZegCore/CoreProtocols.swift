@@ -61,6 +61,7 @@ protocol SpeechWindowPreparing: LocalTranscriptionEngine {
 
 public protocol LocalTranscriptionEngine: Sendable {
     func prepare(model: TranscriptionModel) async throws
+    func setPreviewEnabled(_ enabled: Bool) async
     func transcribe(
         _ audio: CapturedAudio,
         language: DictationLanguage,
@@ -78,6 +79,8 @@ public protocol LocalTranscriptionEngine: Sendable {
 }
 
 public extension LocalTranscriptionEngine {
+    func setPreviewEnabled(_ enabled: Bool) async {}
+
     func preview(
         _ audio: CapturedAudio, language: DictationLanguage, model: TranscriptionModel
     ) async throws -> String {

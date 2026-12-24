@@ -16,7 +16,57 @@ public actor AsrManager {
 
     internal var asrModels: AsrModels?
     internal var melBank: LogMel?
-    internal var reusableMel: MLMultiArray?
+    internal var reusableMel: [Int: MLMultiArray] = [:]
+    internal var previewEncoder: MLModel?
+    private var previewLoad: Task<Void, Never>?
+
+    public var isPreviewEncoderReady: Bool { previewEncoder != nil }
+
+    deinit { previewLoad?.cancel() }
+
+    /// The full graph serves previews immediately. Compile and warm the shorter
+    /// graph off this actor, without retaining an engine being switched out.
+    public func configurePreview(at url: URL?) {
+        guard let url else {
+            previewLoad?.cancel()
+            previewLoad = nil
+            previewEncoder = nil
+            reusableMel[LogMel.previewCapacity] = nil
+            return
+        }
+        guard previewLoad == nil, let version = modelVersion else { return }
+        previewLoad = Task.detached(priority: .utility) { [weak self] in
+            do {
+                try Task.checkCancellation()
+                let config = MLModelConfiguration()
+                config.computeUnits = .cpuAndNeuralEngine
+                let model = try await MLModel.load(contentsOf: url, configuration: config)
+                try Task.checkCancellation()
+                let shape = [1, LogMel.channels, LogMel.previewCapacity].map(NSNumber.init(value:))
+                guard model.modelDescription.inputDescriptionsByName["mel"]?.multiArrayConstraint?.shape == shape
+                else { throw ASRError.modelLoadFailed }
+                let mel = try MLMultiArray(shape: shape, dataType: .float32)
+                memset(mel.dataPointer, 0, mel.count * MemoryLayout<Float>.stride)
+                let length = try MLMultiArray(shape: [1], dataType: .int32)
+                length[0] = 32
+                let input = try MLDictionaryFeatureProvider(dictionary: ["mel": mel, "mel_length": length])
+                let output = try await model.prediction(from: input)
+                guard output.featureValue(for: "encoder_length")?.multiArrayValue?[0].intValue == 4,
+                      output.featureValue(for: "encoder")?.multiArrayValue?.shape.map({ $0.intValue })
+                        == [1, LogMel.previewCapacity / ASRConstants.encoderSubsampling, version.encoderHiddenSize]
+                else { throw ASRError.modelLoadFailed }
+                await self?.finishPreviewLoad(model)
+            } catch {
+                await self?.finishPreviewLoad(nil)
+            }
+        }
+    }
+
+    private func finishPreviewLoad(_ model: MLModel?) {
+        guard !Task.isCancelled, asrModels != nil else { return }
+        previewEncoder = model
+        if model == nil { logger.info("Using full encoder for live previews") }
+    }
 
     internal let progressEmitter = ProgressEmitter()
 
@@ -98,14 +148,15 @@ public actor AsrManager {
     public var isAvailable: Bool { asrModels != nil }
 
     public func reset() {
-        reusableMel = nil
+        reusableMel.removeAll()
     }
 
     public func cleanup() {
         asrModels = nil
         vocabulary = [:]
         melBank = nil
-        reusableMel = nil
+        configurePreview(at: nil)
+        reset()
         logger.info("AsrManager resources cleaned up")
     }
 

@@ -6,6 +6,8 @@ import Foundation
 /// Reuse the FFT plan on a single ASR worker. No audio is stored in this type.
 final class LogMel {
     static let channels = 128
+    static let previewCapacity = 832
+    static let previewSamples = 8 * ASRConstants.sampleRate
     static let capacity = ASRConstants.maxModelSamples / 160 + 1
     private let fft: FFTSetup
     private let window: [Float]
@@ -41,9 +43,11 @@ final class LogMel {
     deinit { vDSP_destroy_fftsetup(fft) }
 
     func extract(_ samples: ArraySlice<Float>, length: Int, into output: MLMultiArray) throws -> Int {
-        guard !samples.isEmpty, length > 200, samples.count <= length, length <= ASRConstants.maxModelSamples,
-            output.count == Self.channels * Self.capacity, output.dataType == .float32,
-            output.strides.count == 3, output.strides[1].intValue == Self.capacity, output.strides[2] == 1
+        let capacity = output.shape.last?.intValue ?? 0
+        guard capacity == Self.capacity || (capacity == Self.previewCapacity && length <= Self.previewSamples),
+            !samples.isEmpty, length > 200, samples.count <= length, length <= ASRConstants.maxModelSamples,
+            output.count == Self.channels * capacity, output.dataType == .float32,
+            output.strides.count == 3, output.strides[1].intValue == capacity, output.strides[2] == 1
         else {
             throw ASRError.invalidAudioData
         }
@@ -86,7 +90,7 @@ final class LogMel {
                     for ch in filters.indices {
                         var energy: Float = 0x1p-24
                         for (bin, tap) in filters[ch] { energy += power[bin] * tap }
-                        mel[ch * Self.capacity + frame] = energy
+                        mel[ch * capacity + frame] = energy
                     }
                 }
             }
@@ -96,7 +100,7 @@ final class LogMel {
         var count = Int32(frames)
         let n = vDSP_Length(frames)
         for channel in 0..<Self.channels {
-            let row = mel + channel * Self.capacity
+            let row = mel + channel * capacity
             vvlogf(row, row, &count)
             var mean: Float = 0
             var squares: Float = 0
@@ -106,7 +110,7 @@ final class LogMel {
             vDSP_svesq(row, 1, &squares, n)
             var scale = 1 / (sqrtf(squares / Float(frames - 1)) + 1e-5)
             vDSP_vsmul(row, 1, &scale, row, 1, n)
-            vDSP_vclr(row + frames, 1, vDSP_Length(Self.capacity - frames))
+            vDSP_vclr(row + frames, 1, vDSP_Length(capacity - frames))
         }
         return frames
     }

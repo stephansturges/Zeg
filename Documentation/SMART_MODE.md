@@ -1,6 +1,8 @@
 # Smart Mode for people who change their minds
 
-[Download Zeg 0.1.5](https://github.com/stephansturges/Zeg/releases/tag/v0.1.5) · [Explore 35 edits](https://stephansturges.github.io/Zeg/#edits) · [Model](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA) · [Training data](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Training) · [Evaluation](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval)
+[Download Zeg 0.1.6](https://github.com/stephansturges/Zeg/releases/tag/v0.1.6) · [Explore 35 edits](https://stephansturges.github.io/Zeg/#edits) · [Model](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA) · [Training data](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Training) · [Evaluation](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval)
+
+Version 0.1.6 speeds up live speech previews and keeps the editor from 0.1.5. The comparisons below identify the version we measured.
 
 Have a clean sentence in mind? Tap **Fn**. Planning to find the sentence somewhere along the way? **Double-tap Fn.**
 
@@ -154,7 +156,7 @@ The editor picked ivory. The last option was olive. It gave no warning. On a set
 
 The [training release](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Training/tree/a785645c89aa748f71b92ff2f2b5da529b2ab748) contains **10,014,720 supervised rows** across C, D, E and G, counting replays. Round G used 184,320 messages. The 71,232 reinforcement prompts are a separate part of the corpus. The app uses **R144** from 1,440 supervised updates (138,240 messages) followed by 142 selective GRPO updates (13,824 prompts). We used synthetic examples and a small credited set of reviewed public training examples. Zeg collected no user recordings or dictations for training.
 
-- [Get the exact adapter in build 27](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA/tree/afa543fead6e529274755835ca2717cf19090e45) · [Earlier builds 25 and 26](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA/tree/181db5031bb80eebe6e645f1712965757a50adb3) · [Build from source](BUILDING.md)
+- [Get the exact adapter in builds 27 and 28](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA/tree/afa543fead6e529274755835ca2717cf19090e45) · [Earlier builds 25 and 26](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA/tree/181db5031bb80eebe6e645f1712965757a50adb3) · [Build from source](BUILDING.md)
 - [Browse the training data](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Training/tree/a785645c89aa748f71b92ff2f2b5da529b2ab748) · [Read the source reviews](DATASET_NOTES.md)
 - [Run the evaluation](https://huggingface.co/datasets/MirilAI/Zeg-Smart-Mode-Eval/tree/7a38d2543ff04aa82a25240c1415338857600b60) · [Read the measured results](../Research/SmartMode/README.md#what-changed-in-015)
 

@@ -56,7 +56,8 @@ Tether Data, S.A. de C.V. publishes the following checkpoints under the
 Both derive from NVIDIA Corporation's Parakeet model under
 [Creative Commons Attribution 4.0 International](LICENSES/CC-BY-4.0.txt).
 Zeg contributors converted the verbatim recognition networks to Core ML,
-folded fixed operations, quantized encoder weights, exported a vocabulary
+folded fixed operations, quantized encoder weights, built fixed preview
+and full-length encoders with shared storage, exported a vocabulary
 and implemented a native signal transform. See the [provenance
 record](Documentation/MODEL_PROVENANCE.md) for hashes and the publisher's
 training data credits. No endorsement is implied.

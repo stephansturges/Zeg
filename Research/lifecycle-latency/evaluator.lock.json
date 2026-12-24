@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "hashAlgorithm": "sha256-tree-v1",
   "fileCount": 82,
-  "treeSha256": "dd8e7b792ec39431f44db636b4bff993d27eacf5e636a30c1d506a2fa1ec8a03",
+  "treeSha256": "999c3298e4401faff5ef30b36bd35a54bbb9daf10fdc6726494f6c3a6b27c4a4",
   "roots": [
     "Package.swift",
     "Models/TranscribePsy2-0.6B.json",

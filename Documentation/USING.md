@@ -18,6 +18,14 @@ to finish, even if you started from the keyboard or hid live words.
 the words or the waveform to the right and release. A short drag springs
 back. Start away from the buttons so you don’t press one by accident.
 
+## See live words
+
+Turn on **Show live words** in the Z menu. Both Compact and Multilingual
+listen to up to eight seconds for each preview. Starting with 0.1.6, a
+shorter encoder handles these updates as soon as it’s ready. You can speak
+while it loads. When you stop, Zeg uses the full recording to finish the
+note. No setting or extra model download is needed for the speedup.
+
 ## Resize the preview
 
 Open the **Z** in the menu bar and drag **Preview size**. The orange

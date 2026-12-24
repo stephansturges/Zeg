@@ -13,6 +13,7 @@ extension AsrManager {
         decoderState: inout TdtDecoderState,
         contextFrameAdjustment: Int = 0,
         isLastChunk: Bool = false,
+        preview: Bool = false,
         globalFrameOffset: Int = 0,
         language: Language? = nil,
         emitTokensAfterGlobalFrame: Int? = nil,
@@ -23,34 +24,8 @@ extension AsrManager {
         guard AudioActivity.hasDynamics(samples) else {
             return (TdtHypothesis(decState: decoderState), ASRConstants.calculateEncoderFrames(from: originalLength))
         }
-        let transform = try melBank ?? LogMel()
-        melBank = transform
-
-        // Lease a dense feature buffer until the asynchronous prediction returns.
-        // Another call entering this actor must never mutate an in-flight input.
-        // The encoder expects a dense 1,501-wide row. Tile alignment inserts
-        // padding after every row, scrambling all but the first mel band.
-        let mel = try reusableMel ?? MLMultiArray(
-            shape: [1, NSNumber(value: LogMel.channels), NSNumber(value: LogMel.capacity)],
-            dataType: .float32)
-        reusableMel = nil
-        defer {
-            memset(mel.dataPointer, 0, mel.count * MemoryLayout<Float>.stride)
-            reusableMel = mel
-        }
-        let count = try transform.extract(samples, length: originalLength, into: mel)
-        let length = try MLMultiArray(shape: [1], dataType: .int32)
-        length[0] = NSNumber(value: count)
-        let encoderInput = try MLDictionaryFeatureProvider(dictionary: ["mel": mel, "mel_length": length])
-        try Task.checkCancellation()
-        let encoderOutputProvider = try await encoder.compatPrediction(from: encoderInput, options: predictionOptions)
-        let rawEncoderOutput = try extractFeatureValue(
-            from: encoderOutputProvider, key: "encoder", errorMessage: "Invalid encoder output")
-        let encoderLength = try extractFeatureValue(
-            from: encoderOutputProvider, key: "encoder_length",
-            errorMessage: "Invalid encoder output length")
-
-        let encoderSequenceLength = encoderLength[0].intValue
+        let (rawEncoderOutput, encoderSequenceLength) = try await encode(
+            samples, length: originalLength, full: encoder, preview: preview)
 
         // Calculate actual audio frames if not provided using shared constants
         let actualFrames =
@@ -76,6 +51,60 @@ extension AsrManager {
             return (TdtHypothesis(decState: decoderState), encoderSequenceLength)
         }
         return (hypothesis, encoderSequenceLength)
+    }
+
+    // Only the live, in-range window may use the short graph. Decide before
+    // touching decoder state so a failed prediction can be retried exactly once.
+    private func encode(
+        _ samples: ArraySlice<Float>, length: Int, full: MLModel, preview: Bool
+    ) async throws -> (MLMultiArray, Int) {
+        if preview, length <= LogMel.previewSamples, let short = previewEncoder {
+            do {
+                return try await predict(samples, originalLength: length, encoder: short, capacity: LogMel.previewCapacity)
+            } catch is CancellationError {
+                throw CancellationError()
+            } catch {
+                try Task.checkCancellation()
+                if previewEncoder === short {
+                    previewEncoder = nil
+                    reusableMel[LogMel.previewCapacity] = nil
+                    logger.info("Falling back to full encoder for live previews")
+                }
+            }
+        }
+        return try await predict(samples, originalLength: length, encoder: full, capacity: LogMel.capacity)
+    }
+
+    private func predict(
+        _ samples: ArraySlice<Float>, originalLength: Int, encoder: MLModel, capacity: Int
+    ) async throws -> (MLMultiArray, Int) {
+        let transform = try melBank ?? LogMel()
+        melBank = transform
+
+        // Lease a dense feature buffer until the asynchronous prediction returns.
+        // Another call entering this actor must never mutate an in-flight input.
+        // The encoder expects a dense row of the selected width. Tile alignment inserts
+        // padding after every row, scrambling all but the first mel band.
+        let mel = try reusableMel.removeValue(forKey: capacity) ?? MLMultiArray(
+            shape: [1, NSNumber(value: LogMel.channels), NSNumber(value: capacity)],
+            dataType: .float32)
+        defer {
+            memset(mel.dataPointer, 0, mel.count * MemoryLayout<Float>.stride)
+            reusableMel[capacity] = mel
+        }
+        let count = try transform.extract(samples, length: originalLength, into: mel)
+        let length = try MLMultiArray(shape: [1], dataType: .int32)
+        length[0] = NSNumber(value: count)
+        let encoderInput = try MLDictionaryFeatureProvider(dictionary: ["mel": mel, "mel_length": length])
+        try Task.checkCancellation()
+        let encoderOutputProvider = try await encoder.compatPrediction(from: encoderInput, options: predictionOptions)
+        let rawEncoderOutput = try extractFeatureValue(
+            from: encoderOutputProvider, key: "encoder", errorMessage: "Invalid encoder output")
+        let encoderLength = try extractFeatureValue(
+            from: encoderOutputProvider, key: "encoder_length",
+            errorMessage: "Invalid encoder output length")
+
+        return (rawEncoderOutput, encoderLength[0].intValue)
     }
 
     /// LogMel supplies the zero tail without copying a padded audio buffer.

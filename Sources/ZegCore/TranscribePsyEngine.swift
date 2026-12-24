@@ -11,6 +11,18 @@ import os
 public actor TranscribePsyEngine: SpeechWindowPreparing {
     private let modelDirectoryURLs: [TranscriptionModel: URL]
     private var manager: AsrManager?
+    private var previewEnabled = true
+
+    public func setPreviewEnabled(_ enabled: Bool) async {
+        guard enabled != previewEnabled else { return }
+        previewEnabled = enabled
+        guard let model = preparedModel, let url = modelDirectoryURLs[model] else { return }
+        await manager?.configurePreview(at: enabled ? url.appendingPathComponent("Preview.mlmodelc") : nil)
+    }
+
+    var isPreviewEncoderReady: Bool {
+        get async { await manager?.isPreviewEncoderReady ?? false }
+    }
     private var vocabularyCache: (file: NSObjectProtocol, tokens: [Int: String])?
     private var resampler = PCMResampler()
     // Prediction is a pure function of the emitted token sequence. Reuse
@@ -106,6 +118,10 @@ public actor TranscribePsyEngine: SpeechWindowPreparing {
                 logger.info(.acceleratedTokenGraphsReady)
             }
             logger.info(.localModelLoadCompleted)
+            // Recording and final transcription only depend on the full encoder.
+            if previewEnabled {
+                await loaded.configurePreview(at: modelDirectoryURL.appendingPathComponent("Preview.mlmodelc"))
+            }
         } catch let error as TranscribePsyEngineError {
             logger.error(.operationFailed, error: error)
             throw error

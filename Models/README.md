@@ -1,24 +1,28 @@
 # Model lock
 
-| Bundle | Pinned input | Bytes in the app |
+| Bundle | Pinned input | Unique bytes per bundle |
 | --- | --- | ---: |
-| [TranscribePsy2-250M-EU-sub](TranscribePsy2-250M-EU-sub.json) | `c3f5ba66eac916473f9ca74b22cacfc292382200` | 267,192,817 |
-| [TranscribePsy2-0.6B](TranscribePsy2-0.6B.json) | `262713ce81f8284619a16847a53c98554b07ee4c` | 632,139,682 |
+| [TranscribePsy2-250M-EU-sub](TranscribePsy2-250M-EU-sub.json) | `c3f5ba66eac916473f9ca74b22cacfc292382200` | 271,399,628 |
+| [TranscribePsy2-0.6B](TranscribePsy2-0.6B.json) | `262713ce81f8284619a16847a53c98554b07ee4c` | 638,239,185 |
 | [S1-mini by Superwhisper](s1-mini-gguf.json) | `8eab4779866f477ae6e7f237ca45fc2c65153f50` | 484,219,808 |
 | [Zeg Smart Mode adapter](SmartMode.json) | [`afa543fead6e529274755835ca2717cf19090e45`](https://huggingface.co/MirilAI/Zeg-Smart-Mode-S1-mini-LoRA/tree/afa543fead6e529274755835ca2717cf19090e45) | 20,212,032 |
 
 The two speech manifests pin the original archive and every exported
 file. The build reads the verified config and tensor weights, converts
-the encoder, decoder and joint network, and writes `vocabulary.json`.
-Both model sizes include the same 151,282-byte vocabulary. Packaging
-checks the exact bytes and hard-links that file inside the app. Each
-model's weights remain separate.
+two encoder shapes, one decoder and one joint network per checkpoint,
+and writes `vocabulary.json`. The 832-frame live preview and 1,501-frame
+full encoder share one weight file within each model. Each speech row
+counts that file once and includes the same 151,282-byte vocabulary.
+Packaging verifies both copies and hard-links the vocabulary across
+models. The manifests count all paths, so their sums are larger.
+Copying to a filesystem without hard links can use additional space.
+
 The compiler's optional analytics directory contains a random identifier
 and is excluded. No model downloads, Python or conversion tools run in
 the app.
 
 The export was reproduced on Apple silicon with macOS 27.2.1 (26B131)
-and the macOS 26.5 SDK. The converter pins Python dependencies in
+and Xcode 27.3 (27C47) with the macOS 27.3 SDK. The converter pins Python dependencies in
 [scripts/export-transcribepsy2.py](../scripts/export-transcribepsy2.py).
 Core ML compiler changes may produce different bytes. If verification
 fails, use the matching toolchain or an existing verified export.

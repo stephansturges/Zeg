@@ -16,7 +16,10 @@ All adapted upstream files carry modification notices.
   `AppLogger.swift` discards messages without evaluating their contents.
 - `AsrManager.swift`, `AsrManager+Pipeline.swift` and
   `AsrManager+Transcription.swift` use in-memory sample slices, prepare
-  log-mel features and run the local encoder. Zeg omits the upstream
+  log-mel features and run the local encoder. Since 24 December 2026,
+  only in-range live previews use the optional 832-frame encoder after it
+  warms. The full graph handles fallback and final recognition. Each graph
+  leases a dense buffer of the appropriate width. Zeg omits the upstream
   audio-file, downloader, prefetch and general-purpose array cache paths.
 - `ChunkProcessor.swift` and `DualDecodeArbitration.swift` manage windows
   and their decoder states. Complete nonfinal windows may be reused

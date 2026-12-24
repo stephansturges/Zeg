@@ -83,7 +83,7 @@ Zeg does not attempt to protect dictation from:
 A release fails if any of these conditions is not met:
 
 - all tests and static offline-contract scans pass;
-- all three model trees and the sealed Metal library match their committed manifests exactly;
+- all four model trees and the sealed Metal library match their committed manifests exactly;
 - the app contains the expected bundle ID, minimum OS, exact legal files, models, and S1-mini/Qwen/llama.cpp attribution;
 - the app has no network, iCloud, associated-domain, app-group, or debug
   entitlement; the signed entitlement dictionary must exactly equal

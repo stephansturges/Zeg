@@ -51,14 +51,17 @@ cleanup() {
 }
 trap cleanup EXIT
 
-audio_file="$smoke_root/fixture.aiff"
-say \
-  --output-file="$audio_file" \
-  --file-format=AIFF \
-  'Zeg keeps every spoken word private and local.'
+audio_file="${ZEG_MODEL_SMOKE_AUDIO_FILE:-}"
+if [[ -z "$audio_file" ]]; then
+  audio_file="$smoke_root/fixture.aiff"
+  say \
+    --output-file="$audio_file" \
+    --file-format=AIFF \
+    'Zeg keeps every spoken word private and local.'
+fi
 
 [[ -s "$audio_file" ]] || {
-  printf 'error: say did not create the model smoke fixture\n' >&2
+  printf 'error: missing or empty model smoke fixture\n' >&2
   exit 1
 }
 

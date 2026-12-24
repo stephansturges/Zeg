@@ -13,11 +13,12 @@
   "bundleRoot": "TranscribePsy2-250M-EU-sub",
   "allowedTopLevel": [
     "Encoder.mlmodelc",
+    "Preview.mlmodelc",
     "Decoder.mlmodelc",
     "JointDecisionv3.mlmodelc",
     "vocabulary.json"
   ],
-  "totalSize": 267190715,
+  "totalSize": 511855466,
   "files": [
     {
       "path": "Decoder.mlmodelc/coremldata.bin",
@@ -42,12 +43,12 @@
     {
       "path": "Encoder.mlmodelc/model.mil",
       "size": 775620,
-      "sha256": "a9a04fa45b89152581e3bc1e7ed07a6172c2c796a29550e6ab544d2993df83a3"
+      "sha256": "da4ea7b3bbbff61ea443fb971cf443bbf52d8897ae12ad15bc7a5032e470f3c1"
     },
     {
       "path": "Encoder.mlmodelc/weights/weight.bin",
-      "size": 237022400,
-      "sha256": "fcdc12b491921eca17844f95192ee4ac65b01516a3b41dd159f1154f7a8946a6"
+      "size": 240455838,
+      "sha256": "e0464cadf94295ddc3d46a9dbbe89d6a42eabf1ecd1e6ced0042e01bc9fccb0d"
     },
     {
       "path": "JointDecisionv3.mlmodelc/coremldata.bin",
@@ -63,6 +64,21 @@
       "path": "JointDecisionv3.mlmodelc/weights/weight.bin",
       "size": 11343456,
       "sha256": "22c2dd18147416b42b40e5f92d279a092e9d73afb2b38120fceefe17eb175967"
+    },
+    {
+      "path": "Preview.mlmodelc/coremldata.bin",
+      "size": 203,
+      "sha256": "63d92f435ac56751aa75f719e755008b543ba77f580380a7a4d6507dbf2cebb4"
+    },
+    {
+      "path": "Preview.mlmodelc/model.mil",
+      "size": 775272,
+      "sha256": "a43b8ca8ff6c0cac6d8938fb8367405c1adaeb9801981ff69f87cc479ba2a788"
+    },
+    {
+      "path": "Preview.mlmodelc/weights/weight.bin",
+      "size": 240455838,
+      "sha256": "e0464cadf94295ddc3d46a9dbbe89d6a42eabf1ecd1e6ced0042e01bc9fccb0d"
     },
     {
       "path": "vocabulary.json",

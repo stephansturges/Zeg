@@ -13,7 +13,7 @@ import sys
 import tempfile
 
 
-SPEECH_PAYLOAD = {"Encoder.mlmodelc", "Decoder.mlmodelc", "JointDecisionv3.mlmodelc", "vocabulary.json"}
+SPEECH_PAYLOAD = {"Encoder.mlmodelc", "Preview.mlmodelc", "Decoder.mlmodelc", "JointDecisionv3.mlmodelc", "vocabulary.json"}
 APPROVED_MODELS = {
     "qvac/TranscribePsy2-0.6B": {
         "revision": "262713ce81f8284619a16847a53c98554b07ee4c",
@@ -105,6 +105,11 @@ def load_manifest(path: Path) -> dict:
 
     if discovered_top_level != required_top_level:
         fail("manifest file paths do not cover exactly the approved payloads")
+    if required_top_level == SPEECH_PAYLOAD:
+        digests = {item["path"]: item["sha256"] for item in files}
+        full = digests.get("Encoder.mlmodelc/weights/weight.bin")
+        if not full or full != digests.get("Preview.mlmodelc/weights/weight.bin"):
+            fail("the full and preview graphs must share the same verified weights")
     if total_size != manifest.get("totalSize"):
         fail("manifest totalSize does not equal the sum of file sizes")
     return manifest
