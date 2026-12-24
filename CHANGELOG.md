@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.6 · 24 December 2026
+
+[Download build 28 for Apple silicon](https://github.com/stephansturges/Zeg/releases/tag/v0.1.6).
+
+- **Faster live words.** Both speech models now use an encoder sized for the last eight seconds. On an M1 MacBook Air the median time per full preview fell from 43.6 to 32.1 ms with Compact and from 74.3 to 53.5 ms with Multilingual. [See the replay and timing method](Documentation/PERFORMANCE.md#live-words).
+- Both shapes share the trained weights on disk. The extra files add about 10 MB across both speech models. Turn on **Show live words** in the Z menu to use the faster path.
+- The full encoder handles previews during warm-up and if the shorter one is unavailable. It still handles final recognition. Your shortcut, settings, Quick cleanup and the Smart Mode editor from 0.1.5 stay the same.
+
 ## 0.1.5 · 23 December 2026
 
 [Download build 27 for Apple silicon](https://github.com/stephansturges/Zeg/releases/tag/v0.1.5).

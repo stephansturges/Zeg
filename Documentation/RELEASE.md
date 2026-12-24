@@ -135,7 +135,10 @@ Match each illustration and caption to its case. Compare 0.1.2 with both
 The [progress graph](../Site/edits.js) loads [the scorecard](../Site/assets/scores.json).
 The first four checkpoints use the archived predictions. The fifth uses the
 same E drafts with [build 26’s revised checks](../Research/SmartMode/README.md#what-changed-in-014).
-Build 27 reruns the editor. Keep the two branches from D distinct.
+Build 27 reruns the editor. Build 28 keeps it unchanged. Keep the two
+branches from D distinct. Update the [live words measurements](PERFORMANCE.md#live-words)
+separately from controller timings. Each preview bar uses an 80 ms scale.
+Keep the startup figures separate from processing a warm request.
 For comparisons that began with 0.1.4 show only the two measured points.
 The [shop window](../Site/assets/window.json) uses every row for
 `turn-en-02` in the rotation set, including misses and warnings.

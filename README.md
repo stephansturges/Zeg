@@ -1,14 +1,14 @@
 [![Zeg — You talk. Zeg types. Offline dictation for Mac.](Brand/Zeg.png)](https://stephansturges.github.io/Zeg/)
 
 <p align="center">
-  <strong><a href="https://github.com/stephansturges/Zeg/releases/download/v0.1.5/Zeg-0.1.5-arm64.dmg">↓ Download Zeg for Mac (.dmg)</a></strong>
+  <strong><a href="https://github.com/stephansturges/Zeg/releases/download/v0.1.6/Zeg-0.1.6-arm64.dmg">↓ Download Zeg for Mac (.dmg)</a></strong>
   &nbsp; · &nbsp; <a href="#install-zeg">Install guide</a>
   &nbsp; · &nbsp; <a href="https://stephansturges.github.io/Zeg/">Interactive demo</a>
-  &nbsp; · &nbsp; <a href="https://github.com/stephansturges/Zeg/releases/tag/v0.1.5">Release &amp; checksums</a>
+  &nbsp; · &nbsp; <a href="https://github.com/stephansturges/Zeg/releases/tag/v0.1.6">Release &amp; checksums</a>
 </p>
 <p align="center">
-  <strong>Free · Apple silicon · macOS 14+ · 1.29 GB</strong><br>
-  <sub>v0.1.5 · Build 27 · Signed with Developer ID and notarized by Apple.</sub>
+  <strong>Free · Apple silicon · macOS 14+ · 1.30 GB</strong><br>
+  <sub>v0.1.6 · Build 28 · Signed with Developer ID and notarized by Apple.</sub>
 </p>
 
 <p align="center">
@@ -27,6 +27,8 @@ There are roughly a thousand dictation apps for Mac. Three more launched while y
 <p align="center">
   <a href="https://stephansturges.github.io/Zeg/#how"><img src="Brand/Dictation.gif" width="520" alt="Earlier Zeg bubble showing the waveform and live words. Current result controls are shown below."></a>
 </p>
+
+**[New in 0.1.6](https://stephansturges.github.io/Zeg/#speed)** · Follow your words as you speak. On our M1, recognizing the last eight seconds took **26% less time with Compact** and **28% less with Multilingual**. Turn on **Show live words** in the Z menu. The shorter speech encoder starts working automatically when it’s ready.
 
 ## A little more legible
 
@@ -56,14 +58,16 @@ Zeg appends just the new words when your previous text is unchanged and it can v
 
 ## Built to be faaaaaast.
 
-**M1 replay · Build 24.** We replayed an English picnic invitation 24 times. We’re still waiting for the croissants.
+**M1 replay · Build 28.** We replayed an English picnic invitation 24 times. We’re still waiting for the croissants.
 
-| Speech model | First live word with Quick | Stop → Quick cleanup |
-| --- | ---: | ---: |
-| Compact · 8 languages | **282 ms** | **159 ms** |
-| Multilingual · 25 languages | **309 ms** | **183 ms** |
+| Speech model | First live word with Quick | Stop → Quick cleanup | Stop → Smart Mode |
+| --- | ---: | ---: | ---: |
+| Compact · 8 languages | **272 ms** | **176 ms** | **242 ms** |
+| Multilingual · 25 languages | **309 ms** | **210 ms** | **296 ms** |
 
-These medians come from eight runs per speech model with Quick cleanup on a 16 GB M1 MacBook Air. We used the same 8.9-second clip with models ready. The stop clock includes final speech recognition and editing. Both timers exclude loading, microphone setup, drawing and pasting. Build 27 uses the same speech models and Quick cleanup. Smart Mode takes longer and reads the whole note again when you continue. [See the method and all 24 runs](Documentation/PERFORMANCE.md#build-24).
+Medians from eight Quick and four Smart runs per speech model on a 16 GB M1 MacBook Air. We used the same 8.9-second clip with models ready. The stop clock includes final speech recognition and editing. Both timers exclude loading, microphone setup, drawing and pasting. [See the method, startup times and all 24 runs](Documentation/PERFORMANCE.md#build-28).
+
+**What changed?** Live words used to send eight seconds of audio through a 15-second encoder. Now Zeg skips most of that padding. Median recognition time for a full preview fell from **43.6 to 32.1 ms** with Compact and **74.3 to 53.5 ms** with Multilingual. We saw identical preview text in [140 paired comparisons](Documentation/PERFORMANCE.md#live-words) across four languages, including shorter clips and empty results. When you tap Fn to finish, Zeg still uses the full encoder and the same editor as 0.1.5.
 
 Zeg converts incoming audio as you talk. On longer recordings, it can recognize completed sections early and check them against the final audio before reusing them. Core ML can use the Neural Engine for speech. Metal accelerates the local editor. Your internet connection gets the day off.
 
@@ -133,11 +137,11 @@ Check choices, names and numbers before sending. Right-click **Copy** for the or
 
 ## Install Zeg
 
-1. **[Download the disk image](https://github.com/stephansturges/Zeg/releases/download/v0.1.5/Zeg-0.1.5-arm64.dmg)** for an Apple silicon Mac running macOS 14 or later. Zeg and its disk image are signed by Stephan Sturges and notarized by Apple.
-2. **Verify the file.** Run the command below in Terminal and compare the result with `SHA256SUMS` on the [release page](https://github.com/stephansturges/Zeg/releases/tag/v0.1.5). Stop if the checksums differ or macOS reports a problem with the signature. [More about verification](Documentation/VERIFY_RELEASE.md)
+1. **[Download the disk image](https://github.com/stephansturges/Zeg/releases/download/v0.1.6/Zeg-0.1.6-arm64.dmg)** for an Apple silicon Mac running macOS 14 or later. Zeg and its disk image are signed by Stephan Sturges and notarized by Apple.
+2. **Verify the file.** Run the command below in Terminal and compare the result with `SHA256SUMS` on the [release page](https://github.com/stephansturges/Zeg/releases/tag/v0.1.6). Stop if the checksums differ or macOS reports a problem with the signature. [More about verification](Documentation/VERIFY_RELEASE.md)
 
    ```sh
-   shasum -a 256 ~/Downloads/Zeg-0.1.5-arm64.dmg
+   shasum -a 256 ~/Downloads/Zeg-0.1.6-arm64.dmg
    ```
 
 3. **Open the DMG.** Quit any older Zeg first. Drag **Zeg** to **Applications**, eject the image and launch Zeg from Applications.

@@ -1,8 +1,91 @@
 # How fast is Zeg?
 
-The most recent timing run used **Zeg 0.1.2, build 24**. Builds 25 through 27 keep the same speech and Quick cleanup paths. Builds 25 and 27 changed the Smart Mode editor. Build 26 changed the final text checks with no additional inference. The Smart timings below apply to build 24. The [build 27 comparison](../Research/SmartMode/README.md#what-changed-in-015) measures editing quality on NVIDIA hardware. It provides no Mac latency estimate.
+On a 16 GB M1 MacBook Air, Zeg 0.1.6 spent **26% less time with Compact** and **28% less time with Multilingual** recognizing a full eight-second live preview. That's one step that repeats while you speak. First words, final transcription and editing have their own clocks.
 
-On an M1 MacBook Air, the median wait after stopping was **159 ms with Compact** and **183 ms with Multilingual** for Quick cleanup. The same recording took **240 ms** and **246 ms** respectively with Smart Mode. Longer rewrites take longer. These figures describe one recording on one Mac.
+## Live words
+
+A preview covers up to eight seconds of speech. Earlier builds fed that audio to a Core ML encoder sized for 15 seconds. The extra space was padded. Build 28 adds an 832-frame encoder alongside the original 1,501-frame one. Both use the same trained parameters and token decoder. The full graph handles final transcription, long windows and previews while the short graph prepares. If the short graph fails, Zeg can retry the same audio on the full graph before updating the decoder.
+
+| Median recognition time | Full graph | Preview graph | Time saved |
+| --- | ---: | ---: | ---: |
+| Compact · eight seconds | 43.61 ms | 32.12 ms | 11.49 ms |
+| Multilingual · eight seconds | 74.27 ms | 53.54 ms | 20.73 ms |
+
+On 24 December 2026 we ran the release-mode [speech engine](../Sources/ZegCore/TranscribePsyEngine.swift) against the build 28 assets. We used 12 recorded [FLEURS](https://huggingface.co/datasets/google/fleurs) utterances, three each in English, French, German and Dutch. Each model saw 70 windows twice. We requested the first 0.32, 1, 2.4, 4 and 8 seconds, plus the trailing 8 seconds where available. We ran the full path first, then enabled and warmed the shorter encoder. The table covers the 22 full eight-second windows per model. The short graph was quicker on all 44. We measured the preview call through returned text, including feature extraction, token decoding and confidence filtering. The UI schedules updates separately.
+
+All **140 pairs returned identical text**. Compact returned words on 44 windows and Multilingual on 45. The remaining 51 pairs were empty on both paths. These windows overlap. A match means agreement between the two paths on this sample, with no claim about transcription accuracy. We also compared a short final transcription and one over 15 seconds for each model, checked that previews worked during loading and switched the optimization off and back on.
+
+[See all 140 paired timings](preview-0.1.6.csv). The CSV identifies each file in the [pinned FLEURS test split](https://huggingface.co/datasets/google/fleurs/tree/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data). For each row, take the indicated number of leading or trailing mono samples at 16 kHz. We called `preview` with automatic language selection, first with `setPreviewEnabled(false)` to use the full encoder, then with the short encoder ready. Each window started without an earlier transcript. We checked the returned strings directly and recorded just their byte lengths in the CSV.
+
+### Where the savings come from
+
+The two shapes yield 188 and 104 attention positions. A dense attention grid has **69.4% fewer cells** at the shorter length. Other work remains, including the convolution and token decoder. On this Mac Core ML preferred the Neural Engine for the same number of operations at both lengths. In an earlier isolated comparison we alternated which encoder ran first and timed 69 active pairs per model. The median encoder step went from 22.36 to 10.38 ms for Compact and 41.20 to 20.38 ms for Multilingual. The table above measures the complete preview call on the final exports.
+
+The [exporter](../scripts/export-transcribepsy2.py) stores identical weights only once within each speech model. The two preview graphs add about 10.3 MB of unique files in total. The replay process’s reported physical footprint rose from 69 to 71 MiB for Compact and from 96 to 98 MiB for Multilingual. Those are snapshots of the test process. They exclude memory the system may manage separately for the Neural Engine. We did not measure battery use.
+
+## Build 28
+
+On 24 December 2026 we replayed the same 8.898-second synthetic English picnic invitation used for build 24 on a 16 GB M1 MacBook Air running macOS 27.2.1. A release-mode harness ran the 0.1.6 controller, the speech assets inside the signed app and its signed Metal editor. We checked the selected speech model, preview encoder readiness, editing mode and returned text. All 24 runs returned the same invitation. The [Smart Mode evaluation](../Research/SmartMode/README.md#what-changed-in-015) covers more difficult editing tasks. The adapter and checks are unchanged from 0.1.5.
+
+| Model | First live word with Quick | Stop to Quick | Stop to Smart |
+| --- | ---: | ---: | ---: |
+| Compact | 272 ms | 176 ms | 242 ms |
+| Multilingual | 309 ms | 210 ms | 296 ms |
+
+Each session ran four Quick dictations and two Smart ones at speaking speed. The medians above use eight Quick runs and four Smart runs per model. First word runs from the start of audio to the first nonempty preview event. Stop runs from the stop request through final recognition and editing until the controller returns to idle with text in an in-memory destination. Neither timer includes opening the microphone, drawing a frame, pasting into a real app or waiting for the models. Long edits take longer.
+
+### Startup
+
+On the first use of a model after an update, macOS may compile it. Zeg can start recording and use the full encoder for live words before the shorter one is ready. Turning off **Show live words** skips the short encoder. For consistent timing, the harness waited for all models before every session. Here is the cumulative preparation time from each session’s start.
+
+| Model | Session | Full speech ready | Speech, preview and editor ready |
+| --- | ---: | ---: | ---: |
+| Compact | 1 | 18.610 s | 31.581 s |
+| Multilingual | 1 | 19.590 s | 32.545 s |
+| Multilingual | 2 | 0.285 s | 0.585 s |
+| Compact | 2 | 0.302 s | 0.534 s |
+
+The first runs include setup costs inside the processing steps. We retained slow samples. Background activity varied, including packaging and submitting the app to Apple. Use the paired speech comparison above to isolate the preview change. Timings across builds are separate measurements.
+
+### Did the new graphs slow down Stop?
+
+Build 28 took longer after Stop than our build 24 recording below. To isolate final speech recognition, we alternated the installed 0.1.5 assets and the 0.1.6 assets in the same release-mode engine on the same English clip. We warmed both paths, kept the preview encoder loaded for 0.1.6 and reversed the order on alternate pairs.
+
+| Median full transcription · 8 pairs each | 0.1.5 files | 0.1.6 files |
+| --- | ---: | ---: |
+| Compact | 62.8 ms | 59.3 ms |
+| Multilingual | 98.1 ms | 97.6 ms |
+
+All returned the same words. This small check showed no slowdown in the full encoder path. It leaves the difference in overall Stop time unexplained. It excluded the controller, editor and paste.
+
+### All 24 replays
+
+| Model | Session | Run | Editor | First live word (ms) | Stop to text (ms) |
+| --- | ---: | ---: | --- | ---: | ---: |
+| Compact | 1 | 1 | Quick | 258.1 | 492.3 |
+| Compact | 1 | 2 | Quick | 268.1 | 190.1 |
+| Compact | 1 | 3 | Quick | 271.7 | 188.3 |
+| Compact | 1 | 4 | Quick | 277.0 | 174.4 |
+| Compact | 1 | 5 | Smart | 289.5 | 310.2 |
+| Compact | 1 | 6 | Smart | 289.0 | 231.6 |
+| Multilingual | 1 | 1 | Quick | 287.4 | 262.5 |
+| Multilingual | 1 | 2 | Quick | 313.2 | 232.8 |
+| Multilingual | 1 | 3 | Quick | 304.7 | 194.1 |
+| Multilingual | 1 | 4 | Quick | 321.6 | 203.0 |
+| Multilingual | 1 | 5 | Smart | 317.7 | 314.8 |
+| Multilingual | 1 | 6 | Smart | 316.9 | 298.9 |
+| Multilingual | 2 | 1 | Quick | 278.1 | 183.6 |
+| Multilingual | 2 | 2 | Quick | 319.1 | 217.3 |
+| Multilingual | 2 | 3 | Quick | 316.8 | 167.0 |
+| Multilingual | 2 | 4 | Quick | 300.4 | 224.7 |
+| Multilingual | 2 | 5 | Smart | 307.2 | 293.8 |
+| Multilingual | 2 | 6 | Smart | 323.8 | 291.7 |
+| Compact | 2 | 1 | Quick | 270.6 | 178.0 |
+| Compact | 2 | 2 | Quick | 272.2 | 134.1 |
+| Compact | 2 | 3 | Quick | 285.3 | 154.7 |
+| Compact | 2 | 4 | Quick | 282.4 | 170.7 |
+| Compact | 2 | 5 | Smart | 284.3 | 243.9 |
+| Compact | 2 | 6 | Smart | 282.0 | 239.5 |
 
 ## Build 24
 
